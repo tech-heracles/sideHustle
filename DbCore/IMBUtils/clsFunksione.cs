@@ -4696,15 +4696,13 @@ namespace DbCore
 				colSerialeUnikeKategori kategori = new colSerialeUnikeKategori(idNdermarrje);
 				foreach (DataRow drDok in dataGrupime.Rows)
 				{
-					var selekti = "";
 					Debug.WriteLine($"READED CACHE: {dbData.TransCache.getFromCacheTotal()}");
 					DataTable dokumentKokTrup = null;
 					try
 					{
 						if (vjenNgaImportSQL)
 						{
-							selekti = $"[{primaryKey}] = '{drDok[primaryKey]}'";
-							dokumentKokTrup = teDhenatPerImport.Select(selekti).CopyToDataTable();
+							dokumentKokTrup = rreshtatSipasCelesit(teDhenatPerImport, drDok, primaryKey).CopyToDataTable();
 							mesazh = krijoDokBlerjeShitje(dokumentKokTrup, rm, ci, idNdermarrje, idNdermVit, idPerdorues, col, ref gabime, importo, idGjuha, true, colBlerjeShitje, ref gabimePermbledhese, primaryKey, ndermarrjeKey, gjeneroFaturePermbledhese, idKategori, emerTabKoka, ref indexRreshtImporti, nrDokumentiEmerImport, dtDokumentiEmerImport, llojDokumentiEmerImport, ref tePaImportuara, importAutomatik, new string[0], false, monedheNdermarrje, dbData, ref deadLocked, fushaSerialesh, kategori);
 
 						}
@@ -4852,7 +4850,7 @@ namespace DbCore
 					DataTable dokumentKokTrup = null;
 					if (vjenNgaImportSQL)
 					{
-						dokumentKokTrup = teDhenatPerImport.Select(string.Format("[{0}] = '{1}'", primaryKey, drDok[primaryKey])).GetDataTable(teDhenatPerImport);
+						dokumentKokTrup = rreshtatSipasCelesit(teDhenatPerImport, drDok, primaryKey).GetDataTable(teDhenatPerImport);
 						mesazh = krijoDokInventarizimi(dokumentKokTrup, rm, ci, idNdermarrje, idPerdorues, col, pozicionkodi, gabime, tePaImportuara, importo, idNdermVit, idGjuha, true, primaryKey, ndermarrjeKey, ref indexRreshtImporti, false, emerTabKoka, new string[0], false, idkategoria, dbData);
 					}
 					else
@@ -6362,6 +6360,20 @@ namespace DbCore
 		}
 
 		/// <summary>
+		/// Rreshtat e dokumentit me <paramref name="kolona"/> = vlera e <paramref name="drDok"/> (importi nga SQL, nje dokument per cdo
+		/// celes). Me pare: <c>Select("[kolona] = 'vlere'")</c> per cdo dokument, qe ndertonte nje indeks te ri mbi te gjithe tabelen e
+		/// importit ne cdo thirrje (dokumente x rreshta, CPU e larte ne importet e medha). Tani kerkim ne indeksin e ruajtur te
+		/// <see cref="rreshtatEDokumentit"/> (te njejtat rregulla krahasimi). Celesi bosh kerkohet si me pare.
+		/// </summary>
+		public static DataRow[] rreshtatSipasCelesit(DataTable teDhenat, DataRow drDok, string kolona)
+		{
+			object vlera = drDok[kolona];
+			if (vlera == null || vlera == DBNull.Value || vlera.ToString().Length == 0)
+				return teDhenat.Select($"[{kolona}] = '{vlera}'");
+			return rreshtatEDokumentit(teDhenat, drDok, new[] { kolona });
+		}
+
+		/// <summary>
 		/// Rreshtat e nje dokumenti te importit: ata qe kane vlerat e <paramref name="drDok"/> ne <paramref name="fushat"/>
 		/// (fushat bosh te drDok nuk filtrojne), njesoj si <c>Select("[fushe] = 'vlere' AND ... 1 = 1")</c>.
 		/// Kerkon me vlerat e tipizuara ne indeksin e nje DataView (te njejtat rregulla krahasimi si Select) ne vend qe te
@@ -7120,7 +7132,7 @@ namespace DbCore
 					{
 						if (vjenNgaImportSQL)
 						{
-							dokumentKokTrup = teDhenatPerImport.Select($"[{primaryKey}] = '{drDok[primaryKey]}'").CopyToDataTable();
+							dokumentKokTrup = rreshtatSipasCelesit(teDhenatPerImport, drDok, primaryKey).CopyToDataTable();
 							mesazh = krijoDokMagazine(dokumentKokTrup, rm, ci, idNdermarrje, idPerdorues, col, indexRreshtImporti, gabime, tePaImportuara, importo, idNdermVit, idGjuha, true, primaryKey, ndermarrjeKey, ref indexRreshtImporti, importAutomatik, emerTabKoka, new string[0], false, dbData, ref deadLocked, fushaSerialesh, kategori);
 						}
 						else
@@ -7178,7 +7190,7 @@ namespace DbCore
 					{
 						if (vjenNgaImportSQL)
 						{
-							dokumentKokTrup = teDhenatPerImport.Select($"[{primaryKey}] = '{drDok[primaryKey]}'").CopyToDataTable();
+							dokumentKokTrup = rreshtatSipasCelesit(teDhenatPerImport, drDok, primaryKey).CopyToDataTable();
 							mesazh = krijoDokShperndarjeShpenz(dokumentKokTrup, rm, ci, idNdermarrje, idPerdorues, col, ref indexRreshtImporti, ref gabime, ref tePaImportuara, importo, idNdermVit, idGjuha, true, primaryKey, ndermarrjeKey, importAutomatik, emerTabKoka, new string[0], false, dbData, ref deadLocked);
 						}
 						else
@@ -7574,7 +7586,7 @@ namespace DbCore
 					{
 						if (vjenNgaImportSql)
 						{
-							dokumentKokTrup = teDhenatPerImport.Select($"[{primaryKey}] = '{drDok[primaryKey]}'").CopyToDataTable();
+							dokumentKokTrup = rreshtatSipasCelesit(teDhenatPerImport, drDok, primaryKey).CopyToDataTable();
 							KrijoFleteKontabel(dokumentKokTrup, idNdermarrje, idPerdorues, col,
 								 gabime, tePaImportuara, importo, idNdermVit, idGjuha, true,
 								primaryKey, ref indexRreshtImporti, new string[0], dbData);
@@ -8703,7 +8715,7 @@ namespace DbCore
 					{
 						if (vjenNgaImportSQL)
 						{
-							dokumentKokTrup = teDhenatPerImport.Select(String.Format("[{0}] = '{1}'", primaryKey, drDok[primaryKey])).CopyToDataTable();
+							dokumentKokTrup = rreshtatSipasCelesit(teDhenatPerImport, drDok, primaryKey).CopyToDataTable();
 							mesazh = krijoDokArkaBanka(dokumentKokTrup, rm, ci, idNdermarrje, idPerdorues, col, gabime, tePaImportuara, importo, idNdermVit, idGjuha, true, ref indexRreshtImporti, monNderm, primaryKey, ndermarrjeKey, idKategori, emerTabKoka, importAutomatik, new string[0], dbData);
 						}
 						else
@@ -9084,7 +9096,7 @@ namespace DbCore
 					{
 						if (vjenNgaImportSQL)
 						{
-							dokumentKokTrup = teDhenatPerImport.Select(String.Format("[{0}] = '{1}'", primaryKeyEkzekutim, drDok[primaryKeyEkzekutim])).CopyToDataTable();
+							dokumentKokTrup = rreshtatSipasCelesit(teDhenatPerImport, drDok, primaryKeyEkzekutim).CopyToDataTable();
 							mesazh = krijoDokEkzekutimProdhimi(dokumentKokTrup, rm, ci, idNdermarrje, idPerdorues, col, gabime, tePaImportuara, importo, idNdermVit, idGjuha, vjenNgaImportSQL, ref indexRreshtImporti, primaryKeyEkzekutim, primaryKeyProdukt, ndermarrjeKey, emerTabKoka, importAutomatik, new string[0], dbData);
 						}
 						else
@@ -11770,7 +11782,7 @@ namespace DbCore
 					{
 						if (vjenNgaImportSQL)
 						{
-							dokumentKokTrup = teDhenatPerImport.Select(String.Format("[{0}] = '{1}'", primaryKey, drDok[primaryKey])).CopyToDataTable();
+							dokumentKokTrup = rreshtatSipasCelesit(teDhenatPerImport, drDok, primaryKey).CopyToDataTable();
 							if (idKategori == 172)
 								mesazh = krijoDokAlokimBuxheti(dokumentKokTrup, rm, ci, idNdermarrje, idPerdorues, col, gabime, tePaImportuara, importo, idNdermVit, idGjuha, true, ref indexRreshtImporti, primaryKey, ndermarrjeKey, idKategori, emerTabKoka, importAutomatik, new string[0], dbData);
 							else

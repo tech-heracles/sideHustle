@@ -22,6 +22,12 @@ namespace DbCore
         private colLlogarite myColLlog;
         private int llogFromCache;
         private colKlienteFurnitore myColKf;
+        // indekse mbi myColLlog/myColKf (si per artikujt): gjate importit cache jeton per gjithe importin dhe listat
+        // kerkoheshin rresht pas rreshti per cdo dokument
+        private Dictionary<(string, int), clsLlogari> myLlogSipasNr;
+        private Dictionary<int, clsLlogari> myLlogSipasId;
+        private Dictionary<(string, int), clsKlientFurnitor> myKfSipasKodit;
+        private Dictionary<int, clsKlientFurnitor> myKfSipasId;
         private int kfFromCache;
         private colNenLlojLlogarish myColNenLlojLlog;
         private int nenLlojLlogFromCache;
@@ -141,6 +147,10 @@ namespace DbCore
             myColLlog = new colLlogarite();
             llogFromCache = 0;
             myColKf = new colKlienteFurnitore();
+            myLlogSipasNr = new Dictionary<(string, int), clsLlogari>();
+            myLlogSipasId = new Dictionary<int, clsLlogari>();
+            myKfSipasKodit = new Dictionary<(string, int), clsKlientFurnitor>();
+            myKfSipasId = new Dictionary<int, clsKlientFurnitor>();
             kfFromCache = 0;
             myColNenLlojLlog = new colNenLlojLlogarish();
             nenLlojLlogFromCache = 0;
@@ -252,9 +262,71 @@ namespace DbCore
         {
             return (transactionCache)this.MemberwiseClone();
         }
+        // Kerkimet ne myColLlog/myColKf me indeks. Rezultati eshte ai i FirstOrDefault mbi listen: indeksi mban objektin e pare te
+        // shtuar per cdo celes; nese ai nuk perputhet me (p.sh. eshte ndryshuar pas shtimit) ose celesi mungon, kerkohet lista.
+        private clsLlogari gjejLlogari(int idLlogari)
+        {
+            if (myLlogSipasId.TryGetValue(idLlogari, out var llog) && llog.IdLlogari == idLlogari)
+                return llog;
+            llog = myColLlog.FirstOrDefault(x => x.IdLlogari == idLlogari);
+            if (llog != null)
+                myLlogSipasId[idLlogari] = llog;
+            return llog;
+        }
+
+        private clsLlogari gjejLlogari(string nrLlogari, int idNdermarrje)
+        {
+            if (nrLlogari != null && myLlogSipasNr.TryGetValue((nrLlogari, idNdermarrje), out var llog)
+                && llog.NrLlogari == nrLlogari && llog.IdNdermarja == idNdermarrje)
+                return llog;
+            llog = myColLlog.FirstOrDefault(x => x.NrLlogari == nrLlogari && x.IdNdermarja == idNdermarrje);
+            if (llog != null && nrLlogari != null)
+                myLlogSipasNr[(nrLlogari, idNdermarrje)] = llog;
+            return llog;
+        }
+
+        private void shtoLlogari(clsLlogari llog)
+        {
+            myColLlog.Add(llog);
+            if (llog.NrLlogari != null && !myLlogSipasNr.ContainsKey((llog.NrLlogari, llog.IdNdermarja)))
+                myLlogSipasNr[(llog.NrLlogari, llog.IdNdermarja)] = llog;
+            if (!myLlogSipasId.ContainsKey(llog.IdLlogari))
+                myLlogSipasId[llog.IdLlogari] = llog;
+        }
+
+        private clsKlientFurnitor gjejKf(int idKf)
+        {
+            if (myKfSipasId.TryGetValue(idKf, out var kf) && kf.IdKlientFurnitor == idKf)
+                return kf;
+            kf = myColKf.FirstOrDefault(x => x.IdKlientFurnitor == idKf);
+            if (kf != null)
+                myKfSipasId[idKf] = kf;
+            return kf;
+        }
+
+        private clsKlientFurnitor gjejKf(string kodKf, int idNdermarrje)
+        {
+            if (kodKf != null && myKfSipasKodit.TryGetValue((kodKf, idNdermarrje), out var kf)
+                && kf.KodKlientFurnitor == kodKf && kf.IdNdermarja == idNdermarrje)
+                return kf;
+            kf = myColKf.FirstOrDefault(x => x.KodKlientFurnitor == kodKf && x.IdNdermarja == idNdermarrje);
+            if (kf != null && kodKf != null)
+                myKfSipasKodit[(kodKf, idNdermarrje)] = kf;
+            return kf;
+        }
+
+        private void shtoKf(clsKlientFurnitor kf)
+        {
+            myColKf.Add(kf);
+            if (kf.KodKlientFurnitor != null && !myKfSipasKodit.ContainsKey((kf.KodKlientFurnitor, kf.IdNdermarja)))
+                myKfSipasKodit[(kf.KodKlientFurnitor, kf.IdNdermarja)] = kf;
+            if (!myKfSipasId.ContainsKey(kf.IdKlientFurnitor))
+                myKfSipasId[kf.IdKlientFurnitor] = kf;
+        }
+
         public clsLlogari getLlogari(int idLlogari, clsDatabaseKontabilitet db)
         {
-            clsLlogari oLlogari = myColLlog.FirstOrDefault(x => x.IdLlogari == idLlogari);
+            clsLlogari oLlogari = gjejLlogari(idLlogari);
             if (oLlogari == null)
             {
                 System.Diagnostics.Debug.WriteLine("DB - Mbush llogarine me id: " + idLlogari);
@@ -262,7 +334,7 @@ namespace DbCore
                 oLlogari.mbushLlogari(db.merrLlogari(idLlogari));
                 if (oLlogari.IdLlogari == 0)
                     throw new MyException($"Llogaria me id: {idLlogari} nuk ekziston");
-                myColLlog.Add(oLlogari);
+                shtoLlogari(oLlogari);
             }
             else
             {
@@ -275,7 +347,7 @@ namespace DbCore
         public clsLlogari getLlogari(string nrLLogari, int idNdermarrje, clsDatabaseKontabilitet db)
         {
 
-            clsLlogari oLlogari = myColLlog.FirstOrDefault(x => x.NrLlogari == nrLLogari && x.IdNdermarja == idNdermarrje);
+            clsLlogari oLlogari = gjejLlogari(nrLLogari, idNdermarrje);
             if (oLlogari == null)
             {
                 System.Diagnostics.Debug.WriteLine("DB - Mbush llogarine nga : " + nrLLogari);
@@ -283,7 +355,7 @@ namespace DbCore
                 oLlogari.mbushLlogari(db.ktheLlogariSipasKodit(nrLLogari, idNdermarrje));
                 if (oLlogari.IdLlogari == 0)
                     throw new MyException($"Llogaria me nr: {nrLLogari} nuk ekziston");
-                myColLlog.Add(oLlogari);
+                shtoLlogari(oLlogari);
             }
             else
             {
@@ -295,7 +367,7 @@ namespace DbCore
 
         public clsKlientFurnitor getKlientFurnitor(string kodKf, int idNdermarrje, bool meAutorizim, int idPerdorues, clsDatabaseKontabilitet db)
         {
-            clsKlientFurnitor oKf = myColKf.FirstOrDefault(x => x.KodKlientFurnitor == kodKf && x.IdNdermarja == idNdermarrje);
+            clsKlientFurnitor oKf = gjejKf(kodKf, idNdermarrje);
             if (oKf == null)
             {
                 ImbLogger.LogWarningShitje("DB - Mbush kf me kod: " + kodKf);
@@ -322,7 +394,7 @@ namespace DbCore
                     }
                 }
                     
-                myColKf.Add(oKf);
+                shtoKf(oKf);
             }
             else
             {
@@ -336,7 +408,7 @@ namespace DbCore
         public clsKlientFurnitor getKlientFurnitor(int idKf, clsDatabaseKontabilitet db)
         {
 
-            clsKlientFurnitor oKf = myColKf.FirstOrDefault(x => x.IdKlientFurnitor == idKf);
+            clsKlientFurnitor oKf = gjejKf(idKf);
             if (oKf == null)
             {
                 System.Diagnostics.Debug.WriteLine("DB - Mbush kf me ID: " + idKf);
@@ -344,7 +416,7 @@ namespace DbCore
                 oKf.MbushKlientFurnitor(db.merrKlientFurnitorSipasID(idKf));
                 if (oKf.IdKlientFurnitor == 0)
                     throw new MyException($"Klienti me id: {idKf} nuk ekziston");
-                myColKf.Add(oKf);
+                shtoKf(oKf);
             }
             else
             {
@@ -355,7 +427,7 @@ namespace DbCore
         }
         internal bool eshteKlientSpecifik(int idKf, clsDatabaseKontabilitet dbKont)
         {
-            clsKlientFurnitor oKf = myColKf.FirstOrDefault(x => x.IdKlientFurnitor == idKf);
+            clsKlientFurnitor oKf = gjejKf(idKf);
             if (oKf == null)
             {
                 return dbKont.eshteKlientSpecifik(idKf);
@@ -1579,7 +1651,7 @@ namespace DbCore
         internal bool ekzistonLlogaria(string nrLlog, int idNdermarje, clsDatabaseKontabilitet dbKontab)
         {
 
-            clsLlogari llogaria = myColLlog.Find(x => x.NrLlogari == nrLlog && x.IdNdermarja == idNdermarje);
+            clsLlogari llogaria = gjejLlogari(nrLlog, idNdermarje);
             if (llogaria == null)
             {
                 System.Diagnostics.Debug.WriteLine($"DB - Merr llogari me nrLlog: {nrLlog} dhe idNdermarje: {idNdermarje}");
