@@ -3620,6 +3620,7 @@
     <Compile Include="GjendjeArkeDitore.aspx.designer.cs">
       <DependentUpon>GjendjeArkeDitore.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Helpers\ArtikujServerMode.cs" />
     <Compile Include="Helpers\AvecToolbar.cs" />
     <Compile Include="Helpers\CelesatEPunonjesve.cs" />
     <Compile Include="Helpers\CombineScripts.cs" />
