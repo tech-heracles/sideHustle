@@ -636,7 +636,7 @@ namespace PlatinumWeb
 
         private void hiqArtikullNgaGrida(int idPerdorues, int idNdermarrje, int idArtikulli, System.Resources.ResourceManager rm, System.Globalization.CultureInfo ci, string postStringTvsh)
         {
-            if (ASPxGridView_Artikull.DataSource != null)
+            if (ASPxGridView_Artikull.DataSource is DataTable) // ne server mode burimi eshte LinqServerModeSource: rilidhet nga DB
             {
                 DataTable dt = (DataTable)ASPxGridView_Artikull.DataSource;
                 DataRow[] drs = dt.Select("IdArtikulli = " + idArtikulli);
@@ -655,7 +655,7 @@ namespace PlatinumWeb
 
         private void shtoArtikullNeGrid(int idNdermarrje, int idPerdorues, int idArtikulli, System.Resources.ResourceManager rm, System.Globalization.CultureInfo ci, string postStringTvsh)
         {
-            if (ASPxGridView_Artikull.DataSource != null)
+            if (ASPxGridView_Artikull.DataSource is DataTable) // ne server mode burimi eshte LinqServerModeSource: rilidhet nga DB
             {
                 DataTable dt = (DataTable)ASPxGridView_Artikull.DataSource;
                 DataRow[] drs = dt.Select("IdArtikulli = " + idArtikulli);
@@ -674,7 +674,7 @@ namespace PlatinumWeb
 
         private void modifikoArtikullNeGrid(int idNdermarrje, int idPerdorues, int idArtikulli, System.Resources.ResourceManager rm, System.Globalization.CultureInfo ci, string postStringTvsh)
         {
-            if (ASPxGridView_Artikull.DataSource != null)
+            if (ASPxGridView_Artikull.DataSource is DataTable) // ne server mode burimi eshte LinqServerModeSource: rilidhet nga DB
             {
                 DataTable dt = (DataTable)ASPxGridView_Artikull.DataSource;
                 DataRow[] drs = dt.Select("IdArtikulli = " + idArtikulli);
