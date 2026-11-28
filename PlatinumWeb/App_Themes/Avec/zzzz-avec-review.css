@@ -122,6 +122,10 @@ body:not(.avec-login):not(.avec-dashboard):not(.avec-shell):not(.avec-has-toptab
 .avec-has-toptabs-page .dxtcLite_Material.dxtc-top.dxtc-pc {
     display: block !important;
     max-width: 100% !important;
+    /* me display:block lartesia fikse e kontrollit (p.sh. Height="600px" te Klientet) behej kufi i forte dhe
+       grida pritej ne mes (pa pager); tani lartesia rritet sa permbajtja */
+    height: auto !important;
+    min-height: 600px;
 }
 
 .avec-has-toptabs-page .dxtcLite_Material.dxtc-top > ul.dxtc-strip {
