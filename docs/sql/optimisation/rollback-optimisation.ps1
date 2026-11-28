@@ -1,4 +1,4 @@
-# Rikthe skriptet e optimizimit ne rradhe te kundert (26 ... 04, 01, pastaj 00); ndalon te gabimi i pare.
+# Rikthe skriptet e optimizimit ne rradhe te kundert (31 ... 04, 01, pastaj 00; lista merret vete nga skedaret NN-rollback-*.sql); ndalon te gabimi i pare.
 # Kur skriptet u aplikuan me apply-optimisation.ps1 (me 00-ruajtje.sql), cdo procedure dhe indeks rikthehet pikerisht
 # si ishte ne kete databaze para aplikimit. 02 (rritja e skedareve) nuk rikthehet.
 # Perdorimi (PowerShell, nga kjo dosje ose me rrugen e plote):
