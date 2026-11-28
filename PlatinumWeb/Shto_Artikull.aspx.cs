@@ -841,13 +841,6 @@ namespace PlatinumWeb
         // Lista ne server mode (shih PlatinumWeb.Helpers.ArtikujServerMode): perdoret kur nuk jane zgjedhur Kosto, Gjendje,
         // Cmime dhe Cmime me TVSH. Atehere grida nuk mban me te gjithe artikujt ne Session: pyet databazen per faqen qe shihet.
         private PlatinumWeb.Helpers.ArtikujListaDataContext _artKonteksti;
-        private const string HfServerMode = "artServerMode";
-
-        private bool EshteNeServerMode()
-        {
-            return hfState.Contains(HfServerMode) && Convert.ToBoolean(hfState.Get(HfServerMode));
-        }
-
         private void lidhGridenServerMode(int idPerdorues, int idNdermarrje, string postStringTvsh, bool autoGenerateColumns)
         {
             if (_artKonteksti != null)
@@ -859,7 +852,6 @@ namespace PlatinumWeb
             ASPxGridView_Artikull.AutoGenerateColumns = autoGenerateColumns;
             ASPxGridView_Artikull.DataBind();
             shtoKolonatECmimeveBosh(idNdermarrje, idPerdorues, postStringTvsh);
-            hfState.Set(HfServerMode, true);
         }
 
         /// <summary>
@@ -903,11 +895,10 @@ namespace PlatinumWeb
 
         private void mbushGridArtikujshNgaSession(int idPerdorues, int idNdermarrje, string postStringTvsh)
         {
-            if (EshteNeServerMode() && PlatinumWeb.Helpers.ArtikujServerMode.EshteIDisponueshem())
-            {
-                lidhGridenServerMode(idPerdorues, idNdermarrje, postStringTvsh, false);
-                return;
-            }
+            // Menyra (server mode apo DataTable) nuk ruhet ne hfState: kur ndryshon brenda nje callback-u te grides (Kerko me
+            // Gjendje/Kosto), hfState i klientit nuk perditesohet dhe callback-u tjeter do te kthehej ne menyren e gabuar.
+            // Ne server mode Session-i mban null, keshtu qe mungesa e tabeles con te mbushGridArtikujshNgaDB, qe zgjedh
+            // menyren sipas checkbox-eve (keto postohen me cdo callback).
             DataTable tmpObject;
             bool sukses = DbCore.mySessionObjects.merrGrideNgaSessioni(komponente, Session, out tmpObject);
             if (!sukses)
@@ -936,7 +927,6 @@ namespace PlatinumWeb
                 lidhGridenServerMode(idPerdorues, idNdermarrje, postStringTvsh, autoGenerateColumns);
                 return;
             }
-            hfState.Set(HfServerMode, false);
             DataTable dt = DbCore.DbInventari.colArtikujt.merrSipasArtikujNdermarrjesAndAutorizimeDT(idNdermarrje, idPerdorues, kostoSasi, gjendje, cmime, cmimeMeTvsh, postStringTvsh);
             DbCore.mySessionObjects.ruajGrideNeSession(komponente, Session, dt);
             if (autoGenerateColumns)
