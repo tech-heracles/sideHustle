@@ -262,12 +262,20 @@ namespace PlatinumWeb
             var filterString = CriteriaToWhereClauseHelper.GetMsSqlWhere(op);
             if (string.IsNullOrWhiteSpace(ASPxGridView_KF.FilterExpression))
                 ASPxGridView_KF.FilterExpression = filterDefault;
+
+            if (PlatinumWeb.Helpers.KlientetServerMode.EshteIDisponueshem(Convert.ToInt32(cmbKonfigurimi.Value)))
+            {
+                // server mode: grida lexon nga SQL vetem faqen qe shihet (filtri, renditja, numerimi ne SQL); lista e plote ne Session nuk duhet me
+                mySessionObjects.ruajGrideNeSession(Session, (DataTable)null);
+                lidhGridenServerMode();
+                return;
+            }
                
             string topRows = "";
             var topRowControl = this.MerrTopRowsControl(hfState);
                 if (topRowControl != null)
                 {
-                    if (((DataTable)ASPxGridView_KF.DataSource)?.Rows.Count > 50 && string.IsNullOrEmpty(topRowControl.GetTopRowsPerSql()) && (ASPxGridView_KF.FilterExpression.ToLower() != filterDefault.ToLower() && ASPxGridView_KF.FilterExpression.ToLower().Contains(filterDefault.ToLower())) && Request.Params["__CALLBACKPARAM"].Contains("COLUMNFILTER"))
+                    if ((ASPxGridView_KF.DataSource as DataTable)?.Rows.Count > 50 && string.IsNullOrEmpty(topRowControl.GetTopRowsPerSql()) && (ASPxGridView_KF.FilterExpression.ToLower() != filterDefault.ToLower() && ASPxGridView_KF.FilterExpression.ToLower().Contains(filterDefault.ToLower())) && Request.Params["__CALLBACKPARAM"].Contains("COLUMNFILTER"))
                         return;
                     topRows = topRowControl.GetTopRowsPerSql();
                 }
@@ -288,6 +296,31 @@ namespace PlatinumWeb
             mySessionObjects.ruajGrideNeSession(Session, dt);
             ASPxGridView_KF.MbushGride(dt, Session, GuidString, Komponente);
             dt.Dispose();
+        }
+
+        // Lista ne server mode (shih PlatinumWeb.Helpers.KlientetServerMode). DataContext-i mbyllet ne OnUnload, pasi grida
+        // e pyet burimin edhe gjate render-it.
+        private PlatinumWeb.Helpers.KlientetListaDataContext _kfKonteksti;
+        private void lidhGridenServerMode()
+        {
+            if (_kfKonteksti != null)
+                _kfKonteksti.Dispose();
+            var sort = hfState.Contains("sortColumn") ? Convert.ToString(hfState.Get("sortColumn")) : string.Empty;
+            var burimi = PlatinumWeb.Helpers.KlientetServerMode.KrijoBurimin(IdNdermarrja, IdPerdoruesi, sort, out _kfKonteksti);
+            ASPxGridView_KF.DataSource = burimi;
+            if (!IsCallback && Request["__CALLBACKID"] == "ASPxGridView_KF")
+                ASPxGridView_KF.RestoreFilter(IdNdermarrja, Request.QueryString["kf"], string.Empty);
+            ASPxGridView_KF.DataBind();
+        }
+
+        protected override void OnUnload(EventArgs e)
+        {
+            base.OnUnload(e);
+            if (_kfKonteksti != null)
+            {
+                _kfKonteksti.Dispose();
+                _kfKonteksti = null;
+            }
         }
 
         /// <summary>
@@ -1563,7 +1596,7 @@ namespace PlatinumWeb
 
         private void HiqKfNgaGrida(int idKf)
         {
-            if (ASPxGridView_KF.DataSource != null)
+            if (ASPxGridView_KF.DataSource is DataTable) // ne server mode burimi eshte LinqServerModeSource: rilidhet nga DB
             {
                 var dt = (DataTable)ASPxGridView_KF.DataSource;
                 var drs = dt.Select("IdKlientFurnitor = " + idKf);
@@ -1583,7 +1616,7 @@ namespace PlatinumWeb
 
         private void ShtoKfNeGrid(int idKf)
         {
-            if (ASPxGridView_KF.DataSource != null)
+            if (ASPxGridView_KF.DataSource is DataTable) // ne server mode burimi eshte LinqServerModeSource: rilidhet nga DB
             {
                 var dt = (DataTable)ASPxGridView_KF.DataSource;
                 var drs = dt.Select("IdKlientFurnitor = " + idKf);

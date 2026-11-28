@@ -3621,6 +3621,8 @@
       <DependentUpon>GjendjeArkeDitore.aspx</DependentUpon>
     </Compile>
     <Compile Include="Helpers\ArtikujServerMode.cs" />
+    <Compile Include="Helpers\KlientetServerMode.cs" />
+    <Compile Include="Helpers\KlientListaRresht.cs" />
     <Compile Include="Helpers\AvecToolbar.cs" />
     <Compile Include="Helpers\CelesatEPunonjesve.cs" />
     <Compile Include="Helpers\CombineScripts.cs" />
