@@ -4,7 +4,9 @@
 #  - pages and scripts (.aspx/.ascx/.master/.asmx/.ashx/.js/.css) that differ and already exist on the site
 #  - machineKey.config first, then the Web.config that points to it
 #  - pages removed from the project
-# Restarts the app (everyone is logged out). First page load afterwards takes a few minutes.
+# Restarts the app (everyone is logged out). At the end it precompiles the site (tools\precompile-sajtin.ps1,
+# ~2-3 min) so the first user does not wait minutes for compilation; skip with -PaPrecompile.
+param([switch] $PaPrecompile)
 $repo = "C:\Users\CTS\Documents\PosiLagur\alpha\PlatinumWeb"
 $site = "C:\Sites\AlphaWeb"
 
@@ -59,5 +61,7 @@ foreach ($f in 'WebService_mobile.asmx') {
     if (Test-Path "$site\$f") { Remove-Item "$site\$f"; "Removed $f" }
 }
 
-# kompilimi i faqeve menjehere pas deploy-it, qe perdoruesi i pare te mos prese 1-2 min (shih precompile-sajtin.ps1)
-& (Join-Path $PSScriptRoot 'precompile-sajtin.ps1') -Rruga $site
+# kompilimi i faqeve menjehere, qe perdoruesi i pare te mos prese minuta
+if (-not $PaPrecompile) {
+    & (Join-Path $PSScriptRoot 'precompile-sajtin.ps1') -Rruga $site
+}

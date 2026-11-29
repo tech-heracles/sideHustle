@@ -1,0 +1,83 @@
+# Nderton paketen e release-it te AVEC Accounting per nje server klienti, te kompiluar paraprakisht: serveri i klientit
+# nuk kompilon asgje ne hapjen e pare (faqet, kontrollet dhe Global.asax jane ne bin\App_Web_*.dll).
+#
+#   1. publish i PlatinumWeb (Release, _WPPCopyWebApplication) ne <Dalja>\stage\publish
+#   2. shton skedaret qe jane ne git por qe csproj nuk i ka si "Content" (css, imazhe, tema jQuery, ...) dhe
+#      Microsoft.SqlServer.Types.dll (ne PC-ne e zhvillimit vjen nga GAC, ne serverin e klientit jo domosdo)
+#   3. aspnet_compiler -v / -p <publish> <Dalja>\AlphaWeb   (pa -u: edhe markup-i i .aspx kompilohet; .aspx mbeten
+#      vetem si shenja. Pasoje: ne kete sajt nuk mund te ndryshohet/shtohet nje .aspx vec e vec - cdo perditesim behet
+#      me paketen e plote. Me -Perditesueshem perdoret -u: .aspx mbeten te plota dhe kompilohen ne serverin e klientit
+#      ne hapjen e pare te seciles faqe, pra fitimi eshte me i vogel.)
+#   4. VERSION.txt dhe zip
+#
+# Sekretet NUK futen ne pakete: connectionStrings.config, machineKey.config, avecLicense.config (vetem *.example.config).
+# Ne serverin e klientit keto mbeten ato qe ka ai (shih docs/go-live.md).
+#
+# Perdorimi (nga rrenja e repo-s, ne nje PowerShell te zakonshem; MSBuild i VS2022):
+#   .\tools\release-paketa.ps1 -Dalja C:\Users\CTS\Documents\PosiLagur\release-2026-11-29
+param(
+    [Parameter(Mandatory = $true)] [string] $Dalja,
+    [string] $MSBuild = 'C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe',
+    [switch] $Perditesueshem,
+    [switch] $PaZip
+)
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path $PSScriptRoot -Parent
+$web = Join-Path $repo 'PlatinumWeb'
+$stage = Join-Path $Dalja 'stage\publish'
+$sajti = Join-Path $Dalja 'AlphaWeb'
+$compiler = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\aspnet_compiler.exe'
+foreach ($d in $stage, $sajti) {
+    if (Test-Path $d) { throw "$d ekziston: zgjidh nje dosje -Dalja te re (skripti nuk fshin asgje)" }
+}
+$t0 = Get-Date
+
+"1/4 publish (Release)"
+& $MSBuild (Join-Path $web 'PlatinumWeb.csproj') '-t:Build;_WPPCopyWebApplication' '-p:Configuration=Release' "-p:WebProjectOutputDir=$stage" -m -v:m -nologo
+if ($LASTEXITCODE -ne 0) { throw "MSBuild deshtoi ($LASTEXITCODE)" }
+
+"2/4 skedaret e git-it qe publish-i nuk i kopjon"
+$perjashto = '\.(cs|csproj|user|vspscc|pubxml|sln|resx\.cs)$|^(obj|bin|Properties)/|^Web\.(Debug|Release)\.config$|^(connectionStrings|machineKey|avecLicense)\.config$'
+$shtuar = 0
+Push-Location $repo
+try {
+    foreach ($f in (git ls-files -- PlatinumWeb)) {
+        $rel = $f.Substring('PlatinumWeb/'.Length)
+        if ($rel -match $perjashto) { continue }
+        $dst = Join-Path $stage ($rel -replace '/', '\')
+        if (Test-Path -LiteralPath $dst) { continue }
+        New-Item -ItemType Directory -Force (Split-Path $dst -Parent) | Out-Null
+        Copy-Item -LiteralPath (Join-Path $repo ($f -replace '/', '\')) $dst
+        $shtuar++
+    }
+    $commit = git rev-parse --short HEAD
+    $paster = -not (git status --porcelain -- PlatinumWeb DbCore Web.Framework)
+} finally { Pop-Location }
+"   $shtuar skedare"
+$types = Join-Path $stage 'bin\Microsoft.SqlServer.Types.dll'
+if (-not (Test-Path $types)) { Copy-Item (Join-Path $web 'dlls\Microsoft.SqlServer.Types.dll') $types; "   + bin\Microsoft.SqlServer.Types.dll" }
+foreach ($s in 'connectionStrings.config', 'machineKey.config', 'avecLicense.config') {
+    if (Test-Path (Join-Path $stage $s)) { throw "$s eshte ne paketen: nuk duhet te dale nga repo" }
+}
+
+"3/4 aspnet_compiler" + $(if ($Perditesueshem) { ' -u (i perditesueshem)' } else { ' (i plote)' })
+$argumentet = @('-v', '/', '-p', $stage)
+if ($Perditesueshem) { $argumentet += '-u' }
+$argumentet += $sajti
+& $compiler @argumentet 2>&1 | Where-Object { $_ -notmatch 'warning CS0618' }
+if ($LASTEXITCODE -ne 0) { throw "aspnet_compiler deshtoi ($LASTEXITCODE)" }
+
+"4/4 VERSION.txt dhe zip"
+@(
+    "AVEC Accounting - paketa e kompiluar paraprakisht",
+    "Data: $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+    "Commit: $commit" + $(if ($paster) { '' } else { ' (me ndryshime te pa-commit-uara)' }),
+    "Kompilimi: " + $(if ($Perditesueshem) { 'aspnet_compiler -u (.aspx te plota)' } else { 'aspnet_compiler i plote (.aspx vetem shenja; perditesimet vetem me pakete te plote)' })
+) | Set-Content (Join-Path $Dalja 'VERSION.txt') -Encoding utf8
+if (-not $PaZip) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = Join-Path $Dalja ("AlphaWeb-release-$(Get-Date -Format 'yyyy-MM-dd').zip")
+    [IO.Compression.ZipFile]::CreateFromDirectory($sajti, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
+    "   $zip ({0:N0} MB)" -f ((Get-Item $zip).Length / 1MB)
+}
+"Gati per {0:N1} min: {1}" -f ((Get-Date) - $t0).TotalMinutes, $sajti

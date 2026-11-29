@@ -12,6 +12,8 @@ Everything referred to here is in this repository:
 | Undoes all of them in reverse order, back to exactly how that database was | `docs/sql/optimisation/rollback-optimisation.ps1` |
 | Index usage report (read only) | `docs/sql/diagnostics/index-usage-trupimagazina.sql` |
 | IIS app-pool settings | `tools/iis-keep-warm.ps1` |
+| Builds the precompiled release package (publish + aspnet_compiler + zip) | `tools/release-paketa.ps1` |
+| Compiles the pages of a site installed from source (development server), no admin rights needed | `tools/precompile-sajtin.ps1` |
 | AVEC installation key rotation | `tools/rotate-avec-key.ps1` |
 
 ---
@@ -100,23 +102,35 @@ Do this on a test server or a second database on their server, **not** on the li
 
 ## 5. Deploy the site
 
+The package (`AlphaWeb-release-<date>.zip`, built with `tools\release-paketa.ps1`) is **precompiled**: every page,
+control, theme and `Global.asax` is already compiled into `bin\App_*.dll`, the `.aspx` files are only markers
+(`PrecompiledApp.config`, `updatable="false"`). The server compiles nothing: the first request after the start only
+loads the DLLs (~30 s once on a new server, ~8 s after later restarts), then each page opens in 1–5 s the first time.
+Consequences: (a) the package must be installed **whole** into an empty folder, never copied over an older site
+(old `.aspx` files left behind would not run); (b) later updates are always a whole new package, never single
+`.aspx`/`.js` files and never `tools\deploy-local.ps1` (that is for the development server only).
+
 1. Stop the app pool.
-2. Copy the package over the site folder. Keep the server's own `connectionStrings.config` (connection string
-   must keep `Max pool size=200`), `machineKey.config`, `avecLicense.config` (with the production settings from
-   step 4.3) and the folders `Arkiva`, `CUSTOMREPORTS`, `Import`, `log`, `App_Data`. If the site has no
-   `avecLicense.config` yet, create it from `avecLicense.example.config` with the installation id/key from step 1.4
-   and the production settings from step 4.3.
-3. **Delete files removed from the product** (the copy does not delete):
-   - `bin\AlphaWeb.Services.dll`, `bin\AlphaWeb.Services.pdb`, `bin\AlphaWeb.Services.dll.config`
-   - `Test\TestDI.aspx` (and the empty `Test` folder)
-   - `Scripts\dx.all.debug.js`, `Scripts\dx.viz-web.debug.js`, `Scripts\dx.viz.debug.js`, `Scripts\dx.web.debug.js`,
-     `Scripts\vectormap-utils\dx.vectormaputils.debug.js`
-   - `js\OpenLayers-2.13.1\OpenLayers.debug.js`, `OpenLayers.light.debug.js`, `OpenLayers.mobile.debug.js`,
-     `js\srcCRM\js\jquery.mmenu.debugger.js`
-   - the same three `OpenLayers*.debug.js` files under `bin\js\OpenLayers-2.13.1\`
-4. App pool: 64-bit (32-bit applications **off**). Run `tools\iis-keep-warm.ps1` as administrator (pool name in
+2. Rename the current site folder (e.g. `AlphaWeb` → `AlphaWeb-old-<date>`): it is the backup and the way back.
+3. Extract the zip so that its `AlphaWeb` folder becomes the site folder (same path as before, so IIS needs no change).
+4. From the old folder copy into the new one: `connectionStrings.config` (connection string must keep
+   `Max pool size=200`), `machineKey.config`, `avecLicense.config` (with the production settings from step 4.3),
+   and the folders `Arkiva`, `CUSTOMREPORTS`, `Import`, `log`, `App_Data`,
+   `UploadFiles`, `AlphaWebExport`. If the site has no `avecLicense.config` yet, create it from
+   `avecLicense.example.config` with the installation id/key from step 1.4 and the production settings from step 4.3.
+   Keep the package's `Web.config`: the server's own settings live in `avecLicense.config` (step 4.3).
+5. **Delete the old compiled copies** of the site (as administrator, with the app pool stopped): the folder
+   `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\<folder of this site>` (or all of
+   `root\*` if this server runs only AVEC). Otherwise ASP.NET can keep serving the old theme (seen in testing: a
+   stylesheet of the old version was still linked and gave 404).
+6. App pool: 64-bit (32-bit applications **off**). Run `tools\iis-keep-warm.ps1` as administrator (pool name in
    the script is `AlphaWebPool`; change it if theirs differs): idle timeout 0, AlwaysRunning, recycle at 03:00.
-5. Start the app pool and open the login page once. The first load compiles the site and takes 1–3 minutes.
+7. Start the app pool and open the login page once (~30 s the very first time). Way back if anything is wrong:
+   stop the pool, rename the folders back, start the pool.
+
+For a site installed from source instead of the package (the development server), run
+`tools\precompile-sajtin.ps1 -Rruga <site folder>` after every update of `bin` or `Web.config`
+(`tools\deploy-local.ps1` does it at the end): it compiles the pages in place so the first user does not wait minutes.
 
 ## 6. Checks after the deploy
 
