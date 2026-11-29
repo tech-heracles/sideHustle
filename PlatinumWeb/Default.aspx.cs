@@ -157,6 +157,7 @@ namespace PlatinumWeb
                 catch (Exception err)
                 {
                     ImbLogger.Error(err);
+                    rezultati[idModuli.ToString()] = null;   // kryefaqja shfaq "Raportet nuk u ngarkuan" (jo liste bosh)
                 }
             }
             return JsonConvert.SerializeObject(rezultati);

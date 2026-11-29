@@ -340,7 +340,9 @@
             var pending = {};      // idmod -> promise while loading
 
             function api(method, data) {
-                return fetch('Default.aspx/' + method, {
+                // ?scopeID=... duhet edhe ketu: pa te sesioni nuk di ndermarrjen/perdoruesin e kesaj dritareje dhe
+                // listat e raporteve vinin bosh (vetem dy faqet RaporteGrida dilnin te karta "Raporte")
+                return fetch('Default.aspx/' + method + location.search, {
                     method: 'POST', credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json; charset=utf-8' },
                     body: JSON.stringify(data || {})
@@ -354,7 +356,8 @@
                 if (need.length) {
                     var p = api('MerrRaportet', { module: need }).then(function (txt) {
                         var res = JSON.parse(txt || '{}');
-                        need.forEach(function (id) { reports[id] = res[id] || []; });
+                        // null = the server could not read that list (shown as an error, not as an empty module)
+                        need.forEach(function (id) { reports[id] = res[id] === null ? null : (res[id] || []); });
                     }).catch(function () {
                         need.forEach(function (id) { if (reports[id] === undefined) reports[id] = null; });
                     }).then(function () {
@@ -559,8 +562,7 @@
             function moduleView(m) {
                 var entries = m.entries.filter(function (e) { return !reportModuleOf(e); });
                 var reportIds = [];
-                m.entries.forEach(function (e) { var id = reportModuleOf(e); if (id && reportIds.indexOf(id) === -1) reportIds.push(id); });
-                (MODULE_REPORTS[m.key] || []).forEach(function (u) {
+                m.entries.forEach(function (e) { var id = reportModuleOf(e); if (id && reportIds.indexOf(id) === -1) reportIds.push(id); });                (MODULE_REPORTS[m.key] || []).forEach(function (u) {
                     var mm = REPORT_URL.exec(u);
                     if (mm) { if (reportCats[+mm[1]] && reportIds.indexOf(+mm[1]) === -1) reportIds.push(+mm[1]); return; }
                     var r = seen[u];
