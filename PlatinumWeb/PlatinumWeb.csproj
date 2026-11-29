@@ -592,6 +592,7 @@
     <Content Include="App_Themes\Avec\zz-avec-dark-devexpress.css" />
     <Content Include="css\avec-dashboard.css" />
     <Content Include="css\avec-home.css" />
+    <Content Include="css\avec-mbyllje.css" />
     <Content Include="css\avec-shell.css" />
     <Content Include="images\brand\avec-favicon.png" />
     <Content Include="App_Themes\Avec\avec.css" />

@@ -1,0 +1,65 @@
+/* Mbyllje Periudhe (MbylljePeriudhe.html, DevExtreme): faqja nuk merr temen Avec te faqeve aspx, ndersa AlphaWeb.css
+   i ngjyros shiritin e grides, kokat, rreshtin e filtrit dhe panelin anesor me gri/bardhe. Ketu kthehen ne ngjyrat AVEC. */
+body#mbylljePeriudhe {
+    background: #121212;
+    color: #f2f2f0;
+}
+
+#mbylljePeriudhe #toolbar,
+#mbylljePeriudhe .mbylljePeriudheDrawer .dx-drawer-content,
+#mbylljePeriudhe .mbylljePeriudheDrawer .dx-drawer-panel-content,
+#mbylljePeriudhe .dx-drawer-panel-content .dx-list,
+#mbylljePeriudhe .dx-drawer-panel-content .dx-scrollable-container,
+#mbylljePeriudhe .grayBackground,
+#mbylljePeriudhe .dx-datagrid,
+#mbylljePeriudhe .dx-datagrid-header-panel,
+#mbylljePeriudhe .dx-datagrid-headers,
+#mbylljePeriudhe .dx-datagrid-headers .dx-datagrid-filter-row,
+#mbylljePeriudhe .dx-datagrid-headers td,
+#mbylljePeriudhe .dx-datagrid-rowsview,
+#mbylljePeriudhe .dx-datagrid-rowsview .dx-row > td,
+#mbylljePeriudhe .dx-datagrid-total-footer,
+#mbylljePeriudhe .dx-datagrid-pager,
+#mbylljePeriudhe .dx-tabpanel,
+#mbylljePeriudhe .dx-tabs,
+#mbylljePeriudhe .dx-tab,
+#mbylljePeriudhe .dx-multiview-wrapper,
+#mbylljePeriudhe .mbylljePeriudheTab .options {
+    background-color: #1a1a1a !important;
+    border-color: #383838 !important;
+    color: #f2f2f0;
+}
+
+#mbylljePeriudhe .dx-datagrid-headers .dx-header-row > td,
+#mbylljePeriudhe .dx-datagrid-header-panel {
+    background-color: #232323 !important;
+}
+
+#mbylljePeriudhe .dx-datagrid-headers .dx-header-row > td {
+    color: #a3a3a0 !important;
+}
+
+#mbylljePeriudhe .dx-datagrid-header-panel {
+    border-color: #383838 !important;
+}
+
+#mbylljePeriudhe .dx-datagrid-rowsview .dx-data-row > td {
+    border-bottom: 1px solid #262626 !important;
+}
+
+#mbylljePeriudhe .dx-datagrid-rowsview .dx-row-focused > td,
+#mbylljePeriudhe .dx-datagrid-rowsview .dx-selection > td {
+    background-color: rgba(232, 104, 58, 0.14) !important;
+}
+
+#mbylljePeriudhe .dx-tab.dx-tab-selected {
+    background-color: #232323 !important;
+    color: #e8683a;
+}
+
+#mbylljePeriudhe .multiview-item,
+#mbylljePeriudhe .multiview-item > div > h3,
+#mbylljePeriudhe .process-progressBar .dx-progressbar-status {
+    color: #f2f2f0;
+    border-color: #383838;
+}
