@@ -311,6 +311,11 @@ namespace PlatinumWeb
             if (!IsCallback && Request["__CALLBACKID"] == "ASPxGridView_KF")
                 ASPxGridView_KF.RestoreFilter(IdNdermarrja, Request.QueryString["kf"], string.Empty);
             ASPxGridView_KF.DataBind();
+
+            // grida krijon kolona per te gjitha vetite e rreshtit; mbahen vetem ato qe do t'i kthente procedura e vjeter
+            var kolonat = PlatinumWeb.Helpers.KlientetServerMode.KolonatEGrides(Convert.ToInt32(cmbKonfigurimi.Value), ASPxGridView_KF.FilterExpression, sort);
+            foreach (var kol in ASPxGridView_KF.Columns.OfType<GridViewDataColumn>().Where(k => PlatinumWeb.Helpers.KlientetServerMode.EshteVetiERreshtit(k.FieldName) && !kolonat.Contains(k.FieldName)).ToList())
+                ASPxGridView_KF.Columns.Remove(kol);
         }
 
         protected override void OnUnload(EventArgs e)

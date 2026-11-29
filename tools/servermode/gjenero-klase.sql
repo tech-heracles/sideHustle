@@ -1,5 +1,5 @@
 -- Gjeneron klasen C# (rreshti i nje funksioni server mode) nga kolonat e funksionit.
--- Perdorimi: sqlcmd -S . -d <db> -E -h -1 -W -y 0 -v FUNKSIONI="dbo.fn_T_KLIENTFURNITOR_ListaServerMode" KLASA="KlientListaRresht" CELESI="IdKlientFurnitor" -i gjenero-klase.sql -o <dalja>.cs
+-- Perdorimi: sqlcmd -S localhost\HERACLES -C -d <db> -E -y 0 -f 65001 -v FUNKSIONI="dbo.fn_T_KLIENTFURNITOR_ListaServerMode" KLASA="KlientListaRresht" CELESI="IdKlientFurnitor" -i gjenero-klase.sql -o <dalja>.cs
 SET NOCOUNT ON;
 DECLARE @f NVARCHAR(400) = N'$(FUNKSIONI)', @klasa NVARCHAR(200) = N'$(KLASA)', @celesi NVARCHAR(200) = N'$(CELESI)';
 DECLARE @sql NVARCHAR(MAX) = N'SELECT * FROM ' + @f + N'(1, 1)';

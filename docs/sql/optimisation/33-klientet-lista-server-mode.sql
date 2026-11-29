@@ -11,7 +11,7 @@
 --   dhe (nuk ka lidhje aktive 'KlientFurnitor' me IDLIDHESE NULL, ose perdoruesi e ka klientin te lejuar).
 -- Faqja perdor proceduren (rruga e vjeter) kur konfigurimi i grides ka nje kolone qe ky funksion nuk e ka, ose kur
 -- appSetting "KlientetServerMode" = false.
--- Rikthimi: 33-rollback-klientet-lista-server-mode.sql (heq funksionin).
+-- Rikthimi: 33-rollback-klientet-lista-server-mode.sql (heq funksionin dhe indeksin).
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -121,9 +121,9 @@ SELECT	kf.IDKLIENTFURNITOR AS IdKlientFurnitor,
 		kf.IDPERFAQESUESSHITJE3 AS IdPerfaqesuesShitje3,
 		ash3.KODIAGJENTSHITJE AS KodPerfaqesuesShitje3,
 		kf.PERQINDJEAGJENTI3 AS PerqindjeAgjenti3,
-		kf.IDTVSH AS IdTvsh,
-		kf.EMERTIMFATURE AS EmertimFature,
-		kf.LLOGARITKOMISION AS LlogaritKomision,
+		kf.IDTVSH AS IDTVSH,
+		kf.EMERTIMFATURE AS EMERTIMFATURE,
+		kf.LLOGARITKOMISION AS LLOGARITKOMISION,
 		kf.KODINTEGRIMI AS KodIntegrimi,
 		kf.KODIISKSH AS KodiISKSH,
 		kf.MEDOGANE AS MeDogane,
@@ -165,4 +165,10 @@ WHERE	kf.IDNDERMARJE = @IDNDERMARJE AND kf.IDSTATUSDOK <> 2
 			 OR NOT EXISTS (SELECT 1 FROM dbo.T_LIDHJEAUTORIZIM n
 							INNER JOIN dbo.T_LLOJBUXHETI nl ON nl.IDLLOJBUXHETI = n.IDLLOJI AND nl.KODLLOJBUXHETI = 'KlientFurnitor'
 							WHERE n.IDSTATUSDOK = 1 AND n.IDLIDHESE IS NULL));
+GO
+
+-- Indeksi: renditja sipas emertimit (TOP 20 ... ORDER BY EmertimiKF lexon indeksin ne rend dhe ndalon pas 20 rreshtave;
+-- web_vg: 0,97 s -> 0,01 s), ne vend qe te renditen te gjithe klientet me te gjitha kolonat.
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.T_KLIENTFURNITOR') AND name = N'IX_T_KLIENTFURNITOR_IDNDERMARJE_EMERTIMI_Lista')
+	CREATE NONCLUSTERED INDEX IX_T_KLIENTFURNITOR_IDNDERMARJE_EMERTIMI_Lista ON dbo.T_KLIENTFURNITOR (IDNDERMARJE, EMERTIMIKF) INCLUDE (IDSTATUSDOK, LLOJIKF, AKTIVKF);
 GO

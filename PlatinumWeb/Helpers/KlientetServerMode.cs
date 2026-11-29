@@ -7,6 +7,7 @@ using System.Data.Linq.Mapping;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using DevExpress.Data.Linq;
 
 namespace PlatinumWeb.Helpers
@@ -47,12 +48,41 @@ namespace PlatinumWeb.Helpers
             if (!FunksioniEkziston(cs)) return false;
             try
             {
-                return KolonatEKonfigurimit(cs, idKonfigurimi).All(k => kolonat.Contains(k));
+                return KolonatEKonfigurimit(cs, idKonfigurimi).Where(k => k.Item2).All(k => kolonat.Contains(k.Item1));
             }
             catch
             {
                 return false;
             }
+        }
+
+        /// <summary>A eshte emri nje veti (kolone) e KlientListaRresht.</summary>
+        public static bool EshteVetiERreshtit(string emri) => !string.IsNullOrEmpty(emri) && kolonat.Contains(emri);
+
+        private static readonly Regex KolonaNeFilter = new Regex(@"\[([^\[\]]+)\]", RegexOptions.Compiled);
+
+        /// <summary>
+        /// Kolonat qe procedura e vjeter do t'i kthente per kete konfigurim (si #GRIDFK_COLS): kodet e konfigurimit qe jane te
+        /// dukshme, ose ne filtrin e grides, ose ne renditje, ose IdKlientFurnitor / DtModifikimi. Grida krijon automatikisht
+        /// kolona per te gjitha vetite e KlientListaRresht (104); faqja heq ato jashte ketij grupi, qe grida, combo-t e kolonave
+        /// dhe dritarja e zgjedhjes se kolonave te jene si me pare (dhe faqja te mos ngadalesohet nga kolonat e fshehura).
+        /// </summary>
+        public static HashSet<string> KolonatEGrides(int idKonfigurimi, string filterExpression, string sortColumn)
+        {
+            var neFilter = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (Match m in KolonaNeFilter.Matches(filterExpression ?? ""))
+                neFilter.Add(m.Groups[1].Value.Trim());
+            sortColumn = sortColumn ?? "";
+            var grupi = new HashSet<string>(StringComparer.Ordinal) { "IdKlientFurnitor" };
+            foreach (var k in KolonatEKonfigurimit(ArtikujServerMode.ConnectionStringAktiv(), idKonfigurimi))
+            {
+                if (!kolonat.Contains(k.Item1)) continue;
+                if (k.Item2 || neFilter.Contains(k.Item1)
+                    || string.Equals(k.Item1, "DtModifikimi", StringComparison.OrdinalIgnoreCase)
+                    || sortColumn.IndexOf(k.Item1 + ";", StringComparison.OrdinalIgnoreCase) >= 0)
+                    grupi.Add(k.Item1);
+            }
+            return grupi;
         }
 
         private static bool FunksioniEkziston(string cs)
@@ -78,20 +108,21 @@ namespace PlatinumWeb.Helpers
             return ekziston;
         }
 
-        /// <summary>Kolonat e dukshme te grides ASPxGridView_KF per konfigurimin (si #GRIDFK_COLS i procedures).</summary>
-        private static List<string> KolonatEKonfigurimit(string cs, int idKonfigurimi)
+        /// <summary>Kodet e kolonave te grides ASPxGridView_KF per konfigurimin dhe a jane te dukshme (si #GRIDFK_COLS i procedures).</summary>
+        private static List<Tuple<string, bool>> KolonatEKonfigurimit(string cs, int idKonfigurimi)
         {
-            var lista = new List<string>();
+            var lista = new List<Tuple<string, bool>>();
             using (var con = new SqlConnection(cs))
-            using (var cmd = new SqlCommand(@"SELECT DISTINCT t.GRIDATRUPIKODI
+            using (var cmd = new SqlCommand(@"SELECT t.GRIDATRUPIKODI, MAX(CASE WHEN t.GRIDATRUPIVISIBLE = 1 THEN 1 ELSE 0 END)
 FROM T_GRIDAKOKA kok INNER JOIN T_GRIDATRUPI t ON t.GRIDAKOKAID = kok.GRIDKOKAID
-WHERE kok.GRIDKOMPID = 123 AND kok.GRIDKOKAEMRI = 'ASPxGridView_KF' AND kok.IDKONFIGURIM = @k AND t.GRIDATRUPIVISIBLE = 1", con))
+WHERE kok.GRIDKOMPID = 123 AND kok.GRIDKOKAEMRI = 'ASPxGridView_KF' AND kok.IDKONFIGURIM = @k AND t.GRIDATRUPIKODI IS NOT NULL
+GROUP BY t.GRIDATRUPIKODI", con))
             {
                 cmd.Parameters.AddWithValue("@k", idKonfigurimi);
                 con.Open();
                 using (var r = cmd.ExecuteReader())
                     while (r.Read())
-                        if (!r.IsDBNull(0)) lista.Add(r.GetString(0).Trim());
+                        lista.Add(Tuple.Create(r.GetString(0).Trim(), r.GetInt32(1) == 1));
             }
             return lista;
         }
