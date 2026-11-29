@@ -58,3 +58,6 @@ if (-not (Same "$repo\Web.config" "$site\Web.config")) {
 foreach ($f in 'WebService_mobile.asmx') {
     if (Test-Path "$site\$f") { Remove-Item "$site\$f"; "Removed $f" }
 }
+
+# kompilimi i faqeve menjehere pas deploy-it, qe perdoruesi i pare te mos prese 1-2 min (shih precompile-sajtin.ps1)
+& (Join-Path $PSScriptRoot 'precompile-sajtin.ps1') -Rruga $site
