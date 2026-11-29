@@ -263,7 +263,7 @@ namespace PlatinumWeb
             if (string.IsNullOrWhiteSpace(ASPxGridView_KF.FilterExpression))
                 ASPxGridView_KF.FilterExpression = filterDefault;
 
-            if (PlatinumWeb.Helpers.KlientetServerMode.EshteIDisponueshem(Convert.ToInt32(cmbKonfigurimi.Value)))
+            if (PlatinumWeb.Helpers.KlientetServerMode.EshteIDisponueshem(Convert.ToInt32(cmbKonfigurimi.Value), IdNdermarrja, Request.QueryString["kf"] == "klient"))
             {
                 // server mode: grida lexon nga SQL vetem faqen qe shihet (filtri, renditja, numerimi ne SQL); lista e plote ne Session nuk duhet me
                 mySessionObjects.ruajGrideNeSession(Session, (DataTable)null);

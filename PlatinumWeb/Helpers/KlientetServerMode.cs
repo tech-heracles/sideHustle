@@ -38,8 +38,49 @@ namespace PlatinumWeb.Helpers
             }
         }
 
-        /// <summary>A mund te perdoret server mode per databazen aktive dhe konfigurimin e grides.</summary>
-        public static bool EshteIDisponueshem(int idKonfigurimi)
+        /// <summary>
+        /// Pragu i rreshtave (appSetting "KlientetServerModePragu", default 5000): per lista me te vogla rruga e vjeter
+        /// (DataTable ne Session) eshte me e shpejte, sepse server mode ka nje kosto fikse ne .NET per cdo kerkese.
+        /// </summary>
+        public static int Pragu
+        {
+            get
+            {
+                int p;
+                return int.TryParse(ConfigurationManager.AppSettings["KlientetServerModePragu"], out p) && p >= 0 ? p : 5000;
+            }
+        }
+
+        private static readonly ConcurrentDictionary<string, Tuple<int, DateTime>> numri =
+            new ConcurrentDictionary<string, Tuple<int, DateTime>>();
+        private static readonly TimeSpan JetegjatesiaNumrit = TimeSpan.FromMinutes(10);
+
+        /// <summary>Numri i klienteve (ose furnitoreve) jo te fshire te ndermarrjes; ruhet 10 minuta per (lidhje, ndermarrje, lloj).</summary>
+        private static int NumriKF(string cs, int idNdermarrje, bool klient)
+        {
+            var celesi = cs + "|" + idNdermarrje + "|" + (klient ? "1" : "0");
+            Tuple<int, DateTime> v;
+            if (numri.TryGetValue(celesi, out v) && DateTime.UtcNow - v.Item2 < JetegjatesiaNumrit)
+                return v.Item1;
+            int n;
+            using (var con = new SqlConnection(cs))
+            using (var cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.T_KLIENTFURNITOR WHERE IDNDERMARJE = @n AND LLOJIKF = @l AND IDSTATUSDOK <> 2", con))
+            {
+                cmd.Parameters.AddWithValue("@n", idNdermarrje);
+                cmd.Parameters.AddWithValue("@l", klient);
+                con.Open();
+                n = Convert.ToInt32(cmd.ExecuteScalar());
+            }
+            numri[celesi] = Tuple.Create(n, DateTime.UtcNow);
+            return n;
+        }
+
+        /// <summary>
+        /// A perdoret server mode per databazen aktive, ndermarrjen, llojin (klient/furnitor) dhe konfigurimin e grides:
+        /// funksioni 33 ekziston, appSetting-u nuk e ndalon, lista ka te pakten Pragu rreshta dhe kolonat e dukshme
+        /// te konfigurimit jane ne funksion.
+        /// </summary>
+        public static bool EshteIDisponueshem(int idKonfigurimi, int idNdermarrje, bool klient)
         {
             if (!LejohetNgaKonfigurimi) return false;
             string cs;
@@ -48,6 +89,7 @@ namespace PlatinumWeb.Helpers
             if (!FunksioniEkziston(cs)) return false;
             try
             {
+                if (NumriKF(cs, idNdermarrje, klient) < Pragu) return false;
                 return KolonatEKonfigurimit(cs, idKonfigurimi).Where(k => k.Item2).All(k => kolonat.Contains(k.Item1));
             }
             catch
