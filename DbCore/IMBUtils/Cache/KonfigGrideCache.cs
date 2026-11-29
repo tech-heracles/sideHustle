@@ -43,6 +43,25 @@ namespace DbCore.IMBUtils.Cache
     }
 
     /// <summary>
+    /// Cache per leximet e konfigurimit qe behen disa here ne cdo hapje faqeje (matur me XE ne 14 faqe, faza 6): kushtet
+    /// dhe alternativat e konfigurimeve, taksat sipas llojit, formulat, komponentet, koka e grides, filtrat e ruajtur te
+    /// gridave dhe id e raporteve. Te gjitha lexojne vetem nga tabelat me poshte (ndryshojne vetem nga faqet e
+    /// konfigurimit); celesi permban te gjithe parametrat (edhe perdoruesin kur procedura kontrollon autorizimet).
+    /// Si invalidohet: shih <see cref="TabelaCache"/> (cdo ndryshim ne keto tabela shihet brenda 2 s).
+    /// </summary>
+    public static class KonfigurimCache
+    {
+        private static readonly TabelaCache cache = new TabelaCache("KonfigurimCache",
+            "T_KUSHTEMPLATE", "T_KUSHTE", "T_ALTERNATIVAKUSHTI", "T_TAKSAT", "T_AUTORIZIMTRUPI", "T_LIDHJEAUTORIZIM",
+            "T_LLOJBUXHETI", "T_FORMULA", "T_KOMPONENTE", "T_GRIDAKOKA", "T_FILTRAGRIDA", "T_RAPORTI");
+
+        public static DataTable Merr(IDbManager dbManager, string celesi, Func<DataTable> lexo)
+        {
+            return cache.Merr(dbManager, celesi, lexo);
+        }
+    }
+
+    /// <summary>
     /// Cache per butonat e menuse se faqes sipas te drejtave (prc_T_MENUITEM_SipasKomponentes...DheTeDrejta*,
     /// prc_T_MENUITEM_SipasRaportit). Lexohen disa here per cdo hapje faqeje; njera prej tyre ndertohet si SQL dinamik qe
     /// kompilohet nga e para ne cdo thirrje (~15 ms). Celesi permban perdoruesin, ndermarrjen, vitin, komponenten dhe

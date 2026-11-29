@@ -6396,14 +6396,21 @@ namespace DbCore.DbAdmin
         //TOTEST
         internal void ktheGridaKokaByEmrisipasIdKonfigurimi(string emriGrida, string emriKomponente, int idNdermarrje, int idkonf, clsGridaKoka grida)
         {
-            dbManager.Open();
-            dbManager.CreateParameters(4);
-            dbManager.AddParameters(0, "@GRIDKOKAEMRI", emriGrida, ParameterDirection.Input);
-            dbManager.AddParameters(1, "@KOMPONEMRI", emriKomponente, ParameterDirection.Input);
-            dbManager.AddParameters(2, "@IDNDERMARRJE", idNdermarrje, ParameterDirection.Input);
-            dbManager.AddParameters(3, "@IDKONFIGAMBJENTE", idkonf, ParameterDirection.Input);
-            dbManager.FillObject<clsGridaKoka>("prc_T_GRIDAKOKA_merrGridaKokaByEmriAndIdKonfigurimi", grida.mbushGridKok);
-
+            DataTable dt = KonfigurimCache.Merr(dbManager, "prc_T_GRIDAKOKA_merrGridaKokaByEmriAndIdKonfigurimi|" + emriGrida + "|" + emriKomponente + "|" + idNdermarrje + "|" + idkonf, () =>
+            {
+                dbManager.Open();
+                dbManager.CreateParameters(4);
+                dbManager.AddParameters(0, "@GRIDKOKAEMRI", emriGrida, ParameterDirection.Input);
+                dbManager.AddParameters(1, "@KOMPONEMRI", emriKomponente, ParameterDirection.Input);
+                dbManager.AddParameters(2, "@IDNDERMARRJE", idNdermarrje, ParameterDirection.Input);
+                dbManager.AddParameters(3, "@IDKONFIGAMBJENTE", idkonf, ParameterDirection.Input);
+                return dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_GRIDAKOKA_merrGridaKokaByEmriAndIdKonfigurimi").Tables[0];
+            });
+            // si FillObject: grida mbushet nga cdo rresht
+            if (dt != null)
+                using (var r = dt.CreateDataReader())
+                    while (r.Read())
+                        grida.mbushGridKok(r);
         }
 
         //TOTEST getson
@@ -6936,16 +6943,19 @@ namespace DbCore.DbAdmin
         {//metoda per te marre te filtrin sipas kodit
 
 
-            dbManager.Open();
-            dbManager.CreateParameters(1);
-            dbManager.AddParameters(0, "@IDFILTER", idFiltra, ParameterDirection.Input);
-
-            DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_FILTRAGRIDA_merrFiltraGridaSipasId");
-            if (ds == null)
+            DataTable dt = KonfigurimCache.Merr(dbManager, "prc_T_FILTRAGRIDA_merrFiltraGridaSipasId|" + idFiltra, () =>
+            {
+                dbManager.Open();
+                dbManager.CreateParameters(1);
+                dbManager.AddParameters(0, "@IDFILTER", idFiltra, ParameterDirection.Input);
+                DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_FILTRAGRIDA_merrFiltraGridaSipasId");
+                return ds?.Tables[0];
+            });
+            if (dt == null)
                 return null;
-            if (ds.Tables[0].Rows.Count == 0 || ds.Tables[0].Rows.Count > 1)
+            if (dt.Rows.Count == 0 || dt.Rows.Count > 1)
                 return null;
-            return ds.Tables[0].Rows[0];
+            return dt.Rows[0];
 
         }
 
@@ -8903,15 +8913,18 @@ namespace DbCore.DbAdmin
         {
 
 
-            dbManager.Open();
-            dbManager.CreateParameters(1);
-            dbManager.AddInputParameters("@KOMPONEMRI", emerKomponente);
-            DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_KOMPONENTE_merrKomponenteSipasKodit");
-            if (ds.Tables[0] == null)
+            DataTable dt = KonfigurimCache.Merr(dbManager, "prc_T_KOMPONENTE_merrKomponenteSipasKodit|" + emerKomponente, () =>
+            {
+                dbManager.Open();
+                dbManager.CreateParameters(1);
+                dbManager.AddInputParameters("@KOMPONEMRI", emerKomponente);
+                return dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_KOMPONENTE_merrKomponenteSipasKodit").Tables[0];
+            });
+            if (dt == null)
                 return null;
-            if (ds.Tables[0].Rows.Count == 0)
+            if (dt.Rows.Count == 0)
                 return null;
-            return ds.Tables[0].Rows[0];
+            return dt.Rows[0];
 
         }
         internal DataRow merrKomponenteSipasId(int idkomp)

@@ -10843,14 +10843,15 @@ OPTION (LOOP JOIN);");
         internal DataTable ktheGjitheTaksaSipasNdermarjesAndLlojitDT(int idNderm, LlojTakse idllojtakse, int idperdorues, IDataBaseReader objekti)
         {
             return ImportCache.Merr<DataTable>(ImportCache.Taksa, "lloji|" + idNderm + "|" + (int)idllojtakse + "|" + idperdorues, () =>
-            {
-                dbManager.Open();
-                dbManager.CreateParameters(3);
-                dbManager.AddParameters(0, "@IDNDERM", idNderm, ParameterDirection.Input);
-                dbManager.AddParameters(1, "@IDLLOJTAKSE", idllojtakse, ParameterDirection.Input);
-                dbManager.AddParameters(2, "@IDPERDORUES", idperdorues, ParameterDirection.Input);
-                return dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_TAKSAT_merrSipasNdermAndLlojit").Tables[0];
-            }, _ => true).Copy();
+                KonfigurimCache.Merr(dbManager, "prc_T_TAKSAT_merrSipasNdermAndLlojit|" + idNderm + "|" + (int)idllojtakse + "|" + idperdorues, () =>
+                {
+                    dbManager.Open();
+                    dbManager.CreateParameters(3);
+                    dbManager.AddParameters(0, "@IDNDERM", idNderm, ParameterDirection.Input);
+                    dbManager.AddParameters(1, "@IDLLOJTAKSE", idllojtakse, ParameterDirection.Input);
+                    dbManager.AddParameters(2, "@IDPERDORUES", idperdorues, ParameterDirection.Input);
+                    return dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_TAKSAT_merrSipasNdermAndLlojit").Tables[0];
+                }), _ => true).Copy();
         }
         /// <summary>
         /// kthen objektin datarow sipas id

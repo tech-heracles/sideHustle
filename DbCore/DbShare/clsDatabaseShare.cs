@@ -270,10 +270,15 @@ namespace DbCore.DbShare
 
         internal int merrIdRaportSipasEmerReal(String emriReal)
         {
-            dbManager.Open();
-            dbManager.CreateParameters(1);
-            dbManager.AddParameters(0, "@emriReal", emriReal, ParameterDirection.Input);
-            int idRaporti = Convert.ToInt32(dbManager.ExecuteScalar(CommandType.StoredProcedure, "prc_T_RAPORTI_merrIdRaportSipasEmerReal"));
+            DataTable dt = KonfigurimCache.Merr(dbManager, "prc_T_RAPORTI_merrIdRaportSipasEmerReal|" + emriReal, () =>
+            {
+                dbManager.Open();
+                dbManager.CreateParameters(1);
+                dbManager.AddParameters(0, "@emriReal", emriReal, ParameterDirection.Input);
+                return dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_RAPORTI_merrIdRaportSipasEmerReal").Tables[0];
+            });
+            // si ExecuteScalar: kolona e pare e rreshtit te pare
+            int idRaporti = Convert.ToInt32(dt != null && dt.Rows.Count > 0 ? dt.Rows[0][0] : null);
 
             if (idRaporti < 0)
                 throw new Exception("ERROR: Nuk gjendet nje raport me emrin:" + emriReal);
@@ -2339,16 +2344,20 @@ namespace DbCore.DbShare
         {
             return ImportCache.Merr<DataRow>(ImportCache.Konfigurim, "kusht|" + idkonfigurim + "|" + kodkusht, () =>
             {
-                dbManager.Open();
-                dbManager.CreateParameters(2);
-                dbManager.AddParameters(0, "@IDKONFIGURIM", idkonfigurim, ParameterDirection.Input);
-                dbManager.AddParameters(1, "@kodkusht", kodkusht, ParameterDirection.Input);
-                DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_KUSHTEMPLATE_ktheKushtSipasIdKonfigurimDheKodKushti");
-                if (ds == null)
+                DataTable dt = KonfigurimCache.Merr(dbManager, "prc_T_KUSHTEMPLATE_ktheKushtSipasIdKonfigurimDheKodKushti|" + idkonfigurim + "|" + kodkusht, () =>
+                {
+                    dbManager.Open();
+                    dbManager.CreateParameters(2);
+                    dbManager.AddParameters(0, "@IDKONFIGURIM", idkonfigurim, ParameterDirection.Input);
+                    dbManager.AddParameters(1, "@kodkusht", kodkusht, ParameterDirection.Input);
+                    DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_KUSHTEMPLATE_ktheKushtSipasIdKonfigurimDheKodKushti");
+                    return ds?.Tables[0];
+                });
+                if (dt == null)
                     return null;
-                if (ds.Tables[0].Rows.Count == 0 || ds.Tables[0].Rows.Count > 1)
+                if (dt.Rows.Count == 0 || dt.Rows.Count > 1)
                     return null;
-                return ds.Tables[0].Rows[0];
+                return dt.Rows[0];
             }, r => r != null);
         }
 
@@ -2451,15 +2460,19 @@ namespace DbCore.DbShare
 
         internal DataRow merrAlternativKushtiSipasId(int idAlternativaKushti)
         {
-            dbManager.Open();
-            dbManager.CreateParameters(1);
-            dbManager.AddParameters(0, "@IDALTERNATIVAKUSHTI", idAlternativaKushti, ParameterDirection.Input);
-            DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_ALTERNATIVAKUSHTI_merrSipasId");
-            if (ds == null)
+            DataTable dt = KonfigurimCache.Merr(dbManager, "prc_T_ALTERNATIVAKUSHTI_merrSipasId|" + idAlternativaKushti, () =>
+            {
+                dbManager.Open();
+                dbManager.CreateParameters(1);
+                dbManager.AddParameters(0, "@IDALTERNATIVAKUSHTI", idAlternativaKushti, ParameterDirection.Input);
+                DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_ALTERNATIVAKUSHTI_merrSipasId");
+                return ds?.Tables[0];
+            });
+            if (dt == null)
                 return null;
-            if (ds.Tables[0].Rows.Count == 0 || ds.Tables[0].Rows.Count > 1)
+            if (dt.Rows.Count == 0 || dt.Rows.Count > 1)
                 return null;
-            return ds.Tables[0].Rows[0];
+            return dt.Rows[0];
         }
 
         /// <summary>
@@ -2472,11 +2485,16 @@ namespace DbCore.DbShare
         internal string ktheAlternativeSipasKushtitDheIdKonfig(int idKonfigAmbjenti, string kodKushti)
         {
             ImbLogger.LogTraceShitje($"Filloi metoda ktheAlternativeSipasKushtitDheIdKonfig me idKonfigAmbjenti:{idKonfigAmbjenti}, kodKushti:"+kodKushti);
-            dbManager.Open();
-            dbManager.CreateParameters(2);
-            dbManager.AddParameters(0, "@IDKONFIGURIM", idKonfigAmbjenti, ParameterDirection.Input);
-            dbManager.AddParameters(1, "@kodkusht", kodKushti, ParameterDirection.Input);
-            object altObj = dbManager.ExecuteScalar(CommandType.StoredProcedure, "prc_T_ALTERNATIVAKUSHTI_merrSipasIdKonfigDheKodKusht");
+            // si ExecuteScalar: kolona e pare e rreshtit te pare, null kur s'ka rresht
+            DataTable dtAlt = KonfigurimCache.Merr(dbManager, "prc_T_ALTERNATIVAKUSHTI_merrSipasIdKonfigDheKodKusht|" + idKonfigAmbjenti + "|" + kodKushti, () =>
+            {
+                dbManager.Open();
+                dbManager.CreateParameters(2);
+                dbManager.AddParameters(0, "@IDKONFIGURIM", idKonfigAmbjenti, ParameterDirection.Input);
+                dbManager.AddParameters(1, "@kodkusht", kodKushti, ParameterDirection.Input);
+                return dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_ALTERNATIVAKUSHTI_merrSipasIdKonfigDheKodKusht").Tables[0];
+            });
+            object altObj = dtAlt != null && dtAlt.Rows.Count > 0 && dtAlt.Columns.Count > 0 ? dtAlt.Rows[0][0] : null;
 
             if (altObj == null)
             {

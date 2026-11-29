@@ -8522,13 +8522,14 @@ namespace DbCore.DbInventari
 
         internal DataTable ktheFormulatENdermarrjes(int idNdermarrje)
         {
-
-            dbManager.Open();
-            dbManager.CreateParameters(1);
-            dbManager.AddParameters(0, "@IDNDERMARJE", idNdermarrje, ParameterDirection.Input);
-            DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_FORMULA_ktheFormulatSipasNdermarrjes");
-            return ds.Tables[0];
-
+            return KonfigurimCache.Merr(dbManager, "prc_T_FORMULA_ktheFormulatSipasNdermarrjes|" + idNdermarrje, () =>
+            {
+                dbManager.Open();
+                dbManager.CreateParameters(1);
+                dbManager.AddParameters(0, "@IDNDERMARJE", idNdermarrje, ParameterDirection.Input);
+                DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_FORMULA_ktheFormulatSipasNdermarrjes");
+                return ds.Tables[0];
+            });
         }
 
         internal bool ekzistonFormuleSipasKodit(string kodFormula, int idNdermarrje)
