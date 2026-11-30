@@ -728,7 +728,7 @@
             function reklamaPos() {
                 var fr = document.createElement('iframe');
                 fr.className = 'home-reklama';
-                fr.title = 'AVEC POS';
+                fr.title = 'AVEC OPERATIONS';
                 fr.setAttribute('scrolling', 'no');
                 fr.src = 'AvecPos.html?brenda=1';
                 function pershtat() {
