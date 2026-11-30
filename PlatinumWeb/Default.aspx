@@ -692,6 +692,19 @@
                 }
                 fr.addEventListener('load', function () {
                     pershtat();
+                    // lidhjet e reklames hapen ketu (paneli kryesor) me scopeID, si raportet te openEntry:
+                    // pa te AvecManager.aspx s'e njeh dritaren dhe programi rihapet te Kryefaqja
+                    try {
+                        fr.contentWindow.document.addEventListener('click', function (ev) {
+                            var a = ev.target.closest && ev.target.closest('a[href]');
+                            if (!a || a.target === '_blank' || a.origin !== location.origin || !/\.aspx$/i.test(a.pathname)) return;
+                            ev.preventDefault();
+                            var url = a.pathname.replace(/^\//, '') + a.search;
+                            var scope = /[?&]scopeID=([^&]+)/.exec(location.search);
+                            if (scope && !/[?&]scopeID=/.test(url)) url += (url.indexOf('?') < 0 ? '?' : '&') + 'scopeID=' + scope[1];
+                            window.location.href = url;
+                        });
+                    } catch (err) { }
                     try {
                         var imgs = fr.contentWindow.document.images;
                         for (var i = 0; i < imgs.length; i++) imgs[i].addEventListener('load', pershtat);
