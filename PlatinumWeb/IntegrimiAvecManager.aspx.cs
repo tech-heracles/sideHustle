@@ -53,10 +53,10 @@ namespace PlatinumWeb
             {
                 Gjendja("Jo aktiv", "g-jo");
                 lblJoAktiv.InnerText = gj.IdKompanie == null
-                    ? "Kjo kompani nuk është e lidhur me Avec Manager."
+                    ? "Kjo kompani nuk sinkronizohet me AVEC POS."
                     : string.IsNullOrEmpty(gj.KodiNeManager)
-                        ? $"Kompania \"{gj.EmriKompanise}\" në Avec Manager nuk ka zgjedhur ende ndërmarrjen (Data Source > kodi i ndërmarrjes)."
-                        : $"Avec Manager ka zgjedhur për kompaninë \"{gj.EmriKompanise}\" ndërmarrjen me kod \"{gj.KodiNeManager}\", jo këtë.";
+                        ? $"Për kompaninë \"{gj.EmriKompanise}\" nuk është zgjedhur ende ndërmarrja që sinkronizohet."
+                        : $"Për kompaninë \"{gj.EmriKompanise}\" sinkronizohet ndërmarrja me kod \"{gj.KodiNeManager}\", jo kjo.";
                 return;
             }
 
@@ -69,7 +69,7 @@ namespace PlatinumWeb
             }
 
             if (gj.PauzuarNgaManager)
-                Gjendja("Pauzuar nga Avec Manager", "g-pauze");
+                Gjendja("Pauzuar", "g-pauze");
             else if (!string.IsNullOrEmpty(gj.Gabimi))
                 Gjendja("Aktiv, me gabim", "g-gabim");
             else
@@ -105,7 +105,7 @@ namespace PlatinumWeb
                 string koha = "Sync i fundit: " + Data(e.SyncFundit);
                 sb.Append("<div class=\"entiteti\">").Append(ikona)
                   .Append("<span class=\"emri\">").Append(HttpUtility.HtmlEncode(e.Emri))
-                  .Append("<small>").Append(e.Dokumente.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("sq-AL"))).Append(" në Manager</small></span>")
+                  .Append("<small>").Append(e.Dokumente.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("sq-AL"))).Append(" në POS</small></span>")
                   .Append("<span class=\"koha\">").Append(koha).Append("</span>");
                 if (gabim)
                     sb.Append("<span class=\"arsyeja\">").Append(HttpUtility.HtmlEncode(e.Gabimi))

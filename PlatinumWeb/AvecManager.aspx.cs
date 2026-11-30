@@ -39,7 +39,6 @@ namespace PlatinumWeb
             if (adresa.Length == 0)
                 adresa = AdresaParazgjedhur;
             frmManager.Attributes["src"] = adresa + rruga;
-            lnkDritare.HRef = adresa + rruga;
         }
     }
 }

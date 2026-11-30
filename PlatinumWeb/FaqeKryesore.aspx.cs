@@ -257,7 +257,7 @@ namespace PlatinumWeb
 		}
 
 		/// <summary>
-		/// Treguesi lart "Avec Manager": vetem kur ndermarrja e zgjedhur eshte ajo qe Manager ka lidhur per kete kompani.
+		/// Treguesi lart "AVEC OPERATIONS": vetem kur ndermarrja e zgjedhur eshte ajo qe sinkronizohet per kete kompani.
 		/// </summary>
 		private void ShfaqIntegrimin()
 		{
@@ -589,11 +589,9 @@ namespace PlatinumWeb
 			var rm = new ResourceManager("Resources.Strings", System.Reflection.Assembly.Load("App_GlobalResources"));
 
 			Menu("administrimi", "Webhooks.aspx").Visible = true;
-			// integrimi me Avec Manager: faqja tregon vete nese ndermarrja eshte e lidhur
+			// AVEC OPERATIONS: sinkronizimi (faqja tregon vete nese ndermarrja sinkronizohet) dhe faqet e POS-it
 			Menu("integrime").Visible = true;
-			Menu("integrime", "IntegrimiAvecManager.aspx").Visible = true;
-			Menu("integrime", "avec-manager").Visible = true;
-			foreach (DevExpress.Web.MenuItem faqe in Menu("integrime", "avec-manager").Items)
+			foreach (DevExpress.Web.MenuItem faqe in Menu("integrime").Items)
 				faqe.Visible = true;
 
 			Menu("administrimi").Text = rm.GetString("MenuItemAdminstrimi", ci);

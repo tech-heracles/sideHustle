@@ -70,7 +70,7 @@
                 'konfigurime': { icon: 'fa-sliders', desc: 'Dokumente, formate dhe makro' },
                 'importEksport': { icon: 'fa-exchange', desc: 'Import, eksport dhe integrime', text: 'Import / Eksport' },
                 'sherbime': { icon: 'fa-wrench', desc: 'Riparime dhe receta optike', text: 'Shërbimet' },
-                'integrime': { icon: 'fa-rocket', desc: 'POS, Avec Manager dhe integrimi', text: 'AVEC OPERATIONS' }
+                'integrime': { icon: 'fa-rocket', desc: 'POS dhe sinkronizimi i të dhënave', text: 'AVEC OPERATIONS' }
             };
 
             // Which card each branch of the top menu belongs to, by menu path (item names joined with "/").

@@ -3,7 +3,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head id="Head1" runat="server">
-    <title>Avec Manager</title>
+    <title>AVEC OPERATIONS</title>
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
     <style>
         html, body, form { height: 100%; margin: 0; overflow: hidden; }
@@ -21,10 +21,9 @@
     <form id="form1" runat="server">
         <div class="manager">
             <div class="manager-krye">
-                <div class="titulli">Avec Manager<span id="lblFaqja" runat="server"></span></div>
-                <a id="lnkDritare" runat="server" target="_blank" rel="noopener">Hap në dritare të re ↗</a>
+                <div class="titulli">AVEC OPERATIONS<span id="lblFaqja" runat="server"></span></div>
             </div>
-            <iframe id="frmManager" runat="server" title="Avec Manager" allow="clipboard-read; clipboard-write"></iframe>
+            <iframe id="frmManager" runat="server" title="AVEC OPERATIONS" allow="clipboard-read; clipboard-write"></iframe>
         </div>
     </form>
 </body>

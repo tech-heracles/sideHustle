@@ -348,11 +348,11 @@
                                             <span id="lblPeriudhaLart" runat="server" class="avec-ktx-vlere ktxPeriudha"></span>
                                             <i class="fa fa-angle-down avec-ktx-shigjete"></i>
                                         </button>
-                                        <%-- integrimi me Avec Manager: shfaqet vetem kur ndermarrja e zgjedhur eshte ajo e lidhur ne Manager --%>
+                                        <%-- sinkronizimi i te dhenave: shfaqet vetem kur ndermarrja e zgjedhur eshte ajo qe sinkronizohet --%>
                                         <button type="button" id="btnIntegrimi" runat="server" visible="false" class="avec-ktx avec-integrimi"
-                                            onclick="splitter.GetPaneByName('paneKryesor').SetContentUrl('IntegrimiAvecManager.aspx')" title="Sinkronizimi i të dhënave me Avec Manager">
+                                            onclick="splitter.GetPaneByName('paneKryesor').SetContentUrl('IntegrimiAvecManager.aspx')" title="Sinkronizimi i të dhënave">
                                             <i class="fa fa-plug"></i>
-                                            <span class="avec-ktx-etk">Avec Manager</span>
+                                            <span class="avec-ktx-etk">AVEC OPERATIONS</span>
                                             <span id="lblIntegrimi" runat="server" class="avec-ktx-vlere">Aktiv</span>
                                         </button>
                                         <%-- perdoruesi vetem si tekst (pa foto dhe pa menu); Dalje eshte butoni ngjitur --%>
@@ -596,28 +596,24 @@
                                                         </dx:MenuItem>
                                                     </Items>
                                                 </dx:MenuItem>
-                                                <%-- AVEC OPERATIONS (reklama e POS shfaqet te Default.aspx): sinkronizimi dhe faqet e Avec Manager (te dukshme per te gjithe, shiko EmrateLabelave) --%>
+                                                <%-- AVEC OPERATIONS (reklama e POS shfaqet te Default.aspx): sinkronizimi dhe faqet e POS-it (te dukshme per te gjithe, shiko EmrateLabelave) --%>
                                                 <dx:MenuItem Text="AVEC OPERATIONS" Name="integrime">
                                                     <Items>
                                                         <dx:MenuItem Text="Sinkronizimi i të dhënave" Name="IntegrimiAvecManager.aspx" Visible="true">
                                                         </dx:MenuItem>
-                                                        <dx:MenuItem Text="Avec Manager" Name="avec-manager" Visible="true">
-                                                            <Items>
-                                                                <dx:MenuItem Text="Konfigurimi i kompanisë" Name="AvecManager.aspx?faqe=company-config" Visible="true">
-                                                                </dx:MenuItem>
-                                                                <dx:MenuItem Text="Përdoruesit" Name="AvecManager.aspx?faqe=users" Visible="true">
-                                                                </dx:MenuItem>
-                                                                <dx:MenuItem Text="Njësitë e biznesit" Name="AvecManager.aspx?faqe=business-units" Visible="true">
-                                                                </dx:MenuItem>
-                                                                <dx:MenuItem Text="Të dhënat bazë" Name="AvecManager.aspx?faqe=master-data" Visible="true">
-                                                                </dx:MenuItem>
-                                                                <dx:MenuItem Text="Dokumentet" Name="AvecManager.aspx?faqe=documents" Visible="true">
-                                                                </dx:MenuItem>
-                                                                <dx:MenuItem Text="Raportet" Name="AvecManager.aspx?faqe=reports" Visible="true">
-                                                                </dx:MenuItem>
-                                                                <dx:MenuItem Text="Auditimi" Name="AvecManager.aspx?faqe=audit" Visible="true">
-                                                                </dx:MenuItem>
-                                                            </Items>
+                                                        <dx:MenuItem Text="Konfigurimi i kompanisë" Name="AvecManager.aspx?faqe=company-config" Visible="true">
+                                                        </dx:MenuItem>
+                                                        <dx:MenuItem Text="Përdoruesit" Name="AvecManager.aspx?faqe=users" Visible="true">
+                                                        </dx:MenuItem>
+                                                        <dx:MenuItem Text="Njësitë e biznesit" Name="AvecManager.aspx?faqe=business-units" Visible="true">
+                                                        </dx:MenuItem>
+                                                        <dx:MenuItem Text="Të dhënat bazë" Name="AvecManager.aspx?faqe=master-data" Visible="true">
+                                                        </dx:MenuItem>
+                                                        <dx:MenuItem Text="Dokumentet" Name="AvecManager.aspx?faqe=documents" Visible="true">
+                                                        </dx:MenuItem>
+                                                        <dx:MenuItem Text="Raportet" Name="AvecManager.aspx?faqe=reports" Visible="true">
+                                                        </dx:MenuItem>
+                                                        <dx:MenuItem Text="Auditimi" Name="AvecManager.aspx?faqe=audit" Visible="true">
                                                         </dx:MenuItem>
                                                     </Items>
                                                 </dx:MenuItem>

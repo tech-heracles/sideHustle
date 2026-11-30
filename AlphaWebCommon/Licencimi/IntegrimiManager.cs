@@ -478,8 +478,8 @@ WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, ENTITETI, DTSYNC) VALUES (@nd, s.E, @
             {
                 g.IdNderm = null;
                 g.Gabimi = nderm.Count == 0
-                    ? $"Ne databaze nuk ka ndermarrje me kodin \"{kodi}\" qe ka vendosur Manager (Data Source)."
-                    : $"Ne databaze ka {nderm.Count} ndermarrje me kodin \"{kodi}\" qe ka vendosur Manager (Data Source).";
+                    ? $"Ne databaze nuk ka ndermarrje me kodin \"{kodi}\" qe eshte zgjedhur per sinkronizim."
+                    : $"Ne databaze ka {nderm.Count} ndermarrje me kodin \"{kodi}\" qe eshte zgjedhur per sinkronizim.";
                 g.DtGabimi = DateTime.Now;
                 return null;
             }
@@ -786,7 +786,7 @@ ORDER BY e.R", null, P(idNdermarrje));
         {
             LicencaAvec licenca = LicencatAvec.GjejSipasLidhjes(emriLidhjes);
             if (licenca == null)
-                throw new InvalidOperationException("Kjo kompani nuk eshte e lidhur me Avec Manager.");
+                throw new InvalidOperationException("Kjo kompani nuk sinkronizohet me AVEC POS.");
             using (var db = new SqlConnection(ConnectionStringsManager.Instance.GetConnectionString(emriLidhjes)))
             {
                 db.Open();
@@ -810,7 +810,7 @@ ELSE
         /// <summary>Manager > Data Source e ka pauzuar sinkronizimin.</summary>
         private sealed class PauzaNgaManager : Exception
         {
-            public PauzaNgaManager() : base("Sinkronizimi është pauzuar nga Avec Manager.") { }
+            public PauzaNgaManager() : base("Sinkronizimi është pauzuar.") { }
         }
 
         private static JObject Upsert(string entiteti, string run, List<Dok> docs, List<string> fshirjet)
@@ -847,7 +847,7 @@ ELSE
                     if ((int)pergjigja.StatusCode == 409 && teksti.Contains("sync-disabled"))
                         throw new PauzaNgaManager();
                     if (!pergjigja.IsSuccessStatusCode)
-                        throw new InvalidOperationException($"Avec Manager ({trupi["action"]} {trupi["entity"]}) ktheu {(int)pergjigja.StatusCode}: {teksti}");
+                        throw new InvalidOperationException($"Serveri i POS ({trupi["action"]} {trupi["entity"]}) ktheu {(int)pergjigja.StatusCode}: {teksti}");
                     return string.IsNullOrEmpty(teksti) ? new JObject() : JObject.Parse(teksti);
                 }
             }

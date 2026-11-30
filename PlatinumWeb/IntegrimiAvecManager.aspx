@@ -43,7 +43,7 @@
     <form id="form1" runat="server">
         <div class="integrimi">
             <h1>Sinkronizimi i të dhënave</h1>
-            <p class="nentitull">Artikujt, klientët, magazinat, kategoritë dhe grupet e kësaj ndërmarrjeje dërgohen në Avec Manager (POS) pas çdo ndryshimi.</p>
+            <p class="nentitull">Artikujt, klientët, magazinat, kategoritë dhe grupet e kësaj ndërmarrjeje dërgohen në AVEC POS pas çdo ndryshimi.</p>
 
             <div class="karta">
                 <span id="lblGjendja" runat="server" class="gjendja g-jo">Jo aktiv</span>
@@ -52,7 +52,7 @@
                 </asp:PlaceHolder>
                 <asp:PlaceHolder ID="phAktiv" runat="server" Visible="false">
                     <dl>
-                        <dt>Kompania në Avec Manager</dt><dd id="lblKompania" runat="server"></dd>
+                        <dt>Kompania në POS</dt><dd id="lblKompania" runat="server"></dd>
                         <dt>Sinkronizimi i plotë i fundit</dt><dd id="lblSyncPlote" runat="server"></dd>
                         <dt>Dërgimi i fundit</dt><dd id="lblSyncFundit" runat="server"></dd>
                         <dt>Ndryshime në pritje</dt><dd id="lblNePritje" runat="server"></dd>
@@ -71,12 +71,11 @@
                 <div class="karta">
                     <div class="veprime">
                         <asp:Button ID="btnSyncPlote" runat="server" CssClass="btn-avec" Text="Sync i plotë"
-                            OnClick="btnSyncPlote_Click" OnClientClick="return confirm('Të krahasohen të gjitha të dhënat me Avec Manager?');" />
+                            OnClick="btnSyncPlote_Click" OnClientClick="return confirm('Të krahasohen të gjitha të dhënat me ato në POS?');" />
                         <span class="shenim" id="lblVeprimi" runat="server">Krahason të gjitha të dhënat me ato të dërguara dhe dërgon vetëm ndryshimet, plus fshirjet e atyre që nuk ekzistojnë më këtu.</span>
                     </div>
                 </div>
             </asp:PlaceHolder>
-            <p class="shenim">Lidhja e ndërmarrjes me kompaninë bëhet te Avec Manager &gt; Data Source (kodi i ndërmarrjes).</p>
         </div>
     </form>
     <script>
