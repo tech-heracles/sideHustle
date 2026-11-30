@@ -50,7 +50,8 @@ Everything referred to here is in this repository:
    - Install the latest **cumulative update** for their SQL Server version (an unpatched SQL Server 2025 crashed
      internally on our test machine).
 2. **Disk space**: at least the size of the database free for the backup, plus ~2 GB for index rebuilds.
-3. **Windows / IIS**: .NET Framework 4.7.1+, DevExpress 18.2.7 in the GAC (as on the current server).
+3. **Windows / IIS**: .NET Framework 4.7.1+. DevExpress does **not** need to be installed: the package carries its
+   DevExpress 18.2 DLLs in `bin\` (55 files, every one `Web.config` references).
 
 ## 3. Rehearsal on a copy (do not skip)
 
