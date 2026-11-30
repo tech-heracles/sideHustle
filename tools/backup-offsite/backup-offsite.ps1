@@ -41,6 +41,15 @@ function Write-Event([string]$msg, [string]$type) {
     try { Write-EventLog -LogName Application -Source 'AvecBackup' -EventId $(if ($type -eq 'Error') { 1001 } else { 1000 }) -EntryType $type -Message $msg } catch { }
 }
 
+# Thirrje e programeve te jashtme. Ne PowerShell 5.1, stderr i ridrejtuar me 2>&1 kthehet ne
+# ErrorRecord dhe me ErrorActionPreference=Stop nderpret skriptin edhe kur programi ka sukses
+# (gcloud shkruan mesazhet normale ne stderr). Ketu stderr lexohet si tekst; vendos exit code-i.
+function Invoke-Native([string]$exe, [object[]]$argList) {
+    $eap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $o = @(& $exe @argList 2>&1 | ForEach-Object { "$_" }) } finally { $ErrorActionPreference = $eap }
+    return ,$o
+}
 $sqlcmd = if ($cfg.sqlcmdPath) { $cfg.sqlcmdPath } else { (Get-Command sqlcmd.exe).Source }
 $gcloud = if ($cfg.gcloudPath) { $cfg.gcloudPath } else { 'C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd' }
 
@@ -52,7 +61,7 @@ function Invoke-Sql([string]$query, [int]$timeoutSec = 0) {
     } else {
         $sqlArgs = @('-E') + $sqlArgs
     }
-    $out = & $sqlcmd @sqlArgs 2>&1
+    $out = Invoke-Native $sqlcmd $sqlArgs
     if ($LASTEXITCODE -ne 0) { throw "sqlcmd deshtoi ($LASTEXITCODE): $($out -join ' ')" }
     return $out
 }
@@ -74,7 +83,7 @@ function Send-ToGcs([string]$file, [string]$dest, [string]$storageClass) {
     $env:CLOUDSDK_CONFIG = Join-Path $workDir 'gcloud-writer'
     $env:CLOUDSDK_STORAGE_PARALLEL_COMPOSITE_UPLOAD_ENABLED = 'False'
     $env:CLOUDSDK_CORE_DISABLE_PROMPTS = '1'
-    $out = & $gcloud storage cp $file $dest "--storage-class=$storageClass" 2>&1
+    $out = Invoke-Native $gcloud @('storage', 'cp', $file, $dest, "--storage-class=$storageClass")
     if ($LASTEXITCODE -ne 0) { throw "upload deshtoi per ${dest}: $($out -join ' ')" }
 }
 
@@ -82,8 +91,13 @@ function Send-ToGcs([string]$file, [string]$dest, [string]$storageClass) {
 if (-not $SkipUpload) {
     $env:CLOUDSDK_CONFIG = Join-Path $workDir 'gcloud-writer'
     $env:CLOUDSDK_CORE_DISABLE_PROMPTS = '1'
-    $null = & $gcloud auth activate-service-account --key-file $cfg.keyFile 2>&1
-    if ($LASTEXITCODE -ne 0) { throw "Nuk u aktivizua service account-i nga $($cfg.keyFile)" }
+    $out = Invoke-Native $gcloud @('auth', 'activate-service-account', '--key-file', $cfg.keyFile)
+    if ($LASTEXITCODE -ne 0) {
+        $msg = "Backup offsite deshtoi: nuk u aktivizua service account-i nga $($cfg.keyFile): $($out -join ' ')"
+        Write-Log $msg
+        Write-Event $msg 'Error'
+        exit 1
+    }
 }
 
 # --- lista e bazave ---

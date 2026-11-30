@@ -33,6 +33,15 @@ function Write-Log([string]$msg) {
     Write-Output $line
 }
 
+# Thirrje e programeve te jashtme. Ne PowerShell 5.1, stderr i ridrejtuar me 2>&1 kthehet ne
+# ErrorRecord dhe me ErrorActionPreference=Stop nderpret skriptin edhe kur programi ka sukses
+# (gcloud shkruan mesazhet normale ne stderr). Ketu stderr lexohet si tekst; vendos exit code-i.
+function Invoke-Native([string]$exe, [object[]]$argList) {
+    $eap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { $o = @(& $exe @argList 2>&1 | ForEach-Object { "$_" }) } finally { $ErrorActionPreference = $eap }
+    return ,$o
+}
 $sqlcmd = if ($cfg.sqlcmdPath) { $cfg.sqlcmdPath } else { (Get-Command sqlcmd.exe).Source }
 $gcloud = if ($cfg.gcloudPath) { $cfg.gcloudPath } else { 'C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd' }
 
@@ -40,7 +49,7 @@ function Invoke-Sql([string]$query) {
     $sqlArgs = @('-S', $cfg.sqlInstance, '-C', '-b', '-h', '-1', '-W', '-s', '|', '-t', 0, '-Q', "SET NOCOUNT ON; $query")
     if ($cfg.sqlUser) { $env:SQLCMDPASSWORD = $cfg.sqlPassword; $sqlArgs = @('-U', $cfg.sqlUser) + $sqlArgs }
     else { $sqlArgs = @('-E') + $sqlArgs }
-    $out = & $sqlcmd @sqlArgs 2>&1
+    $out = Invoke-Native $sqlcmd $sqlArgs
     if ($LASTEXITCODE -ne 0) { throw "sqlcmd deshtoi ($LASTEXITCODE): $($out -join ' ')" }
     return @($out | Where-Object { $_ -ne $null -and "$_".Trim() -ne '' } | ForEach-Object { "$_" })
 }
@@ -59,7 +68,7 @@ function Expand-Gzip([string]$src, [string]$dst) {
 function Invoke-Gcloud {
     $env:CLOUDSDK_CONFIG = Join-Path $workDir 'gcloud-reader'
     $env:CLOUDSDK_CORE_DISABLE_PROMPTS = '1'
-    $out = & $gcloud @args 2>&1
+    $out = Invoke-Native $gcloud $args
     if ($LASTEXITCODE -ne 0) { throw "gcloud $($args -join ' '): $($out -join ' ')" }
     return $out
 }
