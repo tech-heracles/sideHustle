@@ -316,6 +316,7 @@ namespace DbCore.DbAdmin
                     ChatLink = Convert.ToString(dbDataRow["CHATLINK"]);
                     ChatPortHttp = Convert.ToString(dbDataRow["CHATPORTHTTP"]);
                     ChatPortHttps = Convert.ToString(dbDataRow["CHATPORTHTTPS"]);
+                    VendosLimitetNgaFirebase();
                     return true;
                 }
                 catch (InvalidCastException)
@@ -325,6 +326,23 @@ namespace DbCore.DbAdmin
             }
             else
                 return false;
+        }
+
+        /// <summary>
+        /// Limitet qe vendos AVEC te app-i i licencave (Firebase) kane perparesi mbi T_LICENCA: numri i perdoruesve dhe
+        /// i ndermarrjeve per cdo rresht licence, lloji i licences (komponentet) per te gjithe pervec SUPERUSER (1).
+        /// </summary>
+        private void VendosLimitetNgaFirebase()
+        {
+            LicencaAvec firebase = LicencatAvec.AktualeOseNull();
+            if (firebase == null)
+                return;
+            if (firebase.MaxPerdorues.HasValue)
+                nrPerdoruesish = firebase.MaxPerdorues.Value;
+            if (firebase.MaxNdermarrje.HasValue)
+                nrNdermarjesh = firebase.MaxNdermarrje.Value;
+            if (firebase.LlojiLicences.HasValue && idLicenca != 1)
+                idLlojLicence = firebase.LlojiLicences.Value;
         }
 
         #endregion

@@ -315,3 +315,12 @@ html, body, #form1, #backDiv {
 .avec-ktx.avec-integrimi.pauzuar .avec-ktx-vlere {
     color: #e8683a;
 }
+
+/* skadimi i licences (vetem per administratoret, 30 ditet e fundit) */
+.avec-ktx.avec-licenca {
+    cursor: default;
+}
+
+.avec-ktx.avec-licenca .avec-ktx-vlere {
+    color: #e8a23a;
+}

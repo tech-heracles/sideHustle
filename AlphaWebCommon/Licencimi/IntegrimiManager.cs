@@ -848,6 +848,14 @@ ELSE
             if (licenca == null)
                 throw new InvalidOperationException("Kjo kompani nuk sinkronizohet me AVEC POS.");
             int statusi = Posto("AvecManagerSessionUrl", "avecManagerSession", licenca, new JObject(), TimeSpan.FromSeconds(20), out string teksti);
+            if (statusi == 403)
+            {
+                // licenca e AVEC OPERATIONS ka skaduar / eshte caktivizuar: mesazhi i serverit i shfaqet perdoruesit
+                string mesazhi = null;
+                try { mesazhi = (string)JObject.Parse(teksti)["message"]; } catch (Exception) { }
+                throw new LicencaOperationsException(string.IsNullOrWhiteSpace(mesazhi)
+                    ? "Licenca e AVEC OPERATIONS nuk eshte aktive. Kontaktoni AVEC." : mesazhi);
+            }
             if (statusi < 200 || statusi > 299)
                 throw new InvalidOperationException($"Serveri i POS (session) ktheu {statusi}.");
             string tokeni = (string)JObject.Parse(teksti)["token"];
@@ -1137,5 +1145,11 @@ FROM (
     WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND @tegjitha = @tegjitha
 ) c
 GROUP BY c.code;";
+    }
+
+    /// <summary>Licenca e AVEC OPERATIONS nuk lejon faqet e POS-it (skaduar ose e caktivizuar nga AVEC).</summary>
+    public sealed class LicencaOperationsException : InvalidOperationException
+    {
+        public LicencaOperationsException(string message) : base(message) { }
     }
 }

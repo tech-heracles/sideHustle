@@ -709,7 +709,12 @@ namespace PlatinumWeb
                 DbCore.DbAdmin.clsLicenca licenca = new DbCore.DbAdmin.clsLicenca(ndermarrjeLoguar.IdLicenca);
                 
                 DataTable dt = DbCore.DbAdmin.colNdermarrjet.merrNdermarjetDT(idPerdoruesi, licenca.IdLicenca);
-                if (licenca.NrNdermarjesh == dt.Rows.Count)
+                // me limit nga app-i i licencave numerohen te gjitha ndermarrjet aktive te databazes (si ne app)
+                var firebase = DbCore.IMBUtils.Licencimi.LicencatAvec.AktualeOseNull();
+                int nrNdermarrjesh = firebase?.MaxNdermarrje != null && !string.IsNullOrWhiteSpace(firebase.ConnectionString)
+                    ? DbCore.IMBUtils.Licencimi.LicencatAvec.NumeroPerdorimin(firebase.ConnectionString).Ndermarrje
+                    : dt.Rows.Count;
+                if (nrNdermarrjesh >= licenca.NrNdermarjesh)
                 {
                     hfStatusi.Value = "false";
                     clsMenuInfo.ShtoMesazhGabimi(MenuInfo, rm.GetString("msgAdministrimiKaluarNrNdermarrjeve", ci), pnlMesazhi);

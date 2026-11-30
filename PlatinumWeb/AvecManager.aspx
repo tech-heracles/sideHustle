@@ -27,7 +27,7 @@
             </div>
             <div id="divGabim" runat="server" visible="false" class="gabim">
                 <i class="fa fa-exclamation-triangle"></i>
-                <p>Faqja e POS-it nuk u hap dot tani. Provoni përsëri pas pak; nëse vazhdon, kontaktoni AVEC.</p>
+                <p id="lblGabim" runat="server">Faqja e POS-it nuk u hap dot tani. Provoni përsëri pas pak; nëse vazhdon, kontaktoni AVEC.</p>
             </div>
             <iframe id="frmManager" runat="server" title="AVEC OPERATIONS" allow="clipboard-read; clipboard-write"></iframe>
         </div>

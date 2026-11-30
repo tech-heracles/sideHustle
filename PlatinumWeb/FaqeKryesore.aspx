@@ -355,6 +355,12 @@
                                             <span class="avec-ktx-etk">AVEC OPERATIONS</span>
                                             <span id="lblIntegrimi" runat="server" class="avec-ktx-vlere">Aktiv</span>
                                         </button>
+                                        <%-- licenca: vetem per ata qe shtojne perdorues, 30 ditet e fundit para skadimit --%>
+                                        <span id="lblLicenca" runat="server" visible="false" class="avec-ktx avec-licenca" title="Licenca e AVEC ACCOUNTING. Per rinovim kontaktoni AVEC.">
+                                            <i class="fa fa-clock-o"></i>
+                                            <span class="avec-ktx-etk">Licenca</span>
+                                            <span id="lblLicencaVlere" runat="server" class="avec-ktx-vlere"></span>
+                                        </span>
                                         <%-- perdoruesi vetem si tekst (pa foto dhe pa menu); Dalje eshte butoni ngjitur --%>
                                         <span class="avec-ktx avec-perdoruesi" title="Perdoruesi i kycur">
                                             <i class="fa fa-user"></i>

@@ -135,6 +135,16 @@ namespace PlatinumWeb
         /// lblIntegrimi control.
         /// </summary>
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblIntegrimi;
+
+        /// <summary>
+        /// lblLicenca control (skadimi i licences, 30 ditet e fundit).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblLicenca;
+
+        /// <summary>
+        /// lblLicencaVlere control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblLicencaVlere;
         
         /// <summary>
         /// btnDalje control.

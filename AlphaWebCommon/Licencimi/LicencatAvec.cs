@@ -8,6 +8,7 @@ using System.Text;
 using System.Web.Configuration;
 using System.Web.Hosting;
 using AlphaWeb.Infrastructure.Data.AdoNet;
+using DbCore.IMBUtils.DataBase;
 using Newtonsoft.Json;
 using NLog;
 
@@ -32,6 +33,11 @@ namespace DbCore.IMBUtils.Licencimi
         /// <summary>Kodi i ndermarrjes (NDERMARJEKODI) qe Manager vendos te Data Source: ajo integrohet me Avec Manager
         /// (te dhenat baze ne Firebase, shiko <see cref="IntegrimiManager"/>). Bosh = pa integrim.</summary>
         [JsonProperty("companyCode")] public string KodiNdermarrjes { get; set; }
+
+        /// <summary>Limitet e licences nga app-i "AVEC Licencat" (null = perdoret T_LICENCA e databazes).</summary>
+        [JsonProperty("licenceType")] public int? LlojiLicences { get; set; }
+        [JsonProperty("maxUsers")] public int? MaxPerdorues { get; set; }
+        [JsonProperty("maxCompanies")] public int? MaxNdermarrje { get; set; }
 
         /// <summary>Emri me te cilin lidhja regjistrohet ne ConnectionStringsManager.</summary>
         [JsonIgnore] public string EmriLidhjes => PrefiksiLidhjes + Id;
@@ -74,7 +80,11 @@ namespace DbCore.IMBUtils.Licencimi
     /// </summary>
     public static class LicencatAvec
     {
-        private static readonly TimeSpan RifreskoPas = TimeSpan.FromMinutes(5);
+        // licencat ndryshojne rralle: 30 minuta gjate punes (hyrja i lexon gjithsesi te freskta)
+        private static readonly TimeSpan RifreskoPas = TimeSpan.FromMinutes(30);
+        // perdorimi (perdorues/ndermarrje) llogaritet dhe dergohet me se shumti nje here ne 30 minuta
+        private static readonly TimeSpan PerdorimiCdo = TimeSpan.FromMinutes(30);
+        private static DateTime perdorimiMe = DateTime.MinValue;
         // hapat e nje hyrjeje (lista e kompanive, zgjedhja e kompanise) ndodhin brenda pak sekondash: nje lexim per hyrje
         private static readonly TimeSpan FreskiPerHyrje = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan PritPasDeshtimit = TimeSpan.FromMinutes(1);
@@ -154,6 +164,64 @@ namespace DbCore.IMBUtils.Licencimi
             }
         }
 
+        /// <summary>Licenca e databazes se zgjedhur ne kete kerkese; null kur s'ka (ose s'ka kontekst/licence).</summary>
+        public static LicencaAvec AktualeOseNull()
+        {
+            try
+            {
+                return GjejSipasLidhjes(MyConnectionsManager.GetSelectedConNameServer());
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Perdoruesit aktive (pa superuser-at e AVEC, roli -1) dhe ndermarrjet aktive te nje databaze. Keto numra
+        /// krahasohen me MaxPerdorues / MaxNdermarrje dhe i dergohen app-it te licencave.
+        /// </summary>
+        public static (int Perdorues, int Ndermarrje) NumeroPerdorimin(string connectionString)
+        {
+            const string sql = @"SELECT
+  (SELECT COUNT(*) FROM T_PERDORUESI tp WHERE tp.IDSTATUSDOK <> 2 AND tp.PERDORUESAKTIV = 1
+     AND NOT EXISTS (SELECT 1 FROM T_ROLPERDORUES rp WHERE rp.IDPERDORUES = tp.IDPERDORUES AND rp.IDROLI = -1)),
+  (SELECT COUNT(*) FROM T_NDERMARJE n WHERE n.IDNDERMARJE > 0 AND n.IDSTATUSDOK <> 2 AND n.AKTIV = 1)";
+            using (var lidhja = new System.Data.SqlClient.SqlConnection(connectionString))
+            using (var komanda = new System.Data.SqlClient.SqlCommand(sql, lidhja) { CommandTimeout = 15 })
+            {
+                lidhja.Open();
+                using (var r = komanda.ExecuteReader())
+                {
+                    r.Read();
+                    return (r.GetInt32(0), r.GetInt32(1));
+                }
+            }
+        }
+
+        /// <summary>Numrat qe dergohen te avecLicenses (null kur s'eshte koha ose s'ka liste akoma).</summary>
+        private static Dictionary<string, object> LlogaritPerdorimin()
+        {
+            DateTime tani = DateTime.UtcNow;
+            if (licencat == null || tani - perdorimiMe < PerdorimiCdo)
+                return null;
+            perdorimiMe = tani;
+            var perdorimi = new Dictionary<string, object>();
+            foreach (LicencaAvec l in licencat.Where(l => !string.IsNullOrWhiteSpace(l.Id) && !string.IsNullOrWhiteSpace(l.ConnectionString)))
+            {
+                try
+                {
+                    var (perdorues, ndermarrje) = NumeroPerdorimin(l.ConnectionString);
+                    perdorimi[l.Id] = new { users = perdorues, companies = ndermarrje };
+                }
+                catch (Exception ex)
+                {
+                    log.Warn(ex, "Perdorimi i licences " + l.Id + " nuk u llogarit");
+                }
+            }
+            return perdorimi.Count == 0 ? null : perdorimi;
+        }
+
         public static LicencaAvec Gjej(string id) =>
             string.IsNullOrEmpty(id) ? null : Merr().FirstOrDefault(l => string.Equals(l.Id, id, StringComparison.Ordinal));
 
@@ -181,7 +249,8 @@ namespace DbCore.IMBUtils.Licencimi
             using (var kerkesa = new HttpRequestMessage(HttpMethod.Post, url))
             {
                 kerkesa.Headers.Add("X-Avec-Key", celesi);
-                kerkesa.Content = new StringContent(JsonConvert.SerializeObject(new { installationId = instalimi }), Encoding.UTF8, "application/json");
+                kerkesa.Content = new StringContent(JsonConvert.SerializeObject(new { installationId = instalimi, usage = LlogaritPerdorimin() }),
+                    Encoding.UTF8, "application/json");
                 using (HttpResponseMessage pergjigja = klienti.SendAsync(kerkesa).GetAwaiter().GetResult())
                 {
                     string trupi = pergjigja.Content.ReadAsStringAsync().GetAwaiter().GetResult();

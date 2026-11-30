@@ -53,6 +53,8 @@ namespace PlatinumWeb
                 NLog.LogManager.GetCurrentClassLogger().Warn("AVEC OPERATIONS: hyrja automatike ne POS deshtoi: " + ex.Message);
                 frmManager.Visible = false;
                 divGabim.Visible = true;
+                if (ex is global::DbCore.IMBUtils.Licencimi.LicencaOperationsException)
+                    lblGabim.InnerText = ex.Message;
                 return;
             }
             frmManager.Attributes["src"] = adresa + "/#/" + faqe.ToLowerInvariant() + "?avecToken=" + Uri.EscapeDataString(tokeni);

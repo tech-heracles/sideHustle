@@ -254,6 +254,36 @@ namespace PlatinumWeb
 				ikona.Text = String.IsNullOrEmpty(emri) ? user.PerdoruesUsername : emri;
 			lblPerdoruesiLart.InnerText = user.PerdoruesUsername;
 			ShfaqIntegrimin();
+			ShfaqSkadiminELicences();
+		}
+
+		/// <summary>
+		/// Treguesi lart "Licenca": vetem 30 ditet e fundit para skadimit dhe vetem per ata qe kane te drejte te shtojne
+		/// perdorues (administratoret e klientit). Perdoruesit e tjere nuk shohin asgje per licencen.
+		/// </summary>
+		private void ShfaqSkadiminELicences()
+		{
+			try
+			{
+				var licenca = DbCore.IMBUtils.Licencimi.LicencatAvec.AktualeOseNull();
+				if (licenca?.Mbarimi == null)
+					return;
+				DateTime mbarimi = licenca.Mbarimi.Value.ToLocalTime().Date;
+				int dite = (mbarimi - DateTime.Today).Days;
+				if (dite < 0 || dite > 30)
+					return;
+				var tedrejta = new DbCore.DbAdmin.clsTeDrejtaRoli();
+				tedrejta.merrTeDrejtaPerKeteKomponente(DbCore.mySessionObjects.ktheIdPerdoruesi(Session),
+					DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session), DbCore.mySessionObjects.ktheIdVitNdermarrje(Session), "Shto_Perdorues.aspx");
+				if (!tedrejta.DShtim)
+					return;
+				lblLicenca.Visible = true;
+				lblLicencaVlere.InnerText = dite == 0 ? "skadon sot" : $"skadon {mbarimi:dd/MM/yyyy} ({dite} dite)";
+			}
+			catch (Exception)
+			{
+				// treguesi nuk eshte kritik
+			}
 		}
 
 		/// <summary>

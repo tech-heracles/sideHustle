@@ -114,6 +114,10 @@ namespace DbCore.DbAdmin
 
         public static int merrNrPerdoruesishSipasLicences(int idperdorues, int idlicenca)
         {
+            // me limit nga app-i i licencave numerohen te gjithe perdoruesit aktive te databazes (si ne app)
+            var firebase = DbCore.IMBUtils.Licencimi.LicencatAvec.AktualeOseNull();
+            if (firebase?.MaxPerdorues != null && !string.IsNullOrWhiteSpace(firebase.ConnectionString))
+                return DbCore.IMBUtils.Licencimi.LicencatAvec.NumeroPerdorimin(firebase.ConnectionString).Perdorues;
             using (clsDatabaseAdmin dbAdmin = new clsDatabaseAdmin())
             {
                 return dbAdmin.merrNrPerdoruesishSipasLicences(idperdorues, idlicenca);               
