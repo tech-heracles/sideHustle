@@ -289,16 +289,7 @@
 <body class="avec-shell">
     <div class="loader-overlay"></div>
     <div class="loader">
-        <div class="lds-grid">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
+        <div class="lds-grid"><img src="images/brand/avec-loading.svg" width="80" height="80" alt="Duke u ngarkuar" />
         </div>
     </div>
     <form id="form1" class="main" runat="server">

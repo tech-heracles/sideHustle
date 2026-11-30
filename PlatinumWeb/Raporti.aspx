@@ -260,16 +260,7 @@
     </div>
       <div class="loader-overlay" id="loader-overlay"></div>
         <div class="loader">
-            <div class="lds-grid">
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
+            <div class="lds-grid"><img src="images/brand/avec-loading.svg" width="80" height="80" alt="Duke u ngarkuar" />
             </div>
         </div>
     <div runat="server" id="suksesMessage" style="display:none"></div>

@@ -44,7 +44,7 @@
 <body>
     <form id="form1" runat="server">
         <div id="loadingGifDiv" class="bootstrap-iso" style="display: none">
-            <img id="loadingIMBLogo" src="images/GIFWEB.svg" alt="Loading logo" class="img-responsive center-block">
+            <img id="loadingIMBLogo" src="images/brand/avec-loading.svg" alt="Loading logo" class="img-responsive center-block">
         </div>
         <dx:ASPxLoadingPanel ID="LoadingPanel" runat="server" ClientInstanceName="LoadingPanel"
             Font-Size="9pt" Modal="True" ImagePosition="Top">
