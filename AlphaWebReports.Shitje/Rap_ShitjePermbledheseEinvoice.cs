@@ -27,6 +27,10 @@ namespace AlphaWebReports.RaportetDs.RAP_SHITJE
         }
         public Rap_ShitjePermbledheseEinvoice(CultureInfo ci, int idNdermarrje, int idViti, int idPerdoruesi, DevExpress.XtraReports.UI.XtraReport raport)
         {
+            // sinkronizimi me sherbimin e fiskalizimit: nese deshton (lidhja, certifikata, pergjigja), raporti hapet me
+            // faturat e ruajtura me pare ne vend qe te deshtoje i gjithi ("Exception has been thrown by the target of an invocation")
+            try
+            {
             if (clsKontrollePerFiskalizimin.ktheNeseKlientiEshteAzhornuarPerFiskalizim())
             {
                 if (clsFunksioneFiskalizimi.kontrolloCertifikat(new clsNdermarrje(idNdermarrje)))
@@ -43,7 +47,11 @@ namespace AlphaWebReports.RaportetDs.RAP_SHITJE
                     kokashitje.shtoFaturatUbl("<Einvoices></Einvoices>", true);
                 }
             }
-            
+            }
+            catch (Exception ex)
+            {
+                DbCore.IMBUtils.Logging.ImbLogger.Error("E-invoice shitje: faturat nuk u moren nga sherbimi i fiskalizimit, raporti shfaq te ruajturat. " + ex);
+            }
 
             InitializeComponent();
             EmrateLabelave(ci);

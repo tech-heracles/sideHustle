@@ -1469,6 +1469,10 @@
       <Project>{33651fc1-c3f6-4fc3-8c7a-2b50bd966537}</Project>
       <Name>AlphaWeb.Core</Name>
     </ProjectReference>
+    <ProjectReference Include="..\AlphaWebCommon\AlphaWebCommon.csproj">
+      <Project>{1c0b2f20-ca7a-4b26-9cca-bd6a32660988}</Project>
+      <Name>AlphaWebCommon</Name>
+    </ProjectReference>
     <ProjectReference Include="..\AlphaWebReports.Common\AlphaWebReports.Common.csproj">
       <Project>{982bdef8-564a-4be5-aca9-6915741ea904}</Project>
       <Name>AlphaWebReports.Common</Name>
