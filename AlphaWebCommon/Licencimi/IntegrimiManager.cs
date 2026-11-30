@@ -61,7 +61,8 @@ namespace DbCore.IMBUtils.Licencimi
     /// lexohet versioni i databazes dhe, kur ka ndryshuar, llogariten dokumentet e prekura dhe dergohen vetem ato qe ndryshojne
     /// (krahasim me hash-in e dergimit te fundit ne T_INTEGRIM_FIREBASE_DOK). Kur Firebase nuk arrihet versioni nuk perparon,
     /// keshtu qe asgje nuk humbet. Sync i plote: ne lidhjen e pare, me kerkese nga faqja e integrimit, ose kur ndryshimet jane me te
-    /// vjetra se ruajtja e Change Tracking. Nje kontroll i plote (vetem diferencat) behet nje here ne dite, per cmimet me data.</para>
+    /// vjetra se ruajtja e Change Tracking; per te njejten kompani edhe ky dergon vetem diferencat (rishkrim i plote vetem ne lidhjen e pare
+    /// ose kur ndryshon kompania). Nje kontroll i plote (vetem diferencat) behet nje here ne dite, per cmimet me data.</para>
     /// </summary>
     public static class IntegrimiManager
     {
@@ -70,6 +71,7 @@ namespace DbCore.IMBUtils.Licencimi
         private static readonly TimeSpan JoNeKeteServer = TimeSpan.FromMinutes(10);
         private static readonly TimeSpan GjendjaManagerCdo = TimeSpan.FromMinutes(1);
         private const int Copa = 1000;   // avecMasterData pranon deri ne 2000 dokumente per thirrje
+        private const int MaxThirrje = 2000;
         private static readonly HttpClient klienti = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
         private static readonly Logger log = LogManager.GetLogger("IntegrimiManager");
         private static readonly ConcurrentDictionary<string, GjendjaLokale> gjendjet = new ConcurrentDictionary<string, GjendjaLokale>();
@@ -92,8 +94,7 @@ namespace DbCore.IMBUtils.Licencimi
             public decimal? IdNderm;
             public string KodiNderm;
             public DateTime IdNdermMe = DateTime.MinValue;
-            public bool? Aktivizuar;            // nga Manager (state.enabled)
-            public DateTime AktivizuarMe = DateTime.MinValue;
+            public bool? Aktivizuar;            // false kur Manager e ka pauzuar (avecMasterData kthen 409 sync-disabled)
             public string Gabimi;
             public DateTime? DtGabimi;
         }
@@ -221,16 +222,29 @@ FROM (SELECT 1 AS x) d LEFT JOIN dbo.T_INTEGRIM_FIREBASE s ON s.IDNDERMARJE = @n
                 if (!plote && MinVlefshem(db) > iFundit.Value)
                     plote = true;   // ndryshimet jane me te vjetra se ruajtja e Change Tracking
 
-                if (!Aktivizuar(licenca, g))
-                {
-                    g.TjetraHere = DateTime.UtcNow.AddMinutes(1);
-                    return;   // pauzuar nga Manager: versioni nuk perparon, ndryshimet presin
-                }
+                // Sync i plote per te njejten kompani Firebase, kur dihet cfare eshte derguar (T_INTEGRIM_FIREBASE_DOK):
+                // llogariten te gjitha dokumentet por dergohen vetem diferencat dhe fshirjet, pa rishkruar ne Firebase ato qe
+                // jane njesoj. Rishkrim i plote (me pastrim) vetem ne lidhjen e pare ose kur ndryshon kompania.
+                bool rishkrim = plote && (rreshti["IDKOMPANIE"] == null || !string.Equals((string)rreshti["IDKOMPANIE"], licenca.Id, StringComparison.Ordinal)
+                    || Lexo(db, "SELECT TOP (1) 1 AS x FROM dbo.T_INTEGRIM_FIREBASE_DOK WHERE IDNDERMARJE = @nd", null, P(nd)).Count == 0);
 
-                if (plote)
-                    SyncPlote(db, licenca, nd, versioni);
-                else
-                    SyncNdryshimet(db, licenca, nd, iFundit.Value, versioni, kontrollPlot);
+                // Pa thirrje "state": nese Manager e ka pauzuar, push-i i pare kthen 409 pa shkruar asgje
+                try
+                {
+                    if (rishkrim)
+                        SyncPlote(db, licenca, nd, versioni);
+                    else if (plote)
+                        SyncNdryshimet(db, licenca, nd, 0, versioni, true, true);
+                    else
+                        SyncNdryshimet(db, licenca, nd, iFundit.Value, versioni, kontrollPlot, false);
+                }
+                catch (PauzaNgaManager)
+                {
+                    g.Aktivizuar = false;
+                    g.TjetraHere = DateTime.UtcNow + GjendjaManagerCdo;
+                    return;   // versioni nuk perparon, ndryshimet presin
+                }
+                g.Aktivizuar = true;
                 g.Gabimi = null;
                 g.DtGabimi = null;
             }
@@ -256,8 +270,10 @@ private static void SyncPlote(SqlConnection db, LicencaAvec licenca, decimal nd,
                     if (copa.Count == Copa)
                         DergoCopen(licenca, entiteti, run, copa, derguar);
                 }
-                DergoCopen(licenca, entiteti, run, copa, derguar);
-                Dergo(licenca, new JObject { ["action"] = "finish", ["entity"] = entiteti, ["runId"] = run, ["full"] = true, ["watermark"] = kufiri });
+                // total: Manager numeron koleksionin dhe i lexon dokumentet per pastrim vetem kur ka me shume se kaq
+                int total = derguar.Count + copa.Count;
+                DergoMbylljen(licenca, entiteti, run, copa, new List<string>(), derguar,
+                    new JObject { ["full"] = true, ["watermark"] = kufiri, ["total"] = total });
                 gjithe[entiteti] = derguar;
             });
             ZevendesoDok(db, nd, gjithe);
@@ -274,6 +290,40 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
             log.Info($"{licenca.Emri}: sync i plote ne {(DateTime.Now - koha).TotalSeconds:0} s, " + string.Join(", ", gjithe.Select(kv => kv.Key + " " + kv.Value.Count)));
         }
 
+        /// <summary>
+        /// Dergon pjesen e mbetur (dokumente + fshirje) dhe mbyll entitetin (SYNC_META) ne te njejten thirrje; nese Manager
+        /// nuk e njeh "finish" brenda upsert-it (version i vjeter), dergohet me vete.
+        /// </summary>
+        private static void DergoMbylljen(LicencaAvec licenca, string entiteti, string run, List<Dok> copa, List<string> fshire,
+            List<Dok> derguar, JObject mbyllja)
+        {
+            int iFshirjes = 0;
+            JObject pergjigja;
+            do
+            {
+                List<string> fsh = fshire.Skip(iFshirjes).Take(Math.Max(0, MaxThirrje - copa.Count)).ToList();
+                iFshirjes += fsh.Count;
+                JObject trupi = Upsert(entiteti, run, copa, fsh);
+                if (iFshirjes >= fshire.Count)
+                    trupi["finish"] = mbyllja;
+                pergjigja = Dergo(licenca, trupi);
+                foreach (Dok d in copa)
+                    d.Te_dhenat = null;
+                derguar.AddRange(copa);
+                copa.Clear();
+            }
+            while (iFshirjes < fshire.Count);
+            if (pergjigja["finished"]?.Type != JTokenType.Boolean || !pergjigja.Value<bool>("finished"))
+            {
+                var finish = (JObject)mbyllja.DeepClone();
+                finish["action"] = "finish";
+                finish["entity"] = entiteti;
+                if (run != null)
+                    finish["runId"] = run;
+                Dergo(licenca, finish);
+            }
+        }
+
         /// <summary>Dergon copen (nese ka) dhe e kalon te lista e te derguarave pa te dhenat (vetem kodi/burimi/hash).</summary>
         private static void DergoCopen(LicencaAvec licenca, string entiteti, string run, List<Dok> copa, List<Dok> derguar)
         {
@@ -286,7 +336,8 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
             copa.Clear();
         }
 
-        private static void SyncNdryshimet(SqlConnection db, LicencaAvec licenca, decimal nd, long iFundit, long versioni, bool kontrollPlot)
+        private static void SyncNdryshimet(SqlConnection db, LicencaAvec licenca, decimal nd, long iFundit, long versioni, bool kontrollPlot,
+            bool syncPlote)
         {
             var koha = DateTime.Now;
             Ndryshimet n = kontrollPlot
@@ -308,12 +359,12 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
                 Entitet(db, nd, "ITEM", () => DergoDiferencat(db, licenca, nd, "ITEM", n.TeGjitheArtikujt ? null : n.Artikujt, permbledhje));
 
             Exec(db, @"UPDATE dbo.T_INTEGRIM_FIREBASE SET VERSIONI = @v, DTSYNCFUNDIT = @t, GABIMI = NULL, DTGABIMI = NULL"
-                     + (kontrollPlot ? ", DTKONTROLLPLOT = @t" : "") + @" WHERE IDNDERMARJE = @nd;
+                     + (kontrollPlot ? ", DTKONTROLLPLOT = @t" : "") + (syncPlote ? ", KERKOHETPLOT = 0, DTSYNCPLOT = @t" : "") + @" WHERE IDNDERMARJE = @nd;
 DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f;",
                 P(nd), new SqlParameter("@v", versioni), new SqlParameter("@t", koha), new SqlParameter("@f", n.MaxFshirje));
             EntitetetOk(db, nd, koha);
             if (permbledhje.Count > 0)
-                log.Info($"{licenca.Emri}: {(kontrollPlot ? "kontroll ditor" : "ndryshime")}: {string.Join(", ", permbledhje)}");
+                log.Info($"{licenca.Emri}: {(syncPlote ? "sync i plote (diferencat)" : kontrollPlot ? "kontroll ditor" : "ndryshime")}: {string.Join(", ", permbledhje)}");
         }
 
         /// <summary>
@@ -338,13 +389,11 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
                 if (copa.Count == Copa)
                     DergoCopen(licenca, entiteti, null, copa, ndryshuar);
             }
-            DergoCopen(licenca, entiteti, null, copa, ndryshuar);
             var fshire = derguar.Keys.Where(k => !tegjalle.Contains(k)).ToList();
-            for (int i = 0; i < fshire.Count; i += Copa)
-                Dergo(licenca, Upsert(entiteti, null, new List<Dok>(), fshire.Skip(i).Take(Copa).ToList()));
-            if (ndryshuar.Count == 0 && fshire.Count == 0)
-                return;
-            Dergo(licenca, new JObject { ["action"] = "finish", ["entity"] = entiteti, ["full"] = false, ["watermark"] = Iso(DateTime.Now) });
+            if (ndryshuar.Count == 0 && copa.Count == 0 && fshire.Count == 0)
+                return;   // asgje per Firebase
+            // pjesa e fundit, fshirjet dhe mbyllja ne sa me pak thirrje (zakonisht nje)
+            DergoMbylljen(licenca, entiteti, null, copa, fshire, ndryshuar, new JObject { ["full"] = false, ["watermark"] = Iso(DateTime.Now) });
 
             NdryshoDok(db, nd, entiteti, ndryshuar, fshire);
             permbledhje.Add($"{entiteti} {ndryshuar.Count}" + (fshire.Count > 0 ? $"/-{fshire.Count}" : ""));
@@ -365,7 +414,7 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
             {
                 veprimi();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (!(ex is PauzaNgaManager))
             {
                 try
                 {
@@ -447,18 +496,6 @@ WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, ENTITETI, DTSYNC) VALUES (@nd, s.E, @
                          + string.Join(", ", TabelatEGjurmuara.Select(t => "('dbo." + t + "')")) + ") t(n)";
             object v = Lexo(db, sql, null)[0]["v"];
             return v == null ? long.MaxValue : Convert.ToInt64(v);   // NULL = tabele pa Change Tracking -> sync i plote
-        }
-
-        /// <summary>Manager mund ta pauzoje sinkronizimin (Data Source); lexohet te shumten nje here ne minute.</summary>
-        private static bool Aktivizuar(LicencaAvec licenca, GjendjaLokale g)
-        {
-            if (g.Aktivizuar == null || DateTime.UtcNow - g.AktivizuarMe > GjendjaManagerCdo)
-            {
-                JObject gjendja = Dergo(licenca, new JObject { ["action"] = "state" });
-                g.Aktivizuar = gjendja["enabled"]?.Type != JTokenType.Boolean || gjendja.Value<bool>("enabled");
-                g.AktivizuarMe = DateTime.UtcNow;
-            }
-            return g.Aktivizuar.Value;
         }
 
         private static Ndryshimet LexoNdryshimet(SqlConnection db, decimal nd, long iFundit)
@@ -770,6 +807,12 @@ ELSE
 
         // ===================== Firebase =====================
 
+        /// <summary>Manager > Data Source e ka pauzuar sinkronizimin.</summary>
+        private sealed class PauzaNgaManager : Exception
+        {
+            public PauzaNgaManager() : base("Sinkronizimi është pauzuar nga Avec Manager.") { }
+        }
+
         private static JObject Upsert(string entiteti, string run, List<Dok> docs, List<string> fshirjet)
         {
             var arr = new JArray();
@@ -801,6 +844,8 @@ ELSE
                 using (HttpResponseMessage pergjigja = klienti.SendAsync(kerkesa).GetAwaiter().GetResult())
                 {
                     string teksti = pergjigja.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                    if ((int)pergjigja.StatusCode == 409 && teksti.Contains("sync-disabled"))
+                        throw new PauzaNgaManager();
                     if (!pergjigja.IsSuccessStatusCode)
                         throw new InvalidOperationException($"Avec Manager ({trupi["action"]} {trupi["entity"]}) ktheu {(int)pergjigja.StatusCode}: {teksti}");
                     return string.IsNullOrEmpty(teksti) ? new JObject() : JObject.Parse(teksti);

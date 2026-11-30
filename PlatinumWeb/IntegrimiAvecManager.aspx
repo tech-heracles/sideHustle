@@ -71,8 +71,8 @@
                 <div class="karta">
                     <div class="veprime">
                         <asp:Button ID="btnSyncPlote" runat="server" CssClass="btn-avec" Text="Sync i plotë"
-                            OnClick="btnSyncPlote_Click" OnClientClick="return confirm('Të dërgohen përsëri të gjitha të dhënat në Avec Manager?');" />
-                        <span class="shenim" id="lblVeprimi" runat="server">Dërgon përsëri të gjitha të dhënat dhe fshin në Avec Manager ato që nuk ekzistojnë më këtu.</span>
+                            OnClick="btnSyncPlote_Click" OnClientClick="return confirm('Të krahasohen të gjitha të dhënat me Avec Manager?');" />
+                        <span class="shenim" id="lblVeprimi" runat="server">Krahason të gjitha të dhënat me ato të dërguara dhe dërgon vetëm ndryshimet, plus fshirjet e atyre që nuk ekzistojnë më këtu.</span>
                     </div>
                 </div>
             </asp:PlaceHolder>
