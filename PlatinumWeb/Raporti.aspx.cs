@@ -2820,7 +2820,10 @@ namespace PlatinumWeb
 						return vlera = hfTeDrejtaRaporti.Get("dGjitheDok").ToString();
 					case "idpasqyrafinaciarekoka":
 						object idpasqyrfinckoka = ((ASPxComboBox)navBarFiltrat.Groups[0].FindControl("cmbPasqyra")).Value;
-						return vlera = idpasqyrfinckoka == null ? "0" : idpasqyrfinckoka.ToString();
+						// pa pasqyre financiare raporti deshtonte me gabime te paqarta (NullReference etj.)
+						if (idpasqyrfinckoka == null || idpasqyrfinckoka.ToString() == "" || idpasqyrfinckoka.ToString() == "0")
+							throw new DbCore.MyException("Për këtë raport duhet një pasqyrë financiare: Kontabilitet → Konfigurime → Format Buxhetore");
+						return vlera = idpasqyrfinckoka.ToString();
 					case "filterGrupoSipasAgjenteve":
 						return vlera = ((ASPxComboBox)navBarFiltrat.Groups[0].FindControl("cmbGrupoSipasAgjenteve")).Value.ToString();
 					case "filterkodifikimartp":
@@ -4765,6 +4768,10 @@ namespace PlatinumWeb
 
 				return vlera.Replace("+@salt+", System.Web.Configuration.WebConfigurationManager.AppSettings["salt"]);
 
+			}
+			catch (DbCore.MyException)
+			{
+				throw;   // mesazh i qarte per perdoruesin (p.sh. mungon pasqyra financiare)
 			}
 			catch (Exception ex)
 			{

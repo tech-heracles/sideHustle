@@ -201,7 +201,8 @@ namespace AlphaWebReports
                 else if (control.GetType() == typeof(XRLabel))
                 {
                     ((XRLabel)control).Summary.FormatString = formati;
-                    ((XRTableCell)control).TextFormatString = formati;
+                    // me pare (XRTableCell)control: InvalidCastException per cdo XRLabel me total (p.sh. Pasqyra e sigurimeve)
+                    ((XRLabel)control).TextFormatString = formati;
                 }
 
             }

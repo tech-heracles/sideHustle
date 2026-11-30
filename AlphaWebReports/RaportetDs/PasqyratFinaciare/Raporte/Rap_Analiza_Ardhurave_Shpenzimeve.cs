@@ -34,7 +34,8 @@ namespace AlphaWebReports.RaportetDs.PasqyratFinaciare.Raporte
             Azhornim.Value = raport.Parameters[3].Value;
             xrLabel18.Text = raport.Parameters[4].Description;
             parameter3.Value = raport.Parameters[4].Value;
-            hapurgjitha = Convert.ToBoolean(raport.Parameters["Detajuar"].Value);
+            // filtri "Detajuar" nuk e ka ky raport: pa te raporti dështonte (NullReference brenda konstruktorit)
+            hapurgjitha = raport.Parameters["Detajuar"] != null && Convert.ToBoolean(raport.Parameters["Detajuar"].Value);
 
             EmrateLabelave(ci);
         }

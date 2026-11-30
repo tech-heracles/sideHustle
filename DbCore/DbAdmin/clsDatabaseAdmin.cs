@@ -9044,6 +9044,8 @@ namespace DbCore.DbAdmin
             {
                 if (sqlEx.Number == 1205 || sqlEx.Number == 121 || sqlEx.Number == 1236)
                     return new DbCore.clsMesazh(Convert.ToInt32(IsolationLevel.Snapshot), false, "");
+                // perdoruesi sheh mesazhin e pergjithshem; gabimi i vertete SQL humbiste pa gjurme
+                DbCore.IMBUtils.Logging.ImbLogger.Error($"Raporti {prc_name}: SQL {sqlEx.Number} - {sqlEx.Message}");
                 return new DbCore.clsMesazh(false);
             }
             catch (Exception ex)
