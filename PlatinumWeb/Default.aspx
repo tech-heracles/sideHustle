@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
     <link href="css/font-awesome-4.3.0/css/font-awesome.min.css" rel="stylesheet" />
     <link href="css/avec-dashboard.css?v=5" rel="stylesheet" />
-    <link href="css/avec-home.css?v=2" rel="stylesheet" />
+    <link href="css/avec-home.css?v=3" rel="stylesheet" />
 </head>
 <body class="avec-dashboard avec-home">
     <form id="form1" runat="server">
@@ -673,9 +673,32 @@
                     body.appendChild(section('Të preferuarat', favHere, { icon: 'fa-star', cls: 'home-section-fav' }));
                 }
                 blocks.forEach(function (b) { body.appendChild(b); });
+                if (m.key === 'integrime' && !f) body.appendChild(reklamaPos());
                 if (!n && !favHere.length && !missing.length)
                     body.appendChild(f ? emptyState('fa-search', 'Asgjë nuk përputhet me “' + headFilter.value + '”', '') : emptyState('fa-folder-open-o', 'Ky modul nuk ka faqe', ''));
                 if (missing.length) whenLoaded(missing, function () { if (current === m.key) render(true); });
+            }
+
+            // AVEC OPERATIONS: reklama e POS poshte kartave (AvecPos.html, lartesia sipas permbajtjes)
+            function reklamaPos() {
+                var fr = document.createElement('iframe');
+                fr.className = 'home-reklama';
+                fr.title = 'AVEC POS';
+                fr.setAttribute('scrolling', 'no');
+                fr.src = 'AvecPos.html?brenda=1';
+                function pershtat() {
+                    if (!document.body.contains(fr)) { window.removeEventListener('resize', pershtat); return; }
+                    try { var d = fr.contentWindow.document; fr.style.height = d.body.scrollHeight + 'px'; } catch (err) { }
+                }
+                fr.addEventListener('load', function () {
+                    pershtat();
+                    try {
+                        var imgs = fr.contentWindow.document.images;
+                        for (var i = 0; i < imgs.length; i++) imgs[i].addEventListener('load', pershtat);
+                    } catch (err) { }
+                });
+                window.addEventListener('resize', pershtat);
+                return fr;
             }
 
             function renderSearch(q) {

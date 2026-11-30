@@ -3,7 +3,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head id="Head1" runat="server">
-    <title>Integrimi me Avec Manager</title>
+    <title>Sinkronizimi i të dhënave</title>
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
     <style>
         .integrimi { max-width: 760px; margin: 24px auto; padding: 0 16px; font-size: 14px; color: var(--avec-text, #f2f2f0); }
@@ -42,7 +42,7 @@
 <body id="trupi" runat="server">
     <form id="form1" runat="server">
         <div class="integrimi">
-            <h1>Integrimi me Avec Manager</h1>
+            <h1>Sinkronizimi i të dhënave</h1>
             <p class="nentitull">Artikujt, klientët, magazinat, kategoritë dhe grupet e kësaj ndërmarrjeje dërgohen në Avec Manager (POS) pas çdo ndryshimi.</p>
 
             <div class="karta">

@@ -204,6 +204,7 @@ html, body.avec-home { height: 100%; overflow: hidden; }
 .home-filter input { padding-right: 12px; }
 
 .home-body { padding: 0 28px 40px; }
+.home-reklama { display: block; width: 100%; height: 1200px; border: 0; margin-top: 24px; background: transparent; }
 
 .home-section { margin-top: 18px; }
 .home-section:first-child { margin-top: 4px; }

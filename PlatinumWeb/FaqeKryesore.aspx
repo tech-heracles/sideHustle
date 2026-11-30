@@ -350,7 +350,7 @@
                                         </button>
                                         <%-- integrimi me Avec Manager: shfaqet vetem kur ndermarrja e zgjedhur eshte ajo e lidhur ne Manager --%>
                                         <button type="button" id="btnIntegrimi" runat="server" visible="false" class="avec-ktx avec-integrimi"
-                                            onclick="splitter.GetPaneByName('paneKryesor').SetContentUrl('IntegrimiAvecManager.aspx')" title="Integrimi me Avec Manager">
+                                            onclick="splitter.GetPaneByName('paneKryesor').SetContentUrl('IntegrimiAvecManager.aspx')" title="Sinkronizimi i të dhënave me Avec Manager">
                                             <i class="fa fa-plug"></i>
                                             <span class="avec-ktx-etk">Avec Manager</span>
                                             <span id="lblIntegrimi" runat="server" class="avec-ktx-vlere">Aktiv</span>
@@ -596,20 +596,16 @@
                                                         </dx:MenuItem>
                                                     </Items>
                                                 </dx:MenuItem>
-                                                <%-- AVEC OPERATIONS: POS, integrimi dhe faqet e Avec Manager (te dukshme per te gjithe, shiko EmrateLabelave) --%>
+                                                <%-- AVEC OPERATIONS (reklama e POS shfaqet te Default.aspx): sinkronizimi dhe faqet e Avec Manager (te dukshme per te gjithe, shiko EmrateLabelave) --%>
                                                 <dx:MenuItem Text="AVEC OPERATIONS" Name="integrime">
                                                     <Items>
-                                                        <dx:MenuItem Text="AVEC POS" Name="AvecPos.html" Visible="true">
-                                                        </dx:MenuItem>
-                                                        <dx:MenuItem Text="Integrimi me Avec Manager" Name="IntegrimiAvecManager.aspx" Visible="true">
+                                                        <dx:MenuItem Text="Sinkronizimi i të dhënave" Name="IntegrimiAvecManager.aspx" Visible="true">
                                                         </dx:MenuItem>
                                                         <dx:MenuItem Text="Avec Manager" Name="avec-manager" Visible="true">
                                                             <Items>
                                                                 <dx:MenuItem Text="Konfigurimi i kompanisë" Name="AvecManager.aspx?faqe=company-config" Visible="true">
                                                                 </dx:MenuItem>
                                                                 <dx:MenuItem Text="Përdoruesit" Name="AvecManager.aspx?faqe=users" Visible="true">
-                                                                </dx:MenuItem>
-                                                                <dx:MenuItem Text="Burimi i të dhënave" Name="AvecManager.aspx?faqe=erp-config" Visible="true">
                                                                 </dx:MenuItem>
                                                                 <dx:MenuItem Text="Njësitë e biznesit" Name="AvecManager.aspx?faqe=business-units" Visible="true">
                                                                 </dx:MenuItem>

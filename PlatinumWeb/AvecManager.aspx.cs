@@ -17,7 +17,6 @@ namespace PlatinumWeb
         {
             ["company-config"] = "Konfigurimi i kompanisë",
             ["users"] = "Përdoruesit",
-            ["erp-config"] = "Burimi i të dhënave",
             ["business-units"] = "Njësitë e biznesit",
             ["master-data"] = "Të dhënat bazë",
             ["documents"] = "Dokumentet",
