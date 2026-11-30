@@ -139,7 +139,7 @@ foreach ($db in $dbs) {
         }
         Write-Log "OK  $db  $sizeMb MB  $([math]::Round($t.Elapsed.TotalSeconds))s"
     } catch {
-        $failed += $db
+        $failed += "$db ($($_.Exception.Message))"
         Write-Log "GABIM  $db  $($_.Exception.Message)"
         if (Test-Path $bak) { Remove-Item $bak -ErrorAction SilentlyContinue }
     }
@@ -160,7 +160,7 @@ $status = [ordered]@{
 $status | ConvertTo-Json | Set-Content (Join-Path $workDir 'last-run.json') -Encoding UTF8
 
 if ($failed.Count -gt 0) {
-    $msg = "Backup offsite deshtoi per: $($failed -join ', '). Shih $logFile"
+    $msg = "Backup offsite deshtoi per: $($failed -join '; '). Shih $logFile"
     Write-Log $msg
     Write-Event $msg 'Error'
     exit 1
