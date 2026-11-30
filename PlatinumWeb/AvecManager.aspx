@@ -5,6 +5,7 @@
 <head id="Head1" runat="server">
     <title>AVEC OPERATIONS</title>
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <link href="css/font-awesome-4.3.0/css/font-awesome.min.css" rel="stylesheet" />
     <style>
         html, body, form { height: 100%; margin: 0; overflow: hidden; }
         .manager { display: flex; flex-direction: column; height: 100%; }
@@ -12,8 +13,9 @@
             background: var(--avec-surface, #1a1a1a); border-bottom: 1px solid var(--avec-border, #383838); font-size: 13px; }
         .manager-krye .titulli { font-weight: 600; color: var(--avec-text, #f2f2f0); }
         .manager-krye .titulli span { color: var(--avec-text-secondary, #a3a3a0); font-weight: 400; margin-left: 8px; }
-        .manager-krye a { color: var(--avec-orange, #e8683a); text-decoration: none; font-weight: 600; }
-        .manager-krye a:hover { text-decoration: underline; }
+        .gabim { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+            color: var(--avec-text-secondary, #a3a3a0); font-size: 14px; text-align: center; padding: 24px; }
+        .gabim .fa { color: var(--avec-orange, #e8683a); font-size: 28px; }
         .manager iframe { flex: 1; width: 100%; border: 0; background: #121212; }
     </style>
 </head>
@@ -22,6 +24,10 @@
         <div class="manager">
             <div class="manager-krye">
                 <div class="titulli">AVEC OPERATIONS<span id="lblFaqja" runat="server"></span></div>
+            </div>
+            <div id="divGabim" runat="server" visible="false" class="gabim">
+                <i class="fa fa-exclamation-triangle"></i>
+                <p>Faqja e POS-it nuk u hap dot tani. Provoni përsëri pas pak; nëse vazhdon, kontaktoni AVEC.</p>
             </div>
             <iframe id="frmManager" runat="server" title="AVEC OPERATIONS" allow="clipboard-read; clipboard-write"></iframe>
         </div>

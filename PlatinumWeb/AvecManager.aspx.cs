@@ -5,8 +5,9 @@ using System.Web.Configuration;
 namespace PlatinumWeb
 {
     /// <summary>
-    /// Faqet e Avec Manager (aplikacioni web ne Firebase) brenda AVEC Accounting, te karta AVEC OPERATIONS. Hyrja ne Manager behet
-    /// brenda kornizes me llogarine e Manager (nje here; Firebase e mban te kycur). Adresa: appSettings AvecManagerUrl.
+    /// Faqet e POS-it (aplikacioni web Avec Manager ne Firebase) brenda AVEC Accounting, te AVEC OPERATIONS. Hyrja behet
+    /// automatikisht: avecManagerSession jep nje custom token qe faqja e Manager e perdor me ?avecToken= (pa ekran hyrjeje).
+    /// Adresa: appSettings AvecManagerUrl.
     /// </summary>
     public partial class AvecManager : System.Web.UI.Page
     {
@@ -32,13 +33,29 @@ namespace PlatinumWeb
                 return;
             }
             string faqe = Request.QueryString["faqe"] ?? "";
-            string rruga = Faqet.ContainsKey(faqe) ? "/#/" + faqe.ToLowerInvariant() : "/";
-            lblFaqja.InnerText = Faqet.TryGetValue(faqe, out string titulli) ? titulli : "";
+            if (!Faqet.ContainsKey(faqe))
+                faqe = "business-units";
+            lblFaqja.InnerText = Faqet[faqe];
 
             string adresa = (WebConfigurationManager.AppSettings["AvecManagerUrl"] ?? "").Trim().TrimEnd('/');
             if (adresa.Length == 0)
                 adresa = AdresaParazgjedhur;
-            frmManager.Attributes["src"] = adresa + rruga;
+
+            string tokeni;
+            try
+            {
+                tokeni = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.MerrTokeninPos(
+                    global::DbCore.IMBUtils.DataBase.MyConnectionsManager.GetSelectedConNameServer(Session.SessionID));
+            }
+            catch (Exception ex)
+            {
+                // mesazhi nuk permban token (vetem statusin); tokeni nuk logohet kurre
+                NLog.LogManager.GetCurrentClassLogger().Warn("AVEC OPERATIONS: hyrja automatike ne POS deshtoi: " + ex.Message);
+                frmManager.Visible = false;
+                divGabim.Visible = true;
+                return;
+            }
+            frmManager.Attributes["src"] = adresa + "/#/" + faqe.ToLowerInvariant() + "?avecToken=" + Uri.EscapeDataString(tokeni);
         }
     }
 }

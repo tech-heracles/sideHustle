@@ -830,25 +830,54 @@ ELSE
 
         private static JObject Dergo(LicencaAvec licenca, JObject trupi)
         {
-            string url = WebConfigurationManager.AppSettings["AvecMasterDataUrl"];
+            int statusi = Posto("AvecMasterDataUrl", "avecMasterData", licenca, trupi, null, out string teksti);
+            if (statusi == 409 && teksti.Contains("sync-disabled"))
+                throw new PauzaNgaManager();
+            if (statusi < 200 || statusi > 299)
+                throw new InvalidOperationException($"Serveri i POS ({trupi["action"]} {trupi["entity"]}) ktheu {statusi}: {teksti}");
+            return string.IsNullOrEmpty(teksti) ? new JObject() : JObject.Parse(teksti);
+        }
+
+        /// <summary>
+        /// Hyrja automatike ne faqet e POS-it (AvecManager.aspx): avecManagerSession kthen nje custom token Firebase per
+        /// perdoruesin teknik te kompanise. Tokeni nuk ruhet dhe nuk logohet.
+        /// </summary>
+        public static string MerrTokeninPos(string emriLidhjes)
+        {
+            LicencaAvec licenca = LicencatAvec.GjejSipasLidhjes(emriLidhjes);
+            if (licenca == null)
+                throw new InvalidOperationException("Kjo kompani nuk sinkronizohet me AVEC POS.");
+            int statusi = Posto("AvecManagerSessionUrl", "avecManagerSession", licenca, new JObject(), TimeSpan.FromSeconds(20), out string teksti);
+            if (statusi < 200 || statusi > 299)
+                throw new InvalidOperationException($"Serveri i POS (session) ktheu {statusi}.");
+            string tokeni = (string)JObject.Parse(teksti)["token"];
+            if (string.IsNullOrEmpty(tokeni))
+                throw new InvalidOperationException("Serveri i POS (session) nuk ktheu token.");
+            return tokeni;
+        }
+
+        /// <summary>
+        /// POST te nje funksion i manager-backend me instalimin, kompanine dhe X-Avec-Key. Adresa: appSettings[celesiUrl],
+        /// ose AvecLicenseUrl me "avecLicenses" -> funksioni.
+        /// </summary>
+        private static int Posto(string celesiUrl, string funksioni, LicencaAvec licenca, JObject trupi, TimeSpan? afati, out string teksti)
+        {
+            string url = WebConfigurationManager.AppSettings[celesiUrl];
             if (string.IsNullOrWhiteSpace(url))
-                url = (WebConfigurationManager.AppSettings["AvecLicenseUrl"] ?? "").Replace("avecLicenses", "avecMasterData");
+                url = (WebConfigurationManager.AppSettings["AvecLicenseUrl"] ?? "").Replace("avecLicenses", funksioni);
             if (string.IsNullOrWhiteSpace(url))
                 throw new InvalidOperationException("Mungon AvecLicenseUrl ne avecLicense.config.");
             trupi["installationId"] = WebConfigurationManager.AppSettings["AvecInstallationId"];
             trupi["companyId"] = licenca.Id;
+            using (var anulimi = new CancellationTokenSource(afati ?? klienti.Timeout))
             using (var kerkesa = new HttpRequestMessage(HttpMethod.Post, url))
             {
                 kerkesa.Headers.Add("X-Avec-Key", WebConfigurationManager.AppSettings["AvecInstallationKey"]);
                 kerkesa.Content = new StringContent(trupi.ToString(Formatting.None), Encoding.UTF8, "application/json");
-                using (HttpResponseMessage pergjigja = klienti.SendAsync(kerkesa).GetAwaiter().GetResult())
+                using (HttpResponseMessage pergjigja = klienti.SendAsync(kerkesa, anulimi.Token).GetAwaiter().GetResult())
                 {
-                    string teksti = pergjigja.Content.ReadAsStringAsync().GetAwaiter().GetResult();
-                    if ((int)pergjigja.StatusCode == 409 && teksti.Contains("sync-disabled"))
-                        throw new PauzaNgaManager();
-                    if (!pergjigja.IsSuccessStatusCode)
-                        throw new InvalidOperationException($"Serveri i POS ({trupi["action"]} {trupi["entity"]}) ktheu {(int)pergjigja.StatusCode}: {teksti}");
-                    return string.IsNullOrEmpty(teksti) ? new JObject() : JObject.Parse(teksti);
+                    teksti = pergjigja.Content.ReadAsStringAsync().GetAwaiter().GetResult();
+                    return (int)pergjigja.StatusCode;
                 }
             }
         }
