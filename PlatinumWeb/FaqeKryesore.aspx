@@ -596,9 +596,32 @@
                                                         </dx:MenuItem>
                                                     </Items>
                                                 </dx:MenuItem>
-                                                <dx:MenuItem Text="Integrime" Name="integrime">
+                                                <%-- AVEC OPERATIONS: POS, integrimi dhe faqet e Avec Manager (te dukshme per te gjithe, shiko EmrateLabelave) --%>
+                                                <dx:MenuItem Text="AVEC OPERATIONS" Name="integrime">
                                                     <Items>
-                                                        <dx:MenuItem Text="Avec Manager" Name="IntegrimiAvecManager.aspx" Visible="true">
+                                                        <dx:MenuItem Text="AVEC POS" Name="AvecPos.html" Visible="true">
+                                                        </dx:MenuItem>
+                                                        <dx:MenuItem Text="Integrimi me Avec Manager" Name="IntegrimiAvecManager.aspx" Visible="true">
+                                                        </dx:MenuItem>
+                                                        <dx:MenuItem Text="Avec Manager" Name="avec-manager" Visible="true">
+                                                            <Items>
+                                                                <dx:MenuItem Text="Konfigurimi i kompanisë" Name="AvecManager.aspx?faqe=company-config" Visible="true">
+                                                                </dx:MenuItem>
+                                                                <dx:MenuItem Text="Përdoruesit" Name="AvecManager.aspx?faqe=users" Visible="true">
+                                                                </dx:MenuItem>
+                                                                <dx:MenuItem Text="Burimi i të dhënave" Name="AvecManager.aspx?faqe=erp-config" Visible="true">
+                                                                </dx:MenuItem>
+                                                                <dx:MenuItem Text="Njësitë e biznesit" Name="AvecManager.aspx?faqe=business-units" Visible="true">
+                                                                </dx:MenuItem>
+                                                                <dx:MenuItem Text="Të dhënat bazë" Name="AvecManager.aspx?faqe=master-data" Visible="true">
+                                                                </dx:MenuItem>
+                                                                <dx:MenuItem Text="Dokumentet" Name="AvecManager.aspx?faqe=documents" Visible="true">
+                                                                </dx:MenuItem>
+                                                                <dx:MenuItem Text="Raportet" Name="AvecManager.aspx?faqe=reports" Visible="true">
+                                                                </dx:MenuItem>
+                                                                <dx:MenuItem Text="Auditimi" Name="AvecManager.aspx?faqe=audit" Visible="true">
+                                                                </dx:MenuItem>
+                                                            </Items>
                                                         </dx:MenuItem>
                                                     </Items>
                                                 </dx:MenuItem>

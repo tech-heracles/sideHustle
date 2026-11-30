@@ -25,6 +25,17 @@
         .integrimi .btn-avec { background: var(--avec-orange, #e8683a); color: var(--avec-orange-on, #1a1208); border: 0; border-radius: 8px; padding: 9px 18px; font-weight: 600; cursor: pointer; font: inherit; }
         .integrimi .btn-avec:hover { background: var(--avec-orange-hover, #f07b50); }
         .integrimi .btn-avec[disabled] { opacity: .5; cursor: default; }
+        .integrimi .entitetet { padding: 6px 20px; }
+        .integrimi .entiteti { display: grid; grid-template-columns: 28px 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--avec-border, #383838); }
+        .integrimi .entiteti:last-child { border-bottom: 0; }
+        .integrimi .ikona { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+        .integrimi .ikona.ok { background: rgba(61, 170, 110, 0.18); color: var(--avec-success, #3daa6e); }
+        .integrimi .ikona.gabim { background: rgba(229, 72, 77, 0.18); color: var(--avec-error, #e5484d); }
+        .integrimi .ikona.pritje { background: var(--avec-surface-high, #232323); color: var(--avec-text-secondary, #a3a3a0); }
+        .integrimi .entiteti .emri { font-weight: 600; }
+        .integrimi .entiteti .emri small { font-weight: 400; color: var(--avec-text-secondary, #a3a3a0); margin-left: 6px; }
+        .integrimi .entiteti .koha { color: var(--avec-text-secondary, #a3a3a0); font-size: 13px; text-align: right; }
+        .integrimi .entiteti .arsyeja { grid-column: 2 / 4; color: var(--avec-error, #e5484d); font-size: 13px; word-break: break-word; }
         @media (max-width: 600px) { .integrimi dl { grid-template-columns: 1fr; gap: 2px; } .integrimi dd { margin-bottom: 10px; } }
     </style>
 </head>
@@ -49,6 +60,12 @@
                     </dl>
                 </asp:PlaceHolder>
             </div>
+
+            <asp:PlaceHolder ID="phEntitetet" runat="server" Visible="false">
+                <div class="karta entitetet">
+                    <asp:Literal ID="litEntitetet" runat="server" />
+                </div>
+            </asp:PlaceHolder>
 
             <asp:PlaceHolder ID="phVeprime" runat="server" Visible="false">
                 <div class="karta">

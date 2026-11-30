@@ -1140,6 +1140,13 @@
     <Content Include="webfonts\fa-regular-400.svg" />
     <Content Include="webfonts\fa-solid-900.svg" />
     <Content Include="IntegrimiAvecManager.aspx" />
+    <Content Include="AvecManager.aspx" />
+    <Content Include="AvecPos.html" />
+    <Content Include="images\avec-pos\fatura.png" />
+    <Content Include="images\avec-pos\menuja.png" />
+    <Content Include="images\avec-pos\porosia.jpg" />
+    <Content Include="images\avec-pos\tavolinat.jpg" />
+    <Content Include="images\avec-pos\tavolinat-detaj.jpg" />
     <Content Include="Webhooks.aspx" />
     <Content Include="ViewerJS\compatibility.js" />
     <Content Include="ViewerJS\example.local.css" />
@@ -5602,6 +5609,13 @@
     </Compile>
     <Compile Include="VeprimeKF.aspx.designer.cs">
       <DependentUpon>VeprimeKF.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="AvecManager.aspx.cs">
+      <DependentUpon>AvecManager.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AvecManager.aspx.designer.cs">
+      <DependentUpon>AvecManager.aspx</DependentUpon>
     </Compile>
     <Compile Include="IntegrimiAvecManager.aspx.cs">
       <DependentUpon>IntegrimiAvecManager.aspx</DependentUpon>

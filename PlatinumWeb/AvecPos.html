@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="utf-8" />
+    <title>AVEC POS</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <link href="css/font-awesome-4.3.0/css/font-awesome.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0f0f0f; --surface: #171717; --surface-2: #1f1f1f; --border: #2c2c2c;
+            --text: #f2f2f0; --text-2: #a8a8a4; --muted: #6e6e6b;
+            --orange: #e8683a; --orange-2: #f2945f; --orange-tint: rgba(232, 104, 58, .14);
+            --green: #3daa6e; --red: #e5484d;
+        }
+        * { box-sizing: border-box; }
+        html, body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+        a { color: inherit; }
+        body { overflow-x: hidden; }
+        .faqe { max-width: 1180px; margin: 0 auto; padding: 0 28px 64px; }
+
+        /* hero */
+        .hero { position: relative; padding: 56px 0 24px; text-align: center; }
+        .hero::before { content: ""; position: absolute; inset: -40px 0 auto; height: 520px; z-index: 0; pointer-events: none;
+            background: radial-gradient(ellipse at 50% 0%, rgba(232, 104, 58, .28), transparent 62%); }
+        .hero > * { position: relative; z-index: 1; }
+        .etiketa { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(232, 104, 58, .45);
+            background: var(--orange-tint); color: var(--orange-2); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+        .hero h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.05; margin: 20px auto 16px; max-width: 900px; font-weight: 800; letter-spacing: -.02em; }
+        .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--orange), var(--orange-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero p { color: var(--text-2); font-size: 18px; line-height: 1.6; max-width: 720px; margin: 0 auto 28px; }
+        .butonat { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 10px; font-weight: 600; font-size: 15px; text-decoration: none; transition: transform .15s, background .15s, border-color .15s; }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-kryesor { background: var(--orange); color: #1a1208; box-shadow: 0 10px 30px rgba(232, 104, 58, .35); }
+        .btn-kryesor:hover { background: var(--orange-2); }
+        .btn-dyte { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+        .btn-dyte:hover { border-color: var(--orange); }
+
+        /* screenshot frames */
+        .ekrani { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #333; background: #000;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .03), 0 0 120px rgba(232, 104, 58, .12); }
+        .ekrani .shirit { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 14px; background: #1b1b1b; border-bottom: 1px solid #2a2a2a; }
+        .ekrani .shirit i { width: 10px; height: 10px; border-radius: 50%; background: #3a3a3a; display: block; }
+        .ekrani .shirit i:first-child { background: #e5484d; } .ekrani .shirit i:nth-child(2) { background: #e8a33a; } .ekrani .shirit i:nth-child(3) { background: #3daa6e; }
+        .ekrani img { display: block; width: 100%; height: auto; }
+        .hero .ekrani { margin: 48px auto 0; max-width: 1100px; transform: perspective(1800px) rotateX(6deg); transform-origin: 50% 0; }
+
+        /* stats */
+        .numrat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 44px 0 8px; }
+        .numri { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+        .numri b { display: block; font-size: 26px; font-weight: 800; color: var(--orange-2); }
+        .numri span { color: var(--text-2); font-size: 14px; }
+
+        /* feature rows */
+        .seksion { display: grid; grid-template-columns: 1fr 1.25fr; gap: 56px; align-items: center; margin-top: 96px; }
+        .seksion.mbrapsht { grid-template-columns: 1.25fr 1fr; }
+        .seksion.mbrapsht .teksti { order: 2; }
+        .teksti .mbititull { color: var(--orange-2); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+        .teksti h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.15; margin: 10px 0 14px; letter-spacing: -.01em; }
+        .teksti > p { color: var(--text-2); font-size: 16px; line-height: 1.65; margin: 0 0 20px; }
+        .lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+        .lista li { display: flex; gap: 12px; align-items: flex-start; color: var(--text); font-size: 15px; line-height: 1.5; }
+        .lista li .fa { flex: none; width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+            background: var(--orange-tint); color: var(--orange); font-size: 14px; margin-top: -3px; }
+        .lista li small { display: block; color: var(--text-2); font-size: 13.5px; }
+        .zonat { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+        .zonat span { padding: 6px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+        .zonat span.aktive { background: #8a4a2e; border-color: #8a4a2e; color: #fff; }
+
+        /* menus side by side */
+        .menute { display: flex; gap: 22px; justify-content: center; align-items: flex-start; }
+        .menute .ekrani { flex: none; }
+        .menute .ekrani:first-child { width: 230px; }
+        .menute .ekrani:last-child { width: 240px; margin-top: 70px; }
+
+        /* cards */
+        .kartat { text-align: left; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+        .karta { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: border-color .15s, transform .15s; }
+        .karta:hover { border-color: rgba(232, 104, 58, .6); transform: translateY(-2px); }
+        .karta .fa { font-size: 20px; color: var(--orange); width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--orange-tint); }
+        .karta h3 { font-size: 16px; margin: 14px 0 6px; }
+        .karta p { color: var(--text-2); font-size: 14px; line-height: 1.55; margin: 0; }
+        .qendra { text-align: center; margin-top: 104px; }
+        .qendra h2 { font-size: clamp(26px, 3vw, 36px); margin: 10px 0 10px; }
+        .qendra > p { color: var(--text-2); max-width: 680px; margin: 0 auto; line-height: 1.6; }
+
+        /* flow */
+        .rrjedha { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 14px; align-items: stretch; margin-top: 32px; }
+        .hapi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; text-align: left; }
+        .hapi b { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center; background: var(--orange); color: #1a1208; font-size: 14px; }
+        .hapi h3 { margin: 12px 0 6px; font-size: 16px; }
+        .hapi p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.55; }
+        .shigjeta { display: flex; align-items: center; color: var(--orange); font-size: 22px; }
+
+        /* final CTA */
+        .fund { margin-top: 104px; border-radius: 20px; padding: 48px 32px; text-align: center; border: 1px solid rgba(232, 104, 58, .35);
+            background: radial-gradient(ellipse at 50% 120%, rgba(232, 104, 58, .35), transparent 60%), var(--surface); }
+        .fund h2 { font-size: clamp(26px, 3vw, 38px); margin: 0 0 10px; }
+        .fund p { color: var(--text-2); margin: 0 auto 26px; max-width: 620px; line-height: 1.6; }
+
+        @media (max-width: 960px) {
+            .seksion, .seksion.mbrapsht { grid-template-columns: 1fr; gap: 28px; margin-top: 72px; }
+            .seksion.mbrapsht .teksti { order: 0; }
+            .numrat { grid-template-columns: repeat(2, 1fr); }
+            .kartat { grid-template-columns: repeat(2, 1fr); }
+            .rrjedha { grid-template-columns: 1fr; }
+            .shigjeta { justify-content: center; transform: rotate(90deg); }
+            .hero .ekrani { transform: none; }
+        }
+        @media (max-width: 600px) {
+            .faqe { padding: 0 16px 48px; }
+            .kartat { grid-template-columns: 1fr; }
+            .menute { flex-direction: column; align-items: center; }
+            .menute .ekrani:last-child { margin-top: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="faqe">
+        <section class="hero">
+            <span class="etiketa"><i class="fa fa-bolt"></i> AVEC POS · Bar &amp; Restorant</span>
+            <h1>Salla juaj, <em>live</em> në një ekran.</h1>
+            <p>Tavolinat në hartë 3D, porositë në pak prekje, fatura fiskale me një klik. Artikujt, çmimet dhe klientët vijnë automatikisht nga AVEC Accounting.</p>
+            <div class="butonat">
+                <a class="btn btn-kryesor" href="AvecManager.aspx?faqe=business-units"><i class="fa fa-rocket"></i> Konfiguro POS-in</a>
+                <a class="btn btn-dyte" href="IntegrimiAvecManager.aspx"><i class="fa fa-refresh"></i> Integrimi me Accounting</a>
+            </div>
+            <div class="ekrani">
+                <div class="shirit"><i></i><i></i><i></i></div>
+                <img src="images/avec-pos/tavolinat.jpg" alt="Harta e tavolinave të AVEC POS, zona VIP Lounge" />
+            </div>
+            <div class="numrat">
+                <div class="numri"><b>3D</b><span>Hartë e sallës për çdo zonë</span></div>
+                <div class="numri"><b>1 klik</b><span>Nga porosia te fatura fiskale</span></div>
+                <div class="numri"><b>~2 s</b><span>Ndryshimet nga Accounting në POS</span></div>
+                <div class="numri"><b>Live</b><span>Tavolina të lira, të zëna, vlera aktive</span></div>
+            </div>
+        </section>
+
+        <section class="seksion">
+            <div class="teksti">
+                <span class="mbititull">Tavolinat</span>
+                <h2>E gjithë salla me një shikim</h2>
+                <p>Çdo zonë e lokalit ka hartën e vet. Shihni menjëherë cila tavolinë është e lirë, cila pret faturën dhe sa është vlera e saj.</p>
+                <div class="zonat"><span>BAR</span><span>Pishina</span><span>Terasa + Pishina</span><span class="aktive">VIP Lounge</span><span>Plazhi</span></div>
+                <ul class="lista">
+                    <li><i class="fa fa-th-large"></i><div>Pamje 3D ose rrjetë<small>Kaloni nga harta te lista e tavolinave me një prekje.</small></div></li>
+                    <li><i class="fa fa-circle"></i><div>Statusi live<small>Të lira, të zëna, në pritje fiskale dhe vlera aktive e sallës.</small></div></li>
+                    <li><i class="fa fa-user"></i><div>Kamarieri dhe koha<small>Për çdo tavolinë: shuma, kamarieri dhe minutat që nga porosia.</small></div></li>
+                </ul>
+            </div>
+            <div>
+                <div class="ekrani">
+                    <div class="shirit"><i></i><i></i><i></i></div>
+                    <img src="images/avec-pos/tavolinat-detaj.jpg" alt="Tavolina V1 me shumën, kamarierin dhe kohën" />
+                </div>
+            </div>
+        </section>
+
+        <section class="seksion mbrapsht">
+            <div class="teksti">
+                <span class="mbititull">Porosia</span>
+                <h2>Porosi të shpejta, pa gabime</h2>
+                <p>Artikujt e Accounting, të ndarë sipas departamentit dhe kategorisë, me kërkim dhe filtër alfabetik. Porosia shkon te bari ose kuzhina dhe fatura krijohet me një klik.</p>
+                <ul class="lista">
+                    <li><i class="fa fa-search"></i><div>Kërkim dhe kategori<small>BAR, Restorant, Kafeteria, Hotel, Puro, Sallata… me çmimet e niveleve tuaja.</small></div></li>
+                    <li><i class="fa fa-paper-plane"></i><div>Dërgo porosi të re<small>Raundet e porosisë ndahen qartë: të dërguara dhe të reja.</small></div></li>
+                    <li><i class="fa fa-file-text-o"></i><div>Krijo faturën<small>Fatura fiskale me mënyrën e pagesës (cash, kartë…) dhe klientin.</small></div></li>
+                    <li><i class="fa fa-repeat"></i><div>Riporosit<small>Përsërit raundin e fundit me një prekje.</small></div></li>
+                </ul>
+            </div>
+            <div class="ekrani">
+                <div class="shirit"><i></i><i></i><i></i></div>
+                <img src="images/avec-pos/porosia.jpg" alt="Ekrani i porosisë në AVEC POS" />
+            </div>
+        </section>
+
+        <section class="seksion">
+            <div class="teksti">
+                <span class="mbititull">Fatura dhe turni</span>
+                <h2>Gjithçka që duhet në banak</h2>
+                <p>Nga zbritja te ndarja e faturës, nga transferimi i tavolinës te mbyllja e turnit dhe raporti Z, gjithçka është brenda POS-it.</p>
+                <ul class="lista">
+                    <li><i class="fa fa-tag"></i><div>Zbritje dhe shënime<small>Zbritje për rresht ose për faturë, shënim fature.</small></div></li>
+                    <li><i class="fa fa-code-fork"></i><div>Ndaj, transfero, bashko<small>Ndaj faturën, transfero tavolinën ose bashko nga një tavolinë tjetër.</small></div></li>
+                    <li><i class="fa fa-bar-chart"></i><div>Xhiro ditore dhe raporti Z<small>Shitjet &amp; kthimet, mbyllja e turnit dhe raporti Z.</small></div></li>
+                    <li><i class="fa fa-lock"></i><div>PIN, printera, gjuhë dhe temë<small>Çdo kamarier me PIN-in e vet; printerat sipas njësisë.</small></div></li>
+                </ul>
+            </div>
+            <div class="menute">
+                <div class="ekrani"><div class="shirit"><i></i><i></i><i></i></div><img src="images/avec-pos/menuja.png" alt="Menuja e AVEC POS" /></div>
+                <div class="ekrani"><div class="shirit"><i></i><i></i><i></i></div><img src="images/avec-pos/fatura.png" alt="Veprimet e faturës" /></div>
+            </div>
+        </section>
+
+        <section class="qendra">
+            <span class="mbititull" style="color:var(--orange-2);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase">Një sistem, pa dyfishime</span>
+            <h2>Accounting dhe POS flasin vetë me njëri-tjetrin</h2>
+            <p>Nuk ka importe dhe eksporte. Çdo ndryshim në AVEC Accounting arrin në POS brenda pak sekondash.</p>
+            <div class="rrjedha">
+                <div class="hapi"><b>1</b><h3>Ndryshoni në Accounting</h3><p>Artikuj, çmime, barkode, klientë, magazina, kategori dhe grupe.</p></div>
+                <div class="shigjeta"><i class="fa fa-long-arrow-right"></i></div>
+                <div class="hapi"><b>2</b><h3>Sinkronizim automatik</h3><p>Vetëm ndryshimet dërgohen, në sfond, pa ngadalësuar punën.</p></div>
+                <div class="shigjeta"><i class="fa fa-long-arrow-right"></i></div>
+                <div class="hapi"><b>3</b><h3>Gati në POS dhe Manager</h3><p>Kamarierët shohin menjëherë artikujt dhe çmimet e reja.</p></div>
+            </div>
+        </section>
+
+        <section class="qendra" style="margin-top:96px">
+            <h2>Menaxhimi direkt nga Accounting</h2>
+            <p>Të gjitha faqet e Avec Manager janë te karta AVEC OPERATIONS.</p>
+            <div class="kartat">
+                <a class="karta" href="AvecManager.aspx?faqe=business-units" style="text-decoration:none"><i class="fa fa-building-o"></i><h3>Njësitë e biznesit</h3><p>Lokalet, zonat, tavolinat, printerat dhe fiskalizimi.</p></a>
+                <a class="karta" href="AvecManager.aspx?faqe=users" style="text-decoration:none"><i class="fa fa-users"></i><h3>Përdoruesit</h3><p>Kamarierë, supervizorë dhe administratorë, me role dhe PIN.</p></a>
+                <a class="karta" href="AvecManager.aspx?faqe=master-data" style="text-decoration:none"><i class="fa fa-database"></i><h3>Të dhënat bazë</h3><p>Artikujt, klientët dhe magazinat që vijnë nga Accounting.</p></a>
+                <a class="karta" href="AvecManager.aspx?faqe=documents" style="text-decoration:none"><i class="fa fa-file-text-o"></i><h3>Dokumentet</h3><p>Porosi, fatura dhe biletat e çdo njësie.</p></a>
+                <a class="karta" href="AvecManager.aspx?faqe=reports" style="text-decoration:none"><i class="fa fa-line-chart"></i><h3>Raportet</h3><p>Shitjet, trendet dhe performanca e lokaleve.</p></a>
+                <a class="karta" href="AvecManager.aspx?faqe=audit" style="text-decoration:none"><i class="fa fa-check-square-o"></i><h3>Auditimi</h3><p>Kush bëri çfarë dhe kur: anulime, transferime, zbritje.</p></a>
+            </div>
+        </section>
+
+        <section class="fund">
+            <h2>Gati për ta nisur?</h2>
+            <p>Lidhni ndërmarrjen te Avec Manager &gt; Burimi i të dhënave dhe POS-i merr menjëherë artikujt, çmimet dhe klientët tuaj.</p>
+            <div class="butonat">
+                <a class="btn btn-kryesor" href="AvecManager.aspx?faqe=erp-config"><i class="fa fa-plug"></i> Lidh ndërmarrjen</a>
+                <a class="btn btn-dyte" href="AvecManager.aspx?faqe=business-units"><i class="fa fa-cutlery"></i> Shto një lokal</a>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

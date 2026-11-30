@@ -20,6 +20,8 @@ namespace PlatinumWeb
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblSyncFundit;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblNePritje;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblGabimi;
+        protected global::System.Web.UI.WebControls.PlaceHolder phEntitetet;
+        protected global::System.Web.UI.WebControls.Literal litEntitetet;
         protected global::System.Web.UI.WebControls.PlaceHolder phVeprime;
         protected global::System.Web.UI.WebControls.Button btnSyncPlote;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblVeprimi;

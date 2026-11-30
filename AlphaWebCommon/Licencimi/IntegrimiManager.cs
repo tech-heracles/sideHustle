@@ -36,6 +36,20 @@ namespace DbCore.IMBUtils.Licencimi
         public bool MungonInfrastruktura { get; set; }
         /// <summary>Ndryshime te databazes qe ende nuk jane derguar (versione Change Tracking).</summary>
         public bool KaNdryshimeNePritje { get; set; }
+        /// <summary>Gjendja e cdo entiteti (ITEM, CUSTOMER, ...), ne rradhen e faqes.</summary>
+        public List<GjendjaEntitetit> Entitetet { get; } = new List<GjendjaEntitetit>();
+    }
+
+    public sealed class GjendjaEntitetit
+    {
+        public string Entiteti { get; set; }
+        public string Emri { get; set; }
+        /// <summary>Dokumente ne Firebase sipas dergimit te fundit.</summary>
+        public int Dokumente { get; set; }
+        /// <summary>Sinkronizimi i fundit i suksesshem.</summary>
+        public DateTime? SyncFundit { get; set; }
+        public string Gabimi { get; set; }
+        public DateTime? DtGabimi { get; set; }
     }
 
     /// <summary>
@@ -230,6 +244,7 @@ private static void SyncPlote(SqlConnection db, LicencaAvec licenca, decimal nd,
             string kufiri = Iso(koha);
             var gjithe = new Dictionary<string, List<Dok>>();
             foreach (string entiteti in Entitetet)
+            Entitet(db, nd, entiteti, () =>
             {
                 // dokumentet lexohen e dergohen me copa (279k artikuj nuk mbahen ne memorie); per T_INTEGRIM_FIREBASE_DOK
                 // mbahet vetem kodi, rreshti burim dhe hash-i
@@ -244,8 +259,9 @@ private static void SyncPlote(SqlConnection db, LicencaAvec licenca, decimal nd,
                 DergoCopen(licenca, entiteti, run, copa, derguar);
                 Dergo(licenca, new JObject { ["action"] = "finish", ["entity"] = entiteti, ["runId"] = run, ["full"] = true, ["watermark"] = kufiri });
                 gjithe[entiteti] = derguar;
-            }
+            });
             ZevendesoDok(db, nd, gjithe);
+            EntitetetOk(db, nd, koha);
             Exec(db, @"
 MERGE dbo.T_INTEGRIM_FIREBASE AS t
 USING (SELECT @nd AS IDNDERMARJE) s ON t.IDNDERMARJE = s.IDNDERMARJE
@@ -279,26 +295,23 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
             var permbledhje = new List<string>();
 
             if (n.Magazinat)
-                DergoDiferencat(db, licenca, nd, "LOCATION", null, permbledhje);
+                Entitet(db, nd, "LOCATION", () => DergoDiferencat(db, licenca, nd, "LOCATION", null, permbledhje));
             // grupet dhe kategorite dalin nga artikujt: rillogariten kur ndryshon nje artikull i ndermarrjes ose nje kodifikim
             if (n.GrupetKategorite || n.Artikujt.Count > 0 || n.TeGjitheArtikujt)
             {
-                DergoDiferencat(db, licenca, nd, "ITEM_GROUP", null, permbledhje);
-                DergoDiferencat(db, licenca, nd, "ITEM_CATEGORY", null, permbledhje);
+                Entitet(db, nd, "ITEM_GROUP", () => DergoDiferencat(db, licenca, nd, "ITEM_GROUP", null, permbledhje));
+                Entitet(db, nd, "ITEM_CATEGORY", () => DergoDiferencat(db, licenca, nd, "ITEM_CATEGORY", null, permbledhje));
             }
-            if (n.TeGjitheKlientet)
-                DergoDiferencat(db, licenca, nd, "CUSTOMER", null, permbledhje);
-            else if (n.Klientet.Count > 0)
-                DergoDiferencat(db, licenca, nd, "CUSTOMER", n.Klientet, permbledhje);
-            if (n.TeGjitheArtikujt)
-                DergoDiferencat(db, licenca, nd, "ITEM", null, permbledhje);
-            else if (n.Artikujt.Count > 0)
-                DergoDiferencat(db, licenca, nd, "ITEM", n.Artikujt, permbledhje);
+            if (n.TeGjitheKlientet || n.Klientet.Count > 0)
+                Entitet(db, nd, "CUSTOMER", () => DergoDiferencat(db, licenca, nd, "CUSTOMER", n.TeGjitheKlientet ? null : n.Klientet, permbledhje));
+            if (n.TeGjitheArtikujt || n.Artikujt.Count > 0)
+                Entitet(db, nd, "ITEM", () => DergoDiferencat(db, licenca, nd, "ITEM", n.TeGjitheArtikujt ? null : n.Artikujt, permbledhje));
 
             Exec(db, @"UPDATE dbo.T_INTEGRIM_FIREBASE SET VERSIONI = @v, DTSYNCFUNDIT = @t, GABIMI = NULL, DTGABIMI = NULL"
                      + (kontrollPlot ? ", DTKONTROLLPLOT = @t" : "") + @" WHERE IDNDERMARJE = @nd;
 DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f;",
                 P(nd), new SqlParameter("@v", versioni), new SqlParameter("@t", koha), new SqlParameter("@f", n.MaxFshirje));
+            EntitetetOk(db, nd, koha);
             if (permbledhje.Count > 0)
                 log.Info($"{licenca.Emri}: {(kontrollPlot ? "kontroll ditor" : "ndryshime")}: {string.Join(", ", permbledhje)}");
         }
@@ -335,6 +348,50 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
 
             NdryshoDok(db, nd, entiteti, ndryshuar, fshire);
             permbledhje.Add($"{entiteti} {ndryshuar.Count}" + (fshire.Count > 0 ? $"/-{fshire.Count}" : ""));
+        }
+
+        // ===================== Gjendja per entitet (T_INTEGRIM_FIREBASE_ENTITET, skripti 20) =====================
+
+        private static readonly Dictionary<string, string> EmratEEntiteteve = new Dictionary<string, string>
+        {
+            ["ITEM"] = "Artikujt", ["CUSTOMER"] = "Klientët", ["LOCATION"] = "Magazinat",
+            ["ITEM_CATEGORY"] = "Kategoritë", ["ITEM_GROUP"] = "Grupet",
+        };
+
+        /// <summary>Ekzekuton dergimin e nje entiteti; kur deshton, gabimi ruhet per ate entitet dhe hidhet perseri.</summary>
+        private static void Entitet(SqlConnection db, decimal nd, string entiteti, Action veprimi)
+        {
+            try
+            {
+                veprimi();
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    Exec(db, @"IF OBJECT_ID('dbo.T_INTEGRIM_FIREBASE_ENTITET', 'U') IS NOT NULL
+BEGIN
+    UPDATE dbo.T_INTEGRIM_FIREBASE_ENTITET SET GABIMI = LEFT(@m, 2000), DTGABIMI = GETDATE() WHERE IDNDERMARJE = @nd AND ENTITETI = @e;
+    IF @@ROWCOUNT = 0
+        INSERT dbo.T_INTEGRIM_FIREBASE_ENTITET (IDNDERMARJE, ENTITETI, GABIMI, DTGABIMI) VALUES (@nd, @e, LEFT(@m, 2000), GETDATE());
+END", P(nd), new SqlParameter("@e", entiteti), new SqlParameter("@m", ex.Message ?? ""));
+                }
+                catch (Exception ex2)
+                {
+                    log.Warn(ex2, "Gabimi i entitetit nuk u ruajt");
+                }
+                throw;
+            }
+        }
+
+        /// <summary>Pas nje cikli te suksesshem te gjitha entitetet jane te sinkronizuara deri ne kete version.</summary>
+        private static void EntitetetOk(SqlConnection db, decimal nd, DateTime koha)
+        {
+            Exec(db, @"IF OBJECT_ID('dbo.T_INTEGRIM_FIREBASE_ENTITET', 'U') IS NOT NULL
+MERGE dbo.T_INTEGRIM_FIREBASE_ENTITET AS t
+USING (VALUES ('ITEM'), ('CUSTOMER'), ('LOCATION'), ('ITEM_CATEGORY'), ('ITEM_GROUP')) s(E) ON t.IDNDERMARJE = @nd AND t.ENTITETI = s.E
+WHEN MATCHED THEN UPDATE SET DTSYNC = @t, GABIMI = NULL, DTGABIMI = NULL
+WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, ENTITETI, DTSYNC) VALUES (@nd, s.E, @t);", P(nd), new SqlParameter("@t", koha));
         }
 
         // ===================== Leximet nga databaza =====================
@@ -651,6 +708,24 @@ WHERE x.HASH IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.T_INTEGRIM_FIREBASE_D
                     }
                     else
                         gj.KerkohetPlote = true;
+
+                    bool kaEntitete = Convert.ToInt32(Lexo(db, "SELECT k = CASE WHEN OBJECT_ID('dbo.T_INTEGRIM_FIREBASE_ENTITET', 'U') IS NULL THEN 0 ELSE 1 END", null)[0]["k"]) == 1;
+                    var entitetet = Lexo(db, @"SELECT e.E, Dok = (SELECT COUNT(*) FROM dbo.T_INTEGRIM_FIREBASE_DOK d WHERE d.IDNDERMARJE = @nd AND d.ENTITETI = e.E),
+    " + (kaEntitete ? "x.DTSYNC, x.GABIMI, x.DTGABIMI" : "DTSYNC = CAST(NULL AS datetime), GABIMI = CAST(NULL AS nvarchar(10)), DTGABIMI = CAST(NULL AS datetime)") + @"
+FROM (VALUES (1, 'ITEM'), (2, 'CUSTOMER'), (3, 'LOCATION'), (4, 'ITEM_CATEGORY'), (5, 'ITEM_GROUP')) e(R, E)
+" + (kaEntitete ? @"OUTER APPLY (SELECT TOP 1 t.DTSYNC, t.GABIMI, t.DTGABIMI FROM dbo.T_INTEGRIM_FIREBASE_ENTITET t
+             WHERE t.IDNDERMARJE = @nd AND t.ENTITETI = e.E) x" : "") + @"
+ORDER BY e.R", null, P(idNdermarrje));
+                    foreach (var e in entitetet)
+                        gj.Entitetet.Add(new GjendjaEntitetit
+                        {
+                            Entiteti = (string)e["E"],
+                            Emri = EmratEEntiteteve[(string)e["E"]],
+                            Dokumente = Convert.ToInt32(e["Dok"]),
+                            SyncFundit = e["DTSYNC"] as DateTime?,
+                            Gabimi = e["GABIMI"] as string,
+                            DtGabimi = e["DTGABIMI"] as DateTime?,
+                        });
                 }
                 if (gjendjet.TryGetValue(licenca.Id, out GjendjaLokale g))
                 {

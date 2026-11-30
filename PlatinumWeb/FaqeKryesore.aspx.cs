@@ -591,7 +591,11 @@ namespace PlatinumWeb
 			Menu("administrimi", "Webhooks.aspx").Visible = true;
 			// integrimi me Avec Manager: faqja tregon vete nese ndermarrja eshte e lidhur
 			Menu("integrime").Visible = true;
+			Menu("integrime", "AvecPos.html").Visible = true;
 			Menu("integrime", "IntegrimiAvecManager.aspx").Visible = true;
+			Menu("integrime", "avec-manager").Visible = true;
+			foreach (DevExpress.Web.MenuItem faqe in Menu("integrime", "avec-manager").Items)
+				faqe.Visible = true;
 
 			Menu("administrimi").Text = rm.GetString("MenuItemAdminstrimi", ci);
 			Menu("administrimi", "Asistenti.aspx").Text = rm.GetString("MenuItemAsistenti", ci);

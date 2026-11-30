@@ -82,10 +82,37 @@ namespace PlatinumWeb
                 ? "—"
                 : "<span class=\"gabimi\">" + HttpUtility.HtmlEncode(gj.Gabimi) + (gj.DtGabimi.HasValue ? " (" + gj.DtGabimi.Value.ToString("dd/MM/yyyy HH:mm:ss") + ")" : "") + "</span>";
             btnSyncPlote.Enabled = !gj.KerkohetPlote;
+            ShfaqEntitetet(gj);
 
             // rifresko vete kur ka pune ne pritje
             if (gj.KerkohetPlote || gj.KaNdryshimeNePritje)
                 trupi.Attributes["data-rifresko"] = "4000";
+        }
+
+        /// <summary>Nje rresht per entitet: tik jeshil me daten e sinkronizimit te fundit, ose kryq i kuq me arsyen e gabimit.</summary>
+        private void ShfaqEntitetet(GjendjaIntegrimit gj)
+        {
+            if (gj.Entitetet.Count == 0)
+                return;
+            phEntitetet.Visible = true;
+            var sb = new System.Text.StringBuilder();
+            foreach (GjendjaEntitetit e in gj.Entitetet)
+            {
+                bool gabim = !string.IsNullOrEmpty(e.Gabimi);
+                string ikona = gabim ? "<span class=\"ikona gabim\" title=\"Gabim\">&#10007;</span>"
+                    : e.SyncFundit.HasValue ? "<span class=\"ikona ok\" title=\"Sinkronizuar\">&#10003;</span>"
+                    : "<span class=\"ikona pritje\" title=\"Në pritje\">&#8226;</span>";
+                string koha = "Sync i fundit: " + Data(e.SyncFundit);
+                sb.Append("<div class=\"entiteti\">").Append(ikona)
+                  .Append("<span class=\"emri\">").Append(HttpUtility.HtmlEncode(e.Emri))
+                  .Append("<small>").Append(e.Dokumente.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("sq-AL"))).Append(" në Manager</small></span>")
+                  .Append("<span class=\"koha\">").Append(koha).Append("</span>");
+                if (gabim)
+                    sb.Append("<span class=\"arsyeja\">").Append(HttpUtility.HtmlEncode(e.Gabimi))
+                      .Append(e.DtGabimi.HasValue ? " (" + e.DtGabimi.Value.ToString("dd/MM/yyyy HH:mm:ss") + ")" : "").Append("</span>");
+                sb.Append("</div>");
+            }
+            litEntitetet.Text = sb.ToString();
         }
 
         private void Gjendja(string teksti, string klasa)
