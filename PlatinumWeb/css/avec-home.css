@@ -204,6 +204,15 @@ html, body.avec-home { height: 100%; overflow: hidden; }
 .home-filter input { padding-right: 12px; }
 
 .home-body { padding: 0 28px 40px; }
+/* AVEC OPERATIONS: lidhjet e shkarkimit te AVEC POS */
+.home-shkarko-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+.home-shkarko-karta { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--h-card); border: 1px solid var(--h-border, #2c2c2c); border-radius: 10px; min-width: 0; }
+.home-shkarko-url { font-size: 11.5px; color: var(--h-muted); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.home-shkarko-url:hover { color: var(--h-accent); text-decoration: underline; }
+.home-shkarko-kopjo { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; font: inherit; font-size: 12px; font-weight: 600; color: var(--h-text, #f2f2f0); background: transparent; border: 1px solid var(--h-border, #383838); border-radius: 8px; cursor: pointer; }
+.home-shkarko-kopjo .fa { color: var(--h-accent); }
+.home-shkarko-kopjo:hover, .home-shkarko-kopjo:focus-visible { border-color: var(--h-accent); background: var(--h-accent-soft, rgba(232, 104, 58, .12)); outline: none; }
+.home-shkarko-kopjo.ok, .home-shkarko-kopjo.ok .fa { color: #3daa6e; border-color: #3daa6e; }
 .home-reklama { display: block; width: 100%; height: 1200px; border: 0; margin-top: 24px; background: transparent; }
 
 .home-section { margin-top: 18px; }

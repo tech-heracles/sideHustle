@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
     <link href="css/font-awesome-4.3.0/css/font-awesome.min.css" rel="stylesheet" />
     <link href="css/avec-dashboard.css?v=5" rel="stylesheet" />
-    <link href="css/avec-home.css?v=3" rel="stylesheet" />
+    <link href="css/avec-home.css?v=4" rel="stylesheet" />
 </head>
 <body class="avec-dashboard avec-home">
     <form id="form1" runat="server">
@@ -673,10 +673,55 @@
                     body.appendChild(section('Të preferuarat', favHere, { icon: 'fa-star', cls: 'home-section-fav' }));
                 }
                 blocks.forEach(function (b) { body.appendChild(b); });
-                if (m.key === 'integrime' && !f) body.appendChild(reklamaPos());
+                if (m.key === 'integrime' && !f) { body.appendChild(shkarkimet()); body.appendChild(reklamaPos()); }
                 if (!n && !favHere.length && !missing.length)
                     body.appendChild(f ? emptyState('fa-search', 'Asgjë nuk përputhet me “' + headFilter.value + '”', '') : emptyState('fa-folder-open-o', 'Ky modul nuk ka faqe', ''));
                 if (missing.length) whenLoaded(missing, function () { if (current === m.key) render(true); });
+            }
+
+            // AVEC OPERATIONS: lidhjet e shkarkimit te AVEC POS (Android, Windows) me buton kopjimi
+            var SHKARKIMET = [
+                { icon: 'fa-android', titulli: 'AVEC POS për Android', url: 'https://poss-66570-pos.web.app/android/AvecPOS.apk' },
+                { icon: 'fa-windows', titulli: 'AVEC POS për Windows', url: 'https://poss-66570-pos.web.app/desktop/AvecPOS-Setup.exe' }
+            ];
+            function kopjo(tekst) {
+                if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(tekst);
+                return new Promise(function (ok, gabim) {
+                    var t = document.createElement('textarea');
+                    t.value = tekst; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+                    document.body.appendChild(t); t.select();
+                    try { document.execCommand('copy') ? ok() : gabim(); } catch (err) { gabim(err); }
+                    document.body.removeChild(t);
+                });
+            }
+            function shkarkimet() {
+                var s = el('section', 'home-section home-shkarko');
+                var h = el('h2', 'home-section-title');
+                h.appendChild(el('i', 'fa fa-download'));
+                h.appendChild(document.createTextNode('Shkarko AVEC POS'));
+                s.appendChild(h);
+                var g = el('div', 'home-shkarko-grid');
+                SHKARKIMET.forEach(function (d) {
+                    var k = el('div', 'home-shkarko-karta');
+                    var ic = el('span', 'home-tile-icon'); ic.appendChild(el('i', 'fa ' + d.icon)); k.appendChild(ic);
+                    var tx = el('span', 'home-tile-text');
+                    tx.appendChild(el('span', 'home-tile-title', d.titulli));
+                    var a = el('a', 'home-shkarko-url', d.url); a.href = d.url; a.target = '_blank'; a.rel = 'noopener';
+                    tx.appendChild(a);
+                    k.appendChild(tx);
+                    var b = el('button', 'home-shkarko-kopjo'); b.type = 'button'; b.title = 'Kopjo linkun e shkarkimit';
+                    function etiketa(ikona, tekst) { b.innerHTML = ''; b.appendChild(el('i', 'fa ' + ikona)); b.appendChild(document.createTextNode(' ' + tekst)); }
+                    etiketa('fa-clipboard', 'Kopjo linkun');
+                    b.addEventListener('click', function () {
+                        kopjo(d.url).then(function () { etiketa('fa-check', 'U kopjua'); b.classList.add('ok'); },
+                                          function () { etiketa('fa-times', 'Nuk u kopjua'); })
+                            .then(function () { setTimeout(function () { etiketa('fa-clipboard', 'Kopjo linkun'); b.classList.remove('ok'); }, 2000); });
+                    });
+                    k.appendChild(b);
+                    g.appendChild(k);
+                });
+                s.appendChild(g);
+                return s;
             }
 
             // AVEC OPERATIONS: reklama e POS poshte kartave (AvecPos.html, lartesia sipas permbajtjes)
