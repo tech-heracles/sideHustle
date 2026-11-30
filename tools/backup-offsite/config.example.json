@@ -1,0 +1,13 @@
+{
+  "sqlInstance": "localhost\\HERACLES",
+  "sqlUser": "AVEC",
+  "sqlPassword": "VENDOS-FJALEKALIMIN",
+  "databases": ["DRAFT", "web_vg"],
+  "exclude": [],
+  "bucket": "EMRI-I-BUCKET",
+  "prefix": "",
+  "keyFile": "C:\\ProgramData\\AvecBackup\\writer-key.json",
+  "readerKeyFile": "C:\\ProgramData\\AvecBackup\\reader-key.json",
+  "localKeepDays": 2,
+  "workDir": "C:\\ProgramData\\AvecBackup"
+}

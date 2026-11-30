@@ -175,3 +175,74 @@ For a site installed from source instead of the package (the development server)
   rollback uses its old text and returns the database to the original state first.
 - **Everything**: stop the app pool, restore the site folder copy and the backup from step 4.2, start the app pool.
   Documents entered after the go-live would be lost with a full restore, so decide quickly.
+
+## 9. Offsite backup (nightly, Google Cloud Storage)
+
+Scripts: `tools\backup-offsite\`. Every night the server backs up the client databases, compresses them and uploads
+them to a GCS bucket in Europe. The upload account can only **add** files: it cannot read, overwrite or delete them,
+so ransomware or a mistake on the server cannot destroy the offsite copies. Old copies are removed by the bucket's
+lifecycle rules. Once a month a second job downloads the latest copy, restores it under another name and checks it.
+
+| What | Where / when |
+|---|---|
+| Daily copies | `gs://<bucket>/daily/<DB>/<DB>_<yyyy-MM-dd_HHmm>.bak.gz`, Nearline, deleted after 35 days |
+| Monthly copies | same file on the 1st of the month under `monthly/<DB>/`, Coldline, deleted after 400 days |
+| Nightly job | Task Scheduler `AVEC Backup Offsite`, 01:30, as SYSTEM (runs at next start-up if the PC was off) |
+| Monthly check | Task Scheduler `AVEC Restore Verify`, day 5 at 03:00: restore as `verify_<DB>`, `DBCC CHECKDB`, compare table count, drop |
+| Local files | `C:\ProgramData\AvecBackup\` (config, keys, `local\` last 2 days, `logs\`, `last-run.json`) |
+| Alerts | Windows Event Log, Application, source `AvecBackup`: 1000/1100 OK, 1001/1101 failure |
+
+How it works: `BACKUP DATABASE ... WITH COPY_ONLY, CHECKSUM` (does not disturb any other backup plan), then
+`RESTORE VERIFYONLY`, then gzip (about 85% smaller; SQL Server Express has no backup compression), then
+`gcloud storage cp`. Measured on DRAFT: 298 MB backup, 45 MB uploaded, 7 s; full restore + CHECKDB 10 s.
+SQL Server Express has no SQL Agent, so Windows Task Scheduler runs the jobs. SQL Server cannot write to user folders
+(access denied), which is why everything lives under `C:\ProgramData\AvecBackup` with Modify only for the SQL service
+on `local\` and `verify\`.
+
+### Setup (once per server)
+
+1. **Bucket and accounts** (owner of the GCP project, on any PC with gcloud). One bucket per client, name must be
+   globally unique, e.g. `avec-backup-<client>`:
+   ```powershell
+   gcloud auth login
+   cd <repo>\tools\backup-offsite
+   .\gcp-setup.ps1 -Project <gcp-project> -Bucket avec-backup-<client>
+   ```
+   It creates the bucket in `europe-west1` (Nearline default, uniform access, public access blocked), the lifecycle
+   rules from `lifecycle.json`, `avec-backup-writer` (Storage Object Creator on the bucket) and `avec-backup-reader`
+   (Storage Object Viewer), and writes `writer-key.json` / `reader-key.json` to `C:\ProgramData\AvecBackup`.
+   If it ran on another PC, copy the two key files to that folder on the client server.
+2. **Install** (on the client server, PowerShell **as administrator**; gcloud CLI must be installed):
+   ```powershell
+   .\install-backup.ps1 -Bucket avec-backup-<client> -SqlInstance '<server\instance>' -SqlUser '<login>' -SqlPassword '<password>' -Databases <DB1>,<DB2>
+   ```
+   It copies the scripts to `C:\ProgramData\AvecBackup\scripts`, writes `config.json`, locks the folder to
+   SYSTEM + Administrators, registers the Event Log source and the two scheduled tasks.
+   `databases` in `config.json` can also be `["*"]` (all user databases, minus `exclude`).
+3. **First run, now**: `Start-ScheduledTask 'AVEC Backup Offsite'`, wait, then check
+   `C:\ProgramData\AvecBackup\last-run.json` (`"ok": true`) and the objects in the bucket
+   (`gcloud storage ls -l gs://<bucket>/daily/**`).
+4. **First check, now**: `Start-ScheduledTask 'AVEC Restore Verify'`, then read the newest
+   `logs\restore-verify_*.txt`: every database must say `OK ... CHECKDB pa gabime`.
+
+### Restore from the offsite copy
+
+```powershell
+gcloud storage ls -l gs://<bucket>/daily/<DB>/          # pick the file
+gcloud storage cp gs://<bucket>/daily/<DB>/<file>.bak.gz C:\ProgramData\AvecBackup\verify\
+```
+Unzip it (7-Zip opens `.gz` too):
+```powershell
+$i=[IO.File]::OpenRead('<file>.bak.gz'); $o=[IO.File]::Create('<file>.bak')
+$g=New-Object IO.Compression.GZipStream($i,[IO.Compression.CompressionMode]::Decompress); $g.CopyTo($o); $o.Close(); $g.Close()
+```
+then `RESTORE DATABASE ... WITH MOVE ...` as usual. To test a file without touching the live database:
+`restore-verify.ps1 -Databases <DB> -LocalFile <path>` (restores as `verify_<DB>`, checks, drops it).
+
+### Watch
+
+- Weekly: Event Viewer, Application, source `AvecBackup`, any 1001/1101 is a failed night / failed check.
+- Cost (europe-west1): about 0.01 USD per GB per month for daily copies, 0.004 for monthly ones; a 1.5 GB
+  compressed database is under 1 USD per month. Reading back Nearline/Coldline costs 0.01/0.02 USD per GB.
+- Rotating a key: `gcloud iam service-accounts keys create` for the same account, replace the file, then
+  `gcloud iam service-accounts keys delete` the old one.
