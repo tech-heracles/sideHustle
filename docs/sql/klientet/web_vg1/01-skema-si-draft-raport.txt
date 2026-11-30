@@ -1,0 +1,170 @@
+KRAHASIMI I SKEMES DRAFT (burim) -> web_vg1 (objektiv), server localhost\HERACLES
+Skema [hequr] perjashtohet ne te dyja anet.
+
+Module vetem ne burim (krijohen): 0
+
+Module me tekst tjeter (rikrijohen nga burimi): 40
+   dbo.PRC_RAP_BlerjeArtikujTeBlere (P)
+   dbo.PRC_RAP_KARTELAARTIKULLISHITJE (P)
+   dbo.PRC_RAP_KONTABILITET_LevizjaLlogarive (P)
+   dbo.SP_FshiVeprime_SipasLicences (P)
+   dbo.T_KOKASHITJE_KONTROLLOEKZISTENCE (TR)
+   dbo.prc_T_ARTIKULLI_merrArtikullSipasMagazines (P)
+   dbo.prc_T_ATRIBUTETRUPI_merrVleraDefaultTeKontrolleveSipasIdKonfigAmbjeteALL (P)
+   dbo.prc_T_ATRIBUTETRUPI_updVleredefault (P)
+   dbo.prc_T_BURIME_merrGjitheBurimeAktive (P)
+   dbo.prc_T_ETAPAAPROVIMI_merrEtapaDTSipasKokaShitjeDheNrEtape (P)
+   dbo.prc_T_ETAPAAPROVIMI_merrEtapaDTSipasNrProcesi (P)
+   dbo.prc_T_ETAPAAPROVIMI_merrEtapaFunditSipasBuxhetitDhePerdoruesit (P)
+   dbo.prc_T_GRIDATRUPI_ktheGridenKonfigurimitKomponentesSipasGjuhesEmerKomp (P)
+   dbo.prc_T_KOKAFORMATIMPORTI_ktheFormatImportiNdermarrjes (P)
+   dbo.prc_T_KOKAFORMATIMPORTI_ktheSipasKoditDheNdermarrjes (P)
+   dbo.prc_T_KOKASHITJEHISTORIK_shtoNeHistorik (P)
+   dbo.prc_T_KOKASHITJE_ins (P)
+   dbo.prc_T_KOKASHITJE_merrGjitheRegjistrimDokumentashDokKonvertimSipasKrijuesit (P)
+   dbo.prc_T_KOKASHITJE_merrKokaShitjeSipasIDve (P)
+   dbo.prc_T_KOKASHITJE_merrSipasIdTransferimi (P)
+   dbo.prc_T_KOKASHITJE_merrSipasIdTransferimiDokKryesor (P)
+   dbo.prc_T_KOKASHITJE_sel (P)
+   dbo.prc_T_KOKASHITJE_selSipasIdKonfigNrDokDtDok (P)
+   dbo.prc_T_KOKASHITJE_selSipasIdNivelNrDokDtDok (P)
+   dbo.prc_T_KOKASHITJE_upd (P)
+   dbo.prc_T_KONFIGURIMKASA_ktheKonfigKasashSipasNdermarjesMeUrl (P)
+   dbo.prc_T_KPF_merrGjitheKPFteSipasGrupitAndAutorizimeLike (P)
+   dbo.prc_T_LLOGARISHPERNDARJEQK_merrSipasIdKpf (P)
+   dbo.prc_T_LLOGARISHPERNDARJEQK_sel (P)
+   dbo.prc_T_LUPAMULTIPLE_selSipasIdGridaTrupi (P)
+   dbo.prc_T_NENGRUPILLOGARIA_ins (P)
+   dbo.prc_T_NENGRUPILLOGARIA_merrGjitheNenGrupetLlogariaPozitive (P)
+   dbo.prc_T_NENGRUPILLOGARIA_upd (P)
+   dbo.prc_T_PERDORUES_FAVORITE_ndrysho (P)
+   dbo.prc_T_PERDORUES_FAVORITE_sel (P)
+   dbo.prc_T_TRUPIKATEGORIZBRITJE_merrSipasNdermarrjes (P)
+   dbo.prc_T_TRUPISHITJE_selSipasKoka (P)
+   dbo.prc_T_TRUPISHITJE_updIdDokMeIdTrupShitje (P)
+   dbo.trg_T_CMIMARTIKULLI_IntegrimFshirje (TR)
+   dbo.trg_T_KODBARI_IntegrimFshirje (TR)
+
+Module qe ndryshojne vetem ne hapesira (rikrijohen): 9
+   dbo.PRC_Rap_AnalizaEPorosive (P)
+   dbo.eshteIAutorizuar_i (IF)
+   dbo.fn_T_ARTIKULLI_ListaServerMode (IF)
+   dbo.prc_T_FLETEDOGANOREDETAJIMSUB_upd (P)
+   dbo.prc_T_KOKAMAGAZINA_ekzistonRegjistrimMagazineSipasIdentifikuesi (P)
+   dbo.prc_T_KOKAMAGAZINA_merrDokMagazineSipasNdermarrjePerEksport (P)
+   dbo.prc_T_KOKASHITJE_ekzistonRegjistrimShitjeSipasIdentifikuese (P)
+   dbo.prc_T_TRUPIMAGAZINA_ins_Dt (P)
+   dbo.prc_T_TRUPIMAGAZINA_llogaritCmimMesatarMeTotalHPD (P)
+
+Module vetem ne objektiv, kalojne ne [hequr]: 6
+   dbo.prc_T_TEMPIMPORTSHITJEKOKA_1_HISTORIK_ins (P)
+   dbo.prc_T_TEMPIMPORTSHITJEKOKA_1_del (P)
+   dbo.prc_T_TEMPIMPORTSHITJEKOKA_1_upd (P)
+   dbo.prc_T_TEMPIMPORTSHITJETRUP_1_HISTORIK_ins (P)
+   dbo.prc_T_TEMPIMPORTSHITJETRUP_1_del (P)
+   dbo.prc_T_TEMPIMPORTSHITJETRUP_1_upd (P)
+
+Module vetem ne objektiv, MBETEN (i permend konfigurimi i klientit): 0
+
+Tabela vetem ne burim (krijohen): 1
+   dbo.T_ROLDREJTATRUPI_NIVELEREGJISTRIMI_GABIM
+
+Tabela vetem ne objektiv (mbeten me te dhenat): 63
+   db_accessadmin.webinf_trace
+   dbo.AA_LLOGARITRUPIPASQ
+   dbo.AA_PASQYRAKOKA
+   dbo.AA_PASQYRATRUPI
+   dbo.AT_LLOGARIATRUPIPASFBB2018
+   dbo.AsetePeriudhaLlogaritje$
+   dbo.B2015$
+   dbo.Design$
+   dbo.ElectronicsART
+   dbo.ElectronicsGjend
+   dbo.ElectronicsListcmim
+   dbo.GridaTrupi$
+   dbo.IlirArt
+   dbo.MenyreMesazhi$
+   dbo.Sheet1$
+   dbo.T_CRM_KLIENT_ANKETA
+   dbo.T_CRM_KOKAANKETA
+   dbo.T_CRM_KOKAKLIENT_ANKETA_AGJENT
+   dbo.T_CRM_OPSIONE_ANKETE
+   dbo.T_CRM_TRUPIANKETA
+   dbo.T_CRM_TRUPIKLIENT_ANKETA_AGJENT
+   dbo.T_TEMPIMPORTSHITJEKOKA_1
+   dbo.T_TEMPIMPORTSHITJEKOKA_1_HISTORIK
+   dbo.T_TEMPIMPORTSHITJETRUP_1
+   dbo.T_TEMPIMPORTSHITJETRUP_1_HISTORIK
+   dbo.aktive$
+   dbo.amortizime$
+   dbo.bilanc$
+   dbo.bilancibuxh$
+   dbo.burime$
+   dbo.cashflow$
+   dbo.grup$
+   dbo.kodbilanci$
+   dbo.kodcashflow$
+   dbo.kodpash1$
+   dbo.kodpash2$
+   dbo.konfig$
+   dbo.levizjacash$
+   dbo.llogarite$
+   dbo.llogariteAQT$
+   dbo.llogariteAsete$
+   dbo.llogarite_AAS$
+   dbo.llogarite_B2015$
+   dbo.llogarite_PKASH$
+   dbo.llogarite_PPD$
+   dbo.llogarite_PPF$
+   dbo.llogarite_aktive$
+   dbo.llogarite_amortizime$
+   dbo.llogarite_levizjacash$
+   dbo.llogarite_pash_p2_2015$
+   dbo.nengrup$
+   dbo.pash1$
+   dbo.pash2$
+   dbo.pash_p2_2015$
+   dbo.pashbuxh$
+   dbo.vleredefault$
+   dbo.zerat$
+   dbo.zeratAQT$
+   dbo.zeratAsete$
+   dbo.zerat_AAS$
+   dbo.zerat_PKASH$
+   dbo.zerat_PPD$
+   dbo.zerat_PPF$
+
+Kolona qe mungojne (shtohen): 2
+   dbo.T_KOKASHITJE.TEDHENAPERPROJEKTIN varchar(max)
+   dbo.T_KOKASHITJEHISTORIK.TEDHENAPERPROJEKTIN varchar(max)
+
+Kolona me tip/nullable tjeter (ALTER COLUMN): 0
+
+Default qe mungojne/ndryshojne: 0
+
+Kolona vetem ne objektiv (mbeten): 0
+
+Indekse qe mungojne (krijohen): 0
+
+Indekse vetem ne objektiv (mbeten): 12
+   T_ARTIKULLI.IX_T_ARTIKULLI_ID ([IDARTIKULLI]) INCLUDE ([KOEFICENTARTIKULLI],[NJESI1ARTIKULLI])
+   T_KOKASHITJE.IX_T_KOKASHITJE_STATUS ([IDSHITJEKOKA],[IDSTATUSDOK])
+   T_LLOGARI.IX_T_LLOGARI_ID ([IDLLOGARI]) INCLUDE ([NRLLOGARI])
+   T_TEMPKOKASHITJE.IX_AVEC_IMPORT_IDIMPORTSHITJE ([IDIMPORTSHITJE])
+   T_TEMPTRUPISHITJE.IX_AVEC_IMPORT_Id_Shitje_Koka ([Id Shitje Koka])
+   T_TRUPIMAGAZINA.IX_TRUPIMAG_KONV_FSH ([IDTRUPIKONVERTIMFSH])
+   T_TRUPIMAGAZINA.IX_TRUPIMAG_KONV_USH ([IDTRUPIKONVERTIMUSH])
+   T_TRUPIPLANIFIKIM.IX_TRUPIPLANIFIKIM_URDHER ([IDURDHERPOROSI])
+   T_TRUPISHITJE.IX_T_TRUPISHITJE_KOKA ([IDSHITJEKOKA]) INCLUDE ([IDKODI],[IDLLOJVEPRIMI],[IDNJESIA],[IDSHITJETRUPI],[IDTRUPIKONVERTIMI],[SASIA])
+   T_TRUPISHITJE.IX_T_TRUPISHITJE_KONVERTIM ([IDTRUPIKONVERTIMI]) INCLUDE ([IDKODI],[IDLLOJVEPRIMI],[IDNJESIA],[IDSHITJEKOKA],[SASIA])
+   T_TRUPISHITJE.IX_TRUPI_TRANSFERIMI ([IDTRUPITRANSFERIMI])
+   T_TRUPISHITJE.IX_TRUPI_KONVERTIMBLERJE ([IDTRUPIKONVERTIMBLERJE])
+
+FK qe mungojne: 0
+
+Check qe mungojne: 0
+
+Tipe tabelash qe mungojne: 0
+
+Tipe tabelash qe ndryshojne: 0
+
