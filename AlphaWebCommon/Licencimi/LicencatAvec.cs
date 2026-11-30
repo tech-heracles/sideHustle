@@ -29,6 +29,9 @@ namespace DbCore.IMBUtils.Licencimi
         [JsonProperty("connectionString")] public string ConnectionString { get; set; }
         /// <summary>Si vjen nga serveri i licencave: i enkriptuar me celesin e ketij instalimi.</summary>
         [JsonProperty("connectionStringEnc")] public string ConnectionStringEnc { get; set; }
+        /// <summary>Kodi i ndermarrjes (NDERMARJEKODI) qe Manager vendos te Data Source: ajo integrohet me Avec Manager
+        /// (te dhenat baze ne Firebase, shiko <see cref="IntegrimiManager"/>). Bosh = pa integrim.</summary>
+        [JsonProperty("companyCode")] public string KodiNdermarrjes { get; set; }
 
         /// <summary>Emri me te cilin lidhja regjistrohet ne ConnectionStringsManager.</summary>
         [JsonIgnore] public string EmriLidhjes => PrefiksiLidhjes + Id;

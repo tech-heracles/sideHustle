@@ -1,0 +1,99 @@
+﻿using System;
+using System.Web;
+using DbCore.IMBUtils.DataBase;
+using DbCore.IMBUtils.Licencimi;
+
+namespace PlatinumWeb
+{
+    /// <summary>
+    /// Gjendja e integrimit me Avec Manager (te dhenat baze ne Firebase) per ndermarrjen ku ka hyre perdoruesi, dhe sync i plote me
+    /// kerkese. Lidhja konfigurohet ne Manager (Data Source); kjo faqe vetem e tregon. Shiko IntegrimiManager ne AlphaWebCommon.
+    /// </summary>
+    public partial class IntegrimiAvecManager : System.Web.UI.Page
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (!DbCore.mySessionObjects.isLogedIn(Session))
+            {
+                DbCore.clsFunksione.logout(Session, true, "FaqePaautorizuar");
+                return;
+            }
+            if (!DbCore.mySessionObjects.ekzistonIdNdermarrje(Session))
+            {
+                Response.Redirect("Login_Ndermarrje.aspx?id=" + DbCore.mySessionObjects.ktheIdPerdoruesi(Session));
+                return;
+            }
+            Shfaq();
+        }
+
+        protected void btnSyncPlote_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                global::DbCore.IMBUtils.Licencimi.IntegrimiManager.KerkoSyncPlote(EmriLidhjes, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
+                lblVeprimi.InnerText = "Sinkronizimi i plotë u kërkua dhe nis brenda pak sekondash.";
+            }
+            catch (Exception ex)
+            {
+                lblVeprimi.InnerText = "Sinkronizimi nuk u kërkua: " + ex.Message;
+            }
+            Shfaq();
+        }
+
+        private string EmriLidhjes => MyConnectionsManager.GetSelectedConNameServer(Session.SessionID);
+
+        private void Shfaq()
+        {
+            GjendjaIntegrimit gj = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.MerrGjendjen(EmriLidhjes, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
+            phAktiv.Visible = gj.Aktiv;
+            phJoAktiv.Visible = !gj.Aktiv || gj.MungonInfrastruktura;
+            phVeprime.Visible = gj.Aktiv && !gj.MungonInfrastruktura;
+
+            if (!gj.Aktiv)
+            {
+                Gjendja("Jo aktiv", "g-jo");
+                lblJoAktiv.InnerText = gj.IdKompanie == null
+                    ? "Kjo kompani nuk është e lidhur me Avec Manager."
+                    : string.IsNullOrEmpty(gj.KodiNeManager)
+                        ? $"Kompania \"{gj.EmriKompanise}\" në Avec Manager nuk ka zgjedhur ende ndërmarrjen (Data Source > kodi i ndërmarrjes)."
+                        : $"Avec Manager ka zgjedhur për kompaninë \"{gj.EmriKompanise}\" ndërmarrjen me kod \"{gj.KodiNeManager}\", jo këtë.";
+                return;
+            }
+
+            lblKompania.InnerText = gj.EmriKompanise;
+            if (gj.MungonInfrastruktura)
+            {
+                Gjendja("Aktiv, pa dërgim", "g-gabim");
+                lblJoAktiv.InnerText = "Databaza nuk është përgatitur ende për integrimin (skripti 19-integrimi-firebase.sql).";
+                return;
+            }
+
+            if (gj.PauzuarNgaManager)
+                Gjendja("Pauzuar nga Avec Manager", "g-pauze");
+            else if (!string.IsNullOrEmpty(gj.Gabimi))
+                Gjendja("Aktiv, me gabim", "g-gabim");
+            else
+                Gjendja("Aktiv", "g-aktiv");
+
+            lblSyncPlote.InnerText = gj.KerkohetPlote ? "Në pritje" : Data(gj.SyncPlote);
+            lblSyncFundit.InnerText = Data(gj.SyncFundit);
+            lblNePritje.InnerText = gj.KerkohetPlote || gj.KaNdryshimeNePritje ? "Po" : "Jo";
+            lblGabimi.InnerHtml = string.IsNullOrEmpty(gj.Gabimi)
+                ? "—"
+                : "<span class=\"gabimi\">" + HttpUtility.HtmlEncode(gj.Gabimi) + (gj.DtGabimi.HasValue ? " (" + gj.DtGabimi.Value.ToString("dd/MM/yyyy HH:mm:ss") + ")" : "") + "</span>";
+            btnSyncPlote.Enabled = !gj.KerkohetPlote;
+
+            // rifresko vete kur ka pune ne pritje
+            if (gj.KerkohetPlote || gj.KaNdryshimeNePritje)
+                trupi.Attributes["data-rifresko"] = "4000";
+        }
+
+        private void Gjendja(string teksti, string klasa)
+        {
+            lblGjendja.InnerText = teksti;
+            lblGjendja.Attributes["class"] = "gjendja " + klasa;
+        }
+
+        private static string Data(DateTime? d) => d.HasValue ? d.Value.ToString("dd/MM/yyyy HH:mm:ss") : "—";
+    }
+}

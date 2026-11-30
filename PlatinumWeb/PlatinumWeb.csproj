@@ -1139,6 +1139,7 @@
     <Content Include="webfonts\fa-brands-400.svg" />
     <Content Include="webfonts\fa-regular-400.svg" />
     <Content Include="webfonts\fa-solid-900.svg" />
+    <Content Include="IntegrimiAvecManager.aspx" />
     <Content Include="Webhooks.aspx" />
     <Content Include="ViewerJS\compatibility.js" />
     <Content Include="ViewerJS\example.local.css" />
@@ -5601,6 +5602,13 @@
     </Compile>
     <Compile Include="VeprimeKF.aspx.designer.cs">
       <DependentUpon>VeprimeKF.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="IntegrimiAvecManager.aspx.cs">
+      <DependentUpon>IntegrimiAvecManager.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="IntegrimiAvecManager.aspx.designer.cs">
+      <DependentUpon>IntegrimiAvecManager.aspx</DependentUpon>
     </Compile>
     <Compile Include="Webhooks.aspx.cs">
       <DependentUpon>Webhooks.aspx</DependentUpon>

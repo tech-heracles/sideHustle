@@ -87,6 +87,7 @@
   <ItemGroup>
     <Compile Include="Constants.cs" />
     <Compile Include="DataBase\MyConnectionsManager.cs" />
+    <Compile Include="Licencimi\IntegrimiManager.cs" />
     <Compile Include="Licencimi\LicencatAvec.cs" />
     <Compile Include="Exceptions\MyException.cs" />
     <Compile Include="Exceptions\mySessionNewException.cs" />

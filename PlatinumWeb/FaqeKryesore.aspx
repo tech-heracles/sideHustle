@@ -46,7 +46,7 @@
     </script>
 
     <link href="FaqeKryesore.css" rel="stylesheet" />
-    <link href="css/avec-shell.css?v=5" rel="stylesheet" />
+    <link href="css/avec-shell.css?v=6" rel="stylesheet" />
     <style>
         html {
             min-height: 100%; /* make sure it is at least as tall as the viewport */
@@ -348,6 +348,13 @@
                                             <span id="lblPeriudhaLart" runat="server" class="avec-ktx-vlere ktxPeriudha"></span>
                                             <i class="fa fa-angle-down avec-ktx-shigjete"></i>
                                         </button>
+                                        <%-- integrimi me Avec Manager: shfaqet vetem kur ndermarrja e zgjedhur eshte ajo e lidhur ne Manager --%>
+                                        <button type="button" id="btnIntegrimi" runat="server" visible="false" class="avec-ktx avec-integrimi"
+                                            onclick="splitter.GetPaneByName('paneKryesor').SetContentUrl('IntegrimiAvecManager.aspx')" title="Integrimi me Avec Manager">
+                                            <i class="fa fa-plug"></i>
+                                            <span class="avec-ktx-etk">Avec Manager</span>
+                                            <span id="lblIntegrimi" runat="server" class="avec-ktx-vlere">Aktiv</span>
+                                        </button>
                                         <%-- perdoruesi vetem si tekst (pa foto dhe pa menu); Dalje eshte butoni ngjitur --%>
                                         <span class="avec-ktx avec-perdoruesi" title="Perdoruesi i kycur">
                                             <i class="fa fa-user"></i>
@@ -586,6 +593,12 @@
                                                         </dx:MenuItem>
                                                         
                                                         <dx:MenuItem Text="Webhooks" Name="Webhooks.aspx" Visible="true">
+                                                        </dx:MenuItem>
+                                                    </Items>
+                                                </dx:MenuItem>
+                                                <dx:MenuItem Text="Integrime" Name="integrime">
+                                                    <Items>
+                                                        <dx:MenuItem Text="Avec Manager" Name="IntegrimiAvecManager.aspx" Visible="true">
                                                         </dx:MenuItem>
                                                     </Items>
                                                 </dx:MenuItem>

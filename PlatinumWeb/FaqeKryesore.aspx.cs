@@ -253,6 +253,31 @@ namespace PlatinumWeb
 			if (ikona != null)
 				ikona.Text = String.IsNullOrEmpty(emri) ? user.PerdoruesUsername : emri;
 			lblPerdoruesiLart.InnerText = user.PerdoruesUsername;
+			ShfaqIntegrimin();
+		}
+
+		/// <summary>
+		/// Treguesi lart "Avec Manager": vetem kur ndermarrja e zgjedhur eshte ajo qe Manager ka lidhur per kete kompani.
+		/// </summary>
+		private void ShfaqIntegrimin()
+		{
+			if (!DbCore.mySessionObjects.ekzistonIdNdermarrje(Session))
+				return;
+			var gj = DbCore.IMBUtils.Licencimi.IntegrimiManager.MerrGjendjen(
+				DbCore.IMBUtils.DataBase.MyConnectionsManager.GetSelectedConNameServer(Session.SessionID), DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
+			if (!gj.Aktiv)
+				return;
+			btnIntegrimi.Visible = true;
+			if (gj.MungonInfrastruktura || !string.IsNullOrEmpty(gj.Gabimi))
+			{
+				lblIntegrimi.InnerText = "Gabim";
+				btnIntegrimi.Attributes["class"] += " me-gabim";
+			}
+			else if (gj.PauzuarNgaManager)
+			{
+				lblIntegrimi.InnerText = "Pauzuar";
+				btnIntegrimi.Attributes["class"] += " pauzuar";
+			}
 		}
 
 
@@ -564,6 +589,9 @@ namespace PlatinumWeb
 			var rm = new ResourceManager("Resources.Strings", System.Reflection.Assembly.Load("App_GlobalResources"));
 
 			Menu("administrimi", "Webhooks.aspx").Visible = true;
+			// integrimi me Avec Manager: faqja tregon vete nese ndermarrja eshte e lidhur
+			Menu("integrime").Visible = true;
+			Menu("integrime", "IntegrimiAvecManager.aspx").Visible = true;
 
 			Menu("administrimi").Text = rm.GetString("MenuItemAdminstrimi", ci);
 			Menu("administrimi", "Asistenti.aspx").Text = rm.GetString("MenuItemAsistenti", ci);

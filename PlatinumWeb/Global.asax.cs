@@ -103,6 +103,8 @@ namespace PlatinumWeb
 				{
 					ImbLogger.Error(ex, "Licencat nuk u lexuan ne nisje te aplikacionit");
 				}
+				// integrimi me Avec Manager: te dhenat baze te ndermarrjeve te lidhura shkojne ne Firebase (Change Tracking, ne sfond)
+				IntegrimiManager.Fillo();
 				InitializeObjects();
 				RouteTable.Routes.MapOwinPath("/External", app => new Startup().Configuration(app));
 
@@ -356,6 +358,7 @@ namespace PlatinumWeb
 
 		protected void Application_End(object sender, EventArgs e)
 		{
+			IntegrimiManager.Ndalo();
 			ShkruajArsyenEMbylljes();
 		}
 

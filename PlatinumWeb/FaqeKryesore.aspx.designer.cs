@@ -125,6 +125,16 @@ namespace PlatinumWeb
         /// lblPerdoruesiLart control.
         /// </summary>
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblPerdoruesiLart;
+
+        /// <summary>
+        /// btnIntegrimi control (integrimi me Avec Manager).
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlButton btnIntegrimi;
+
+        /// <summary>
+        /// lblIntegrimi control.
+        /// </summary>
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblIntegrimi;
         
         /// <summary>
         /// btnDalje control.

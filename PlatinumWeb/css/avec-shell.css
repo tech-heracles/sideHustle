@@ -302,3 +302,16 @@ html, body, #form1, #backDiv {
     color: #f2f2f0;
 }
 
+
+/* integrimi me Avec Manager (shfaqet vetem kur ndermarrja e zgjedhur eshte e lidhur) */
+.avec-ktx.avec-integrimi .avec-ktx-vlere {
+    color: #3daa6e;
+}
+
+.avec-ktx.avec-integrimi.me-gabim .avec-ktx-vlere {
+    color: #e5484d;
+}
+
+.avec-ktx.avec-integrimi.pauzuar .avec-ktx-vlere {
+    color: #e8683a;
+}

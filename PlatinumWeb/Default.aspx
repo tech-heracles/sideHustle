@@ -69,13 +69,15 @@
                 // modules that exist only in the top menu
                 'konfigurime': { icon: 'fa-sliders', desc: 'Dokumente, formate dhe makro' },
                 'importEksport': { icon: 'fa-exchange', desc: 'Import, eksport dhe integrime', text: 'Import / Eksport' },
-                'sherbime': { icon: 'fa-wrench', desc: 'Riparime dhe receta optike', text: 'Shërbimet' }
+                'sherbime': { icon: 'fa-wrench', desc: 'Riparime dhe receta optike', text: 'Shërbimet' },
+                'integrime': { icon: 'fa-plug', desc: 'Lidhja me Avec Manager (POS)', text: 'Integrime' }
             };
 
             // Which card each branch of the top menu belongs to, by menu path (item names joined with "/").
             // The longest matching prefix wins; an item that is also in the navbar stays in the navbar's card.
             var MENU_TO_MODULE = {
                 'administrimi': 'Administrimi',
+                'integrime': 'integrime',
                 'administrimi/KonfigurimeFtp.aspx': 'importEksport',
                 'konfigurime': 'konfigurime',
                 'konfigurime/amortizimi': 'amortizimi',
