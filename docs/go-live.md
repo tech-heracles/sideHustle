@@ -1,4 +1,4 @@
-# AVEC Accounting: go-live at the client
+﻿# AVEC Accounting: go-live at the client
 
 Follow the steps in order. Each step says how to check it worked. Steps marked **STOP** must pass before you
 continue; if one fails, stop there and roll back (section 8) rather than pushing on.
@@ -7,7 +7,7 @@ Everything referred to here is in this repository:
 
 | What | Where |
 |---|---|
-| Database scripts 00, 01, 02, 04–26 (each has a `NN-rollback-...sql` next to it) | `docs/sql/optimisation/` |
+| Database scripts 00, 01, 02, 04â€“26 (each has a `NN-rollback-...sql` next to it) | `docs/sql/optimisation/` |
 | Runs all of them in order, stops at the first error, safe to run again, writes a `.log` next to it | `docs/sql/optimisation/apply-optimisation.ps1` |
 | Undoes all of them in reverse order, back to exactly how that database was | `docs/sql/optimisation/rollback-optimisation.ps1` |
 | Index usage report (read only) | `docs/sql/diagnostics/index-usage-trupimagazina.sql` |
@@ -105,13 +105,13 @@ Do this on a test server or a second database on their server, **not** on the li
 The package (`AlphaWeb-release-<date>.zip`, built with `tools\release-paketa.ps1`) is **precompiled**: every page,
 control, theme and `Global.asax` is already compiled into `bin\App_*.dll`, the `.aspx` files are only markers
 (`PrecompiledApp.config`, `updatable="false"`). The server compiles nothing: the first request after the start only
-loads the DLLs (~30 s once on a new server, ~8 s after later restarts), then each page opens in 1–5 s the first time.
+loads the DLLs (~30 s once on a new server, ~8 s after later restarts), then each page opens in 1â€“5 s the first time.
 Consequences: (a) the package must be installed **whole** into an empty folder, never copied over an older site
 (old `.aspx` files left behind would not run); (b) later updates are always a whole new package, never single
 `.aspx`/`.js` files and never `tools\deploy-local.ps1` (that is for the development server only).
 
 1. Stop the app pool.
-2. Rename the current site folder (e.g. `AlphaWeb` → `AlphaWeb-old-<date>`): it is the backup and the way back.
+2. Rename the current site folder (e.g. `AlphaWeb` â†’ `AlphaWeb-old-<date>`): it is the backup and the way back.
 3. Extract the zip so that its `AlphaWeb` folder becomes the site folder (same path as before, so IIS needs no change).
 4. From the old folder copy into the new one: `connectionStrings.config` (connection string must keep
    `Max pool size=200`), `machineKey.config`, `avecLicense.config` (with the production settings from step 4.3),
@@ -160,7 +160,7 @@ For a site installed from source instead of the package (the development server)
   WHERE object_name = 'xml_deadlock_report';
   ```
 - Ask users which screens are slow; note screen, filter and time.
-- After at least 3–4 working days **without a SQL Server restart**, run
+- After at least 3â€“4 working days **without a SQL Server restart**, run
   `docs/sql/diagnostics/index-usage-trupimagazina.sql` and send the result back: it decides which unused indexes
   can be dropped (the next speed-up for every document save).
 
@@ -179,7 +179,7 @@ For a site installed from source instead of the package (the development server)
 ## 9. Offsite backup (nightly, Google Cloud Storage)
 
 Scripts: `tools\backup-offsite\`. Every night the server backs up the client databases, compresses them and uploads
-them to a GCS bucket in Europe. The upload account can only **add** files: it cannot read, overwrite or delete them,
+them to a GCS bucket in Europe. The upload account can only **add and read** files: it cannot overwrite or delete them,
 so ransomware or a mistake on the server cannot destroy the offsite copies. Old copies are removed by the bucket's
 lifecycle rules. Once a month a second job downloads the latest copy, restores it under another name and checks it.
 
@@ -209,7 +209,7 @@ on `local\` and `verify\`.
    .\gcp-setup.ps1 -Project <gcp-project> -Bucket avec-backup-<client>
    ```
    It creates the bucket in `europe-west1` (Nearline default, uniform access, public access blocked), the lifecycle
-   rules from `lifecycle.json`, `avec-backup-writer` (Storage Object Creator on the bucket) and `avec-backup-reader`
+   rules from `lifecycle.json`, `avec-backup-writer` (Storage Object Creator + Object Viewer on the bucket: `gcloud storage cp` reads the destination first) and `avec-backup-reader`
    (Storage Object Viewer), and writes `writer-key.json` / `reader-key.json` to `C:\ProgramData\AvecBackup`.
    If it ran on another PC, copy the two key files to that folder on the client server.
 2. **Install** (on the client server, PowerShell **as administrator**; gcloud CLI must be installed):

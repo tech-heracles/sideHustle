@@ -1,7 +1,8 @@
-<#
+﻿<#
   Krijon nje here ne GCP: bucket-in, lifecycle rules, dy service accounts dhe celesat e tyre.
 
-    avec-backup-writer  -> roles/storage.objectCreator ne bucket (vetem shton; s'lexon, s'fshin, s'mbishkruan)
+    avec-backup-writer  -> objectCreator + objectViewer ne bucket (shton dhe lexon; s'fshin, s'mbishkruan).
+                           objectViewer duhet sepse `gcloud storage cp` kontrollon destinacionin me objects.get.
     avec-backup-reader  -> roles/storage.objectViewer  ne bucket (per restore-verify mujor)
 
   Ekzekutohet nga pronari i projektit, pasi ka bere `gcloud auth login`:
@@ -38,15 +39,17 @@ Run 'Lifecycle rules (daily 35 dite, monthly 400 dite)' {
 }
 
 foreach ($sa in @(
-        @{ Name = 'avec-backup-writer'; Role = 'roles/storage.objectCreator'; Key = 'writer-key.json'; Title = 'AVEC backup (vetem shkrim)' },
-        @{ Name = 'avec-backup-reader'; Role = 'roles/storage.objectViewer'; Key = 'reader-key.json'; Title = 'AVEC backup (vetem lexim, restore-verify)' })) {
+        @{ Name = 'avec-backup-writer'; Roles = @('roles/storage.objectCreator', 'roles/storage.objectViewer'); Key = 'writer-key.json'; Title = 'AVEC backup (vetem shkrim)' },
+        @{ Name = 'avec-backup-reader'; Roles = @('roles/storage.objectViewer'); Key = 'reader-key.json'; Title = 'AVEC backup (vetem lexim, restore-verify)' })) {
     $email = "$($sa.Name)@$Project.iam.gserviceaccount.com"
     $exists = gcloud iam service-accounts list --project $Project --filter "email=$email" --format 'value(email)'
     if (-not $exists) {
         Run "Krijo $($sa.Name)" { gcloud iam service-accounts create $sa.Name --project $Project --display-name $sa.Title }
     }
-    Run "$($sa.Role) per $($sa.Name) ne bucket" {
-        gcloud storage buckets add-iam-policy-binding "gs://$Bucket" --member "serviceAccount:$email" --role $sa.Role
+    foreach ($role in $sa.Roles) {
+        Run "$role per $($sa.Name) ne bucket" {
+            gcloud storage buckets add-iam-policy-binding "gs://$Bucket" --member "serviceAccount:$email" --role $role --format none
+        }
     }
     $keyPath = Join-Path $KeyDir $sa.Key
     if (-not (Test-Path $keyPath)) {
