@@ -1,0 +1,86 @@
+/*
+  DRAFT 21 (2026-11-30): pastrimi i te dhenave te provave para release-it 2026-11-30.
+  DRAFT vendoset te cdo klient i ri, prandaj duhet te kete vetem konfigurimin: ndermarrjen AVEC, modelet
+  M_DEFAULT / M_BUXHETOR / Mo-KS dhe perdoruesin konfig, pa asnje dokument, artikull, klient/furnitor, banke,
+  magazine, punonjes, log apo gjendje integrimi.
+
+  Fshin:
+    1. te dhenat e provave te 26-27 nentorit: ARTTEST, KLTEST, FRTEST, BKTEST, MAGTEST, punonjesi test (me pagat,
+       sigurimet, punesimin, banken dhe logun e tij), dokumentet e shitjes/blerjes, fletet kontabel, veprimet e bankes,
+       historiket e tyre dhe gjendjet e klienteve te krijuara prej tyre. Ne DRAFT_2026-11-25_final keto tabela ishin bosh,
+       prandaj fshihen te gjitha rreshtat; ne T_GJENDJEKF mbeten 6 rreshtat e vjeter (2010) te modelit;
+    2. gjendjen e integrimit me Avec Manager (T_INTEGRIM_FIREBASE*): DRAFT ishte lidhur me kompanine e provave ne
+       Firebase; klienti i ri lidhet me kompanine e vet kur aktivizohet integrimi (krijohet rreshti me sync te plote);
+    3. favoritet e kryefaqes se konfig, logjet e veprimeve (T_LOGU) dhe hyrjet ne program (T_USERTRACK);
+    4. rreshtat e buxhetit (T_BUXHETI) per klientet/furnitoret (lloji 4) dhe artikujt (lloji 6) qe nuk ekzistojne me.
+  Konfigurimi mbetet: numrat automatike (14), pasqyrat (optimizimi 35), T_OPTIMIZIM_* (rollback-et e optimizimeve).
+
+  Pa rollback: kthimi behet vetem nga backup-i DRAFT_para_pastrimit_2026-11-30.bak.
+  Run: sqlcmd -S localhost\HERACLES -d DRAFT -E -C -b -f 65001 -i 21-pastrimi-i-te-dhenave-test.sql
+*/
+SET XACT_ABORT ON;
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;   -- tabelat e dokumenteve kane indekse te filtruara
+
+IF DB_NAME() <> N'DRAFT'
+BEGIN
+    RAISERROR('Ky skript eshte vetem per DRAFT (fshin te gjithe dokumentet dhe te dhenat baze).', 16, 1);
+    RETURN;
+END
+
+BEGIN TRAN;
+
+-- 2. integrimi me Avec Manager
+DELETE dbo.T_INTEGRIM_FIREBASE_DOK;
+DELETE dbo.T_INTEGRIM_FIREBASE_ENTITET;
+DELETE dbo.T_INTEGRIM_FIREBASE_FSHIRJE;
+DELETE dbo.T_INTEGRIM_FIREBASE;
+
+-- 1. dokumentet (historiket, trupat, kokat)
+DELETE dbo.T_TRUPISHITJEHISTORIK;
+DELETE dbo.T_KOKASHITJEHISTORIK;
+DELETE dbo.T_TRUPIMAGAZINAHISTORIK;
+DELETE dbo.T_KOKAMAGAZINAHISTORIK;
+DELETE dbo.T_TRUPIFLETEKONTABELHISTORIK;
+DELETE dbo.T_KOKAFLETEKONTABELHISTORIK;
+DELETE dbo.T_VEPRIMBANKATRUPI_HISTORIK;
+DELETE dbo.T_VEPRIMBANKAKOKA_HISTORIK;
+DELETE dbo.T_TRUPISHITJE;
+DELETE dbo.T_KOKASHITJE;
+DELETE dbo.T_TRUPIMAGAZINA;
+DELETE dbo.T_KOKAMAGAZINA;
+DELETE dbo.T_TRUPIFLETEKONTABEL;
+DELETE dbo.T_KOKAFLETEKONTABEL;
+DELETE dbo.T_VEPRIMBANKATRUPI;
+DELETE dbo.T_VEPRIMBANKAKOKA;
+DELETE dbo.T_GJENDJEKF WHERE IDKLIENTGJENDJEKF IS NOT NULL OR DTKRIJIMI >= '20260101';
+DELETE dbo.T_GJENDJEARTIKULLI;
+
+-- 1. punonjesit
+DELETE dbo.T_PAGASHTESA;
+DELETE dbo.T_KOMPONENTELISTPAGESEPUNONJES;
+DELETE dbo.T_SKEMASIGURIMI;
+DELETE dbo.T_BANKAPUNONJES;
+DELETE dbo.T_PUNESIM;
+DELETE dbo.T_LOGUPUNONJES;
+DELETE dbo.T_PUNONJES;
+
+-- 1. te dhenat baze
+DELETE dbo.T_ARTIKULLI;
+DELETE dbo.T_KLIENTFURNITOR;
+DELETE dbo.T_BANKA;
+DELETE dbo.T_NJESIADMINISTRATIVE;
+
+-- 3. favoritet dhe logjet
+DELETE dbo.T_PERDORUES_FAVORITE;
+DELETE dbo.T_LOGU;
+DELETE dbo.T_USERTRACK;
+
+-- 4. buxheti i entiteteve qe nuk ekzistojne
+DELETE b FROM dbo.T_BUXHETI b
+WHERE b.IDLLOJBUXHETI = 4 AND NOT EXISTS (SELECT 1 FROM dbo.T_KLIENTFURNITOR k WHERE k.IDKLIENTFURNITOR = b.IDLIDHESE);
+DELETE b FROM dbo.T_BUXHETI b
+WHERE b.IDLLOJBUXHETI = 6 AND NOT EXISTS (SELECT 1 FROM dbo.T_ARTIKULLI a WHERE a.IDARTIKULLI = b.IDLIDHESE);
+
+COMMIT;
+PRINT 'DRAFT 21: te dhenat e provave u fshine.';
