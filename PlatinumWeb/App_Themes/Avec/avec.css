@@ -1876,3 +1876,19 @@ body:not(.avec-login):not(.avec-dashboard):not(.avec-shell) .avec-filter-toggle[
 body:not(.avec-login):not(.avec-dashboard):not(.avec-shell) .dxm-main.dxm-horizontal[id$="ASPxMenu1"] > ul > li.dxm-item.dxm-disabled.avec-mi-arkiva {
     display: none !important;
 }
+
+/* ------------------------------------------------------------------ loading (DevExpress panels)
+   Material draws an orange ring (bordered div + CSS rotation); replace it everywhere with the AVEC
+   loading animation (images/brand/avec-loading.svg, animates by itself). */
+.dxlp-loadingImage,
+[class*="LoadingPanel"] .dxlp-loadingImage,
+.dxreControl_Material .dxreBar .dxreLoadingPanel .dxlp-loadingImage {
+    border: none !important;
+    border-radius: 50% !important;
+    animation: none !important;
+    -webkit-animation: none !important;
+    transform: none !important;
+    background: url('../../images/brand/avec-loading.svg') center / contain no-repeat !important;
+    min-width: 32px;
+    min-height: 32px;
+}
