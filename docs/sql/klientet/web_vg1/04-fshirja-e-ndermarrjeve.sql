@@ -4,7 +4,7 @@
     - te gjitha ndermarrjet pa vit 2026 (perfshi modelin -4 M_Vod).
   Mbahen: 15 ndermarrjet 11-25 te listes (Alpha WEB, LMC, ABBA, VJOLLCA, EZ, HT, SHA, NS, BZH, LX, MK, PBA, FH, ETHH, FG)
           dhe modelet -1 M_DEFAULT, -2 M_BUXHETOR, -3 Mo-KS (krijimi i ndermarrjeve te reja kopjon nga keto).
-  Perdoruesit nuk preken. Bazuar ne PosiLagur-ndermarrje-perdorues-draft.sql (DRAFT 2026-11-22), me emra tabelash
+  Perdoruesit nuk preken. Bazuar ne PosiLagur\03-ndermarrje-perdorues-draft.sql (DRAFT 2026-11-22), me emra tabelash
   me skeme (web_vg1 ka edhe skemen [hequr]).
   Ekzekutuar 2026-12-01: 9,1 M rreshta ne 208 tabela, 28 min; mbeten 18 ndermarrje. Backup-i u fshi pas suksesit (Alkid).
   Run: sqlcmd -S localhost\HERACLES -d web_vg1 -C -b -t 0 -f 65001 -i 04-fshirja-e-ndermarrjeve.sql
