@@ -55,7 +55,7 @@
             <ContentTemplate>
                 <ucMenu:ucMenuAndMsgFrame ID="menu_msg_Frame" runat="server" OnMenuClick="Menu_ItemClick" OnMenuTemplate="PercaktoTemplateMenu" OnFilterSave="Ruaj_ASPxButton_Click" OnFilterDelete="FshiFilter_ASPxButton_Click" />
                 <div id="loadingGifDiv" class="bootstrap-iso" style="display: none">
-                    <img id="loadingIMBLogo" src="images/GIFWEB.svg" alt="Loading logo" class="img-responsive center-block">
+                    <img id="loadingIMBLogo" src="images/brand/avec-loading.svg" alt="Loading logo" class="img-responsive center-block">
                 </div>
                 <dx:ASPxLoadingPanel ID="LoadingPanel" runat="server" ClientInstanceName="LoadingPanel"
                     Font-Size="9pt" Modal="True" ImagePosition="Top">

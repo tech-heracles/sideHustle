@@ -1,8 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Duke u ngarkuar">
-  <!-- AVEC loading indicator (replaces the old green "W" images/GIFWEB.svg); colors from the AVEC theme -->
-  <circle cx="48" cy="48" r="34" fill="none" stroke="#2e2e2e" stroke-width="8"/>
-  <circle cx="48" cy="48" r="34" fill="none" stroke="#e8683a" stroke-width="8" stroke-linecap="round"
-          stroke-dasharray="64 150">
-    <animateTransform attributeName="transform" type="rotate" from="0 48 48" to="360 48 48" dur="0.9s" repeatCount="indefinite"/>
-  </circle>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-50 -50 100 100" role="img" aria-label="Duke u ngarkuar">
+<!-- AVEC loading indicator. Original design inspired by the traditional Japanese tomoe crest (public-domain heraldic motif):
+     a dark disc whose swirl spins and morphs between 2, 3 and 4 tomoe. Replaces the old green "W" (images/GIFWEB.svg).
+     Generated geometry; pure SVG + CSS, no scripts. -->
+<style>
+.spin{transform-origin:0 0;animation:spin 1.2s linear infinite}
+.l{fill:#e8683a;transform-origin:0 0;opacity:0;animation:morph 4.5s ease-in-out infinite}
+.l3{animation-delay:-3s}.l4{animation-delay:-1.5s}
+.ring{animation:pulse 1.5s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes morph{0%{opacity:0;transform:scale(.4) rotate(-120deg)}14%,31%{opacity:1;transform:scale(1) rotate(0deg)}45%,100%{opacity:0;transform:scale(.4) rotate(120deg)}}
+@keyframes pulse{0%,100%{stroke-opacity:.45}50%{stroke-opacity:1}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:4s}}
+</style>
+<circle r="47" fill="#161616"/>
+<circle class="ring" r="44.5" fill="none" stroke="#e8683a" stroke-width="3"/>
+<circle r="39.5" fill="none" stroke="#2e2e2e" stroke-width="1"/>
+<g class="spin">
+<g class="l l2"><path transform="rotate(0)" d="M0,-23A30,30 0 0 1 10.26,35.19A22,22 0 0 0 0,-1A11,11 0 0 1 0,-23Z"/><path transform="rotate(180)" d="M0,-23A30,30 0 0 1 10.26,35.19A22,22 0 0 0 0,-1A11,11 0 0 1 0,-23Z"/></g>
+<g class="l l3"><path transform="rotate(0)" d="M0,-22A32,32 0 0 1 27.71,26.00A20,20 0 0 0 0,-4A9,9 0 0 1 0,-22Z"/><path transform="rotate(120)" d="M0,-22A32,32 0 0 1 27.71,26.00A20,20 0 0 0 0,-4A9,9 0 0 1 0,-22Z"/><path transform="rotate(240)" d="M0,-22A32,32 0 0 1 27.71,26.00A20,20 0 0 0 0,-4A9,9 0 0 1 0,-22Z"/></g>
+<g class="l l4"><path transform="rotate(0)" d="M0,-22A32,32 0 0 1 31.51,15.56A16,16 0 0 0 0,-8A7,7 0 0 1 0,-22Z"/><path transform="rotate(90)" d="M0,-22A32,32 0 0 1 31.51,15.56A16,16 0 0 0 0,-8A7,7 0 0 1 0,-22Z"/><path transform="rotate(180)" d="M0,-22A32,32 0 0 1 31.51,15.56A16,16 0 0 0 0,-8A7,7 0 0 1 0,-22Z"/><path transform="rotate(270)" d="M0,-22A32,32 0 0 1 31.51,15.56A16,16 0 0 0 0,-8A7,7 0 0 1 0,-22Z"/></g>
+</g>
 </svg>

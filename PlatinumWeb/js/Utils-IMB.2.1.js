@@ -65,7 +65,8 @@ $(window).on("load", function () {
 function CreateLoadingGifDiv() {
     var el = loadingGifDiv;
     if (!el) {
-        var loadingUrl = Utils.readCookie("loadingUrl");
+        // njelloj ne te gjitha bazat (cookie LOADING_URL nga T_SERVER_CONFIGURATION mund te jete ende GIFWEB.svg)
+        var loadingUrl = "images/brand/avec-loading.svg";
         loadingGifDiv = $('<div id="loadingGifDiv" class="bootstrap-iso" style="display: none"><img id="loadingIMBLogo" src="' + loadingUrl + '" alt="Loading logo" class="img-responsive center-block"/></div>');
     }
 }
