@@ -66,7 +66,7 @@
         .shpjegimi .rruga { display: inline-block; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--avec-border, #2c2c2c); font-size: 12.5px; color: var(--avec-text, #f2f2f0); white-space: nowrap; }
         .shpjegimi .rrjedha { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 12px; align-items: stretch; }
         .shpjegimi .hapi { background: var(--avec-surface, #171717); border: 1px solid var(--avec-border, #2c2c2c); border-radius: 14px; padding: 18px; }
-        .shpjegimi .hapi b { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center; background: #e8683a; color: #1a1208; font-size: 13px; }
+        .shpjegimi .hapi > b { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center; background: #e8683a; color: #1a1208; font-size: 13px; }
         .shpjegimi .hapi h3 { margin: 10px 0 6px; font-size: 15px; }
         .shpjegimi .hapi p { margin: 0; color: var(--avec-text-secondary, #a3a3a0); font-size: 13.5px; line-height: 1.55; }
         .shpjegimi .shigjeta { display: flex; align-items: center; color: #e8683a; font-size: 20px; }
@@ -198,9 +198,9 @@
 
             <div class="mbititull">Mirë të dihet për çmimet</div>
             <ul class="lista">
-                <li><i class="fa fa-percent"></i><span>Në arkë çmimet dalin me TVSH.<small>Çmimet e Accounting janë pa TVSH, prandaj u shtohet TVSH-ja e artikullit. Nivelet e shënuara "me TVSH" dërgohen ashtu siç janë.</small></span></li>
+                <li><i class="fa fa-money"></i><span>Në arkë çmimet dalin me TVSH.<small>Çmimet e Accounting janë pa TVSH, prandaj u shtohet TVSH-ja e artikullit. Nivelet e shënuara "me TVSH" dërgohen ashtu siç janë.</small></span></li>
                 <li><i class="fa fa-calendar"></i><span>Merret çmimi që vlen sot.<small>Çmimet me datë fillimi ose mbarimi rifreskohen vetë një herë në ditë. Nëse ka dy çmime për të njëjtin nivel, merret ai me datën e fillimit më të re.</small></span></li>
-                <li><i class="fa fa-balance-scale"></i><span>Vetëm çmimi për njësinë kryesore dhe për 1 copë.<small>Çmimet për njësi të tjera, për sasi minimale mbi 1 ose për detajime nuk dërgohen në POS.</small></span></li>
+                <li><i class="fa fa-cubes"></i><span>Vetëm çmimi për njësinë kryesore dhe për 1 copë.<small>Çmimet për njësi të tjera, për sasi minimale mbi 1 ose për detajime nuk dërgohen në POS.</small></span></li>
                 <li><i class="fa fa-ban"></i><span>Çmimi 0 nuk llogaritet.<small>Nëse një nivel ka çmim 0, POS-i kalon te hapi tjetër i rradhës më sipër.</small></span></li>
             </ul>
             <div class="shembull">
