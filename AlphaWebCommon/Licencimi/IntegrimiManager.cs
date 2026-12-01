@@ -1069,10 +1069,10 @@ SELECT
 
         // Artikujt: per cdo kod merret rreshti me i mire i ndermarrjes (aktiv para te fshirit), qe nje artikull i fshire me kod
         // te riperdorur te mos fshije kodin e gjalle. Cmimet ne AVEC jane pa TVSH: u shtohet TVSH-ja e artikullit. Cmimi baze =
-        // niveli me kod '1'. Fushat dhe emrat jane ata te INTEGRIM-F5 (Barcodes/SalesPrices si tekst JSON).
+        // niveli me kod '1' (sasia me e vogel). SalesPrices: nje cmim per nivel + sasi minimale (quantity), vetem ato aktive qe vlejne sot. Fushat dhe emrat jane ata te INTEGRIM-F5 (Barcodes/SalesPrices si tekst JSON).
         private const string SqlArtikujt = @"
 SET NOCOUNT ON;
-DECLARE @tani datetime = GETDATE();
+DECLARE @sot date = CAST(GETDATE() AS date);
 IF OBJECT_ID('tempdb..#zgj') IS NOT NULL DROP TABLE #zgj;
 IF OBJECT_ID('tempdb..#cm') IS NOT NULL DROP TABLE #cm;
 IF OBJECT_ID('tempdb..#kand') IS NOT NULL DROP TABLE #kand;
@@ -1100,11 +1100,13 @@ WHERE t.rn = 1
 OPTION (RECOMPILE);
 CREATE CLUSTERED INDEX IX_zgj ON #zgj (IDARTIKULLI);
 
--- kodi i nivelit (i pastruar) eshte ai qe POS krahason me priceLevel e klientit: nje cmim per kod, edhe kur dy nivele kane te njejtin kod;
--- nivelet me TVSH (BRUTONETONIVELCMIMI = 1) e kane cmimin bruto, te tjeret marrin TVSH-ne e artikullit
-SELECT c.IDARTIKULLI, KODNIVELCMIMI = LTRIM(RTRIM(n.KODNIVELCMIMI)),
+-- Cmimi eshte unik per artikull + nivel + sasi minimale + periudhe (DTFILLIMIT/DTMBARIMIT). Dergohen vetem cmimet aktive qe vlejne sot
+-- (datat jane dite: DTMBARIMIT vlen gjithe diten); kur per te njejtin artikull/nivel/sasi vlejne disa, merret ai me DTFILLIMIT me te madh.
+-- Kodi i nivelit (i pastruar) eshte ai qe POS krahason me priceLevel e klientit, edhe kur dy nivele kane te njejtin kod.
+-- Nivelet me TVSH (BRUTONETONIVELCMIMI = 1) e kane cmimin bruto, te tjeret marrin TVSH-ne e artikullit.
+SELECT c.IDARTIKULLI, KODNIVELCMIMI = LTRIM(RTRIM(n.KODNIVELCMIMI)), Sasia = ISNULL(c.SASIMIN, 0),
        Bruto = CAST(ROUND(CASE WHEN n.BRUTONETONIVELCMIMI = 1 THEN c.CMIMI ELSE c.CMIMI * (1 + ISNULL(tx.NORMAPERQINDJE, 0) / 100) END, 2) AS decimal(18,2)),
-       rn = ROW_NUMBER() OVER (PARTITION BY c.IDARTIKULLI, LTRIM(RTRIM(n.KODNIVELCMIMI)) ORDER BY c.DTFILLIMIT DESC, c.IDCMIMARTIKULLI DESC)
+       rn = ROW_NUMBER() OVER (PARTITION BY c.IDARTIKULLI, LTRIM(RTRIM(n.KODNIVELCMIMI)), ISNULL(c.SASIMIN, 0) ORDER BY c.DTFILLIMIT DESC, c.IDCMIMARTIKULLI DESC)
 INTO #cm
 FROM #zgj z
 JOIN dbo.T_CMIMARTIKULLI c ON c.IDARTIKULLI = z.IDARTIKULLI
@@ -1112,10 +1114,10 @@ JOIN dbo.T_NIVELCMIMI n ON n.IDNIVELCMIMI = c.IDNIVELCMIMI AND n.IDSTATUSDOK <> 
 JOIN dbo.T_ARTIKULLI a ON a.IDARTIKULLI = c.IDARTIKULLI
 LEFT JOIN dbo.T_TAKSAT tx ON tx.IDTAKSA = a.IDTVSH
 WHERE z.Deleted = 0 AND c.IDSTATUSDOK <> 2 AND c.CMIMI IS NOT NULL AND LTRIM(RTRIM(ISNULL(n.KODNIVELCMIMI, ''))) <> ''
-  AND (c.DTFILLIMIT IS NULL OR c.DTFILLIMIT <= @tani) AND (c.DTMBARIMIT IS NULL OR c.DTMBARIMIT >= @tani)
-  AND (c.IDNJESIA IS NULL OR c.IDNJESIA = a.NJESI1ARTIKULLI) AND ISNULL(c.SASIMIN, 0) <= 1 AND c.IdDetajim IS NULL;
+  AND (c.DTFILLIMIT IS NULL OR CAST(c.DTFILLIMIT AS date) <= @sot) AND (c.DTMBARIMIT IS NULL OR CAST(c.DTMBARIMIT AS date) >= @sot)
+  AND (c.IDNJESIA IS NULL OR c.IDNJESIA = a.NJESI1ARTIKULLI) AND ISNULL(c.SASIMIN, 0) >= 0 AND c.IdDetajim IS NULL;
 DELETE FROM #cm WHERE rn > 1;
-CREATE CLUSTERED INDEX IX_cm ON #cm (IDARTIKULLI, KODNIVELCMIMI);
+CREATE CLUSTERED INDEX IX_cm ON #cm (IDARTIKULLI, KODNIVELCMIMI, Sasia);
 
 -- rezultati lexohet gradualisht nderkohe qe dergohet: SNAPSHOT qe te mos mbaje kycje
 SET TRANSACTION ISOLATION LEVEL SNAPSHOT;
@@ -1129,7 +1131,7 @@ SELECT
     VAT             = CAST(ISNULL(tx.NORMAPERQINDJE, 0) AS decimal(9,4)),
     CategoryCode    = REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(k1.KODKODIFIKIMI)), ''), 'PA KATEGORI'), '/', '_'),   -- si id-ja e dokumentit ne Firebase
     GroupCode       = REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(k2.KODKODIFIKIMI)), ''), 'PA GRUPIM'), '/', '_'),
-    BasePrice       = (SELECT p.Bruto FROM #cm p WHERE p.IDARTIKULLI = a.IDARTIKULLI AND p.KODNIVELCMIMI = '1'),
+    BasePrice       = (SELECT TOP (1) p.Bruto FROM #cm p WHERE p.IDARTIKULLI = a.IDARTIKULLI AND p.KODNIVELCMIMI = '1' ORDER BY p.Sasia),
     ItemType        = CASE a.KLASA WHEN 3 THEN N'Sherbim' ELSE N'Inventar' END,
     ExemptFromVAT   = CASE WHEN tx.EPERJASHTUAR = 1 THEN ISNULL(tx.TIPIIPERJASHTIMIT, N'E') ELSE N'' END,
     Active          = CAST(ISNULL(a.AKTIV, 1) AS bit),
@@ -1138,8 +1140,10 @@ SELECT
     Barcodes        = (SELECT '[' + STRING_AGG(CAST('""' + STRING_ESCAPE(UPPER(LTRIM(RTRIM(b.PERSHKRIMI))), 'json') + '""' AS nvarchar(max)), ',')
                                     WITHIN GROUP (ORDER BY b.IDKODBARI) + ']'
                        FROM dbo.T_KODBARI b WHERE b.IDARTIKULLI = a.IDARTIKULLI AND LTRIM(RTRIM(ISNULL(b.PERSHKRIMI, ''))) <> ''),
-    SalesPrices     = (SELECT '[' + STRING_AGG(CAST('{""priceLevel"":""' + STRING_ESCAPE(p.KODNIVELCMIMI, 'json') + '"",""value"":'
-                                + CAST(p.Bruto AS nvarchar(40)) + '}' AS nvarchar(max)), ',') WITHIN GROUP (ORDER BY p.KODNIVELCMIMI) + ']'
+    -- per nivel, sasia ne rritje: POS-i i vjeter (pa quantity) merr te parin = cmimi per sasine me te vogel
+    SalesPrices     = (SELECT '[' + STRING_AGG(CAST('{""priceLevel"":""' + STRING_ESCAPE(p.KODNIVELCMIMI, 'json') + '"",""quantity"":'
+                                + FORMAT(p.Sasia, '0.###', 'en-US') + ',""value"":' + CAST(p.Bruto AS nvarchar(40)) + '}' AS nvarchar(max)), ',')
+                                WITHIN GROUP (ORDER BY p.KODNIVELCMIMI, p.Sasia) + ']'
                        FROM #cm p WHERE p.IDARTIKULLI = a.IDARTIKULLI AND p.Bruto > 0)
 FROM #zgj z
 JOIN dbo.T_ARTIKULLI a ON a.IDARTIKULLI = z.IDARTIKULLI

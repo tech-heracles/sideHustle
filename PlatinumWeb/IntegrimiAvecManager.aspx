@@ -179,33 +179,34 @@
             <div class="rrjedha">
                 <div class="hapi">
                     <b>1</b>
-                    <h3>Klienti i zgjedhur</h3>
-                    <p>Kur arkëtari zgjedh një klient, artikulli shitet me çmimin e nivelit të këtij klienti, nëse artikulli ka çmim për atë nivel.</p>
+                    <h3>Niveli i klientit të zgjedhur</h3>
+                    <p>Kur arkëtari zgjedh një klient, artikulli shitet me çmimin e nivelit të këtij klienti, nëse ky çmim është më i madh se 0.</p>
                 </div>
                 <div class="shigjeta"><i class="fa fa-arrow-right"></i></div>
                 <div class="hapi">
                     <b>2</b>
-                    <h3>Klienti i paracaktuar</h3>
-                    <p>Pa klient, ose kur ai nivel s'ka çmim, merret niveli i klientit të paracaktuar të njësisë së biznesit (AVEC OPERATIONS &rsaquo; Njësitë e biznesit).</p>
+                    <h3>Çmimi bazë</h3>
+                    <p>Nëse jo, merret çmimi bazë i artikullit, nëse është më i madh se 0. Çmimi bazë është çmimi i nivelit me kod <b>1</b>.</p>
                 </div>
                 <div class="shigjeta"><i class="fa fa-arrow-right"></i></div>
                 <div class="hapi">
                     <b>3</b>
-                    <h3>Çmimi bazë</h3>
-                    <p>Nëse asnjëri nuk ka çmim, del çmimi bazë: çmimi i nivelit me kod <b>1</b>. Artikulli pa çmim në nivelin 1 del me 0.</p>
+                    <h3>Niveli i klientit të paracaktuar</h3>
+                    <p>Nëse as ky s'ka, merret çmimi i nivelit të klientit të paracaktuar të njësisë së biznesit (AVEC OPERATIONS &rsaquo; Njësitë e biznesit), nëse është më i madh se 0.</p>
                 </div>
             </div>
 
             <div class="mbititull">Mirë të dihet për çmimet</div>
             <ul class="lista">
                 <li><i class="fa fa-money"></i><span>Në arkë çmimet dalin me TVSH.<small>Çmimet e Accounting janë pa TVSH, prandaj u shtohet TVSH-ja e artikullit. Nivelet e shënuara "me TVSH" dërgohen ashtu siç janë.</small></span></li>
-                <li><i class="fa fa-calendar"></i><span>Merret çmimi që vlen sot.<small>Çmimet me datë fillimi ose mbarimi rifreskohen vetë një herë në ditë. Nëse ka dy çmime për të njëjtin nivel, merret ai me datën e fillimit më të re.</small></span></li>
-                <li><i class="fa fa-cubes"></i><span>Vetëm çmimi për njësinë kryesore dhe për 1 copë.<small>Çmimet për njësi të tjera, për sasi minimale mbi 1 ose për detajime nuk dërgohen në POS.</small></span></li>
-                <li><i class="fa fa-ban"></i><span>Çmimi 0 nuk llogaritet.<small>Nëse një nivel ka çmim 0, POS-i kalon te hapi tjetër i rradhës më sipër.</small></span></li>
+                <li><i class="fa fa-calendar"></i><span>Shkojnë vetëm çmimet aktive që vlejnë sot.<small>Një çmim është unik për artikullin, nivelin, sasinë minimale dhe periudhën (data e fillimit dhe e mbarimit). Kur sot vlejnë disa çmime për të njëjtin artikull, nivel dhe sasi, merret ai me datën e fillimit më të re. Çmimet rifreskohen vetë një herë në ditë, që ato me data të hyjnë ose të dalin në kohë.</small></span></li>
+                <li><i class="fa fa-cubes"></i><span>Një nivel mund të ketë çmime sipas sasisë.<small>Në kartelën e çmimit, fusha "sasia minimale" vendos nga sa copë vlen çmimi. P.sh. sasia 0 &rarr; 200 lekë dhe sasia 2 &rarr; 180 lekë: kur shiten 1 copë del 200 lekë, kur shiten 2 ose më shumë del 180 lekë copa.</small></span></li>
+                <li><i class="fa fa-ban"></i><span>Çmimi 0 nuk llogaritet.<small>Vlen vetëm çmimi për njësinë kryesore të artikullit. Nëse një nivel ka çmim 0, POS-i kalon te hapi tjetër i rradhës më sipër.</small></span></li>
             </ul>
             <div class="shembull">
-                <b>Shembull:</b> artikulli "Kafe" ka 100 lekë në nivelin 1 dhe 80 lekë në nivelin 2 (të dyja me TVSH). Klienti "Hotel Arbëri" ka nivelin 2 dhe klienti i paracaktuar i barit ka nivelin 1.
-                Kur arkëtari zgjedh "Hotel Arbëri", kafja del <b>80 lekë</b>. Pa klient del <b>100 lekë</b>. Nëse fshini çmimin e nivelit 2, edhe "Hotel Arbëri" e merr kafen me 100 lekë.
+                <b>Shembull:</b> artikulli "Kafe" ka 100 lekë në nivelin 1 (çmimi bazë) dhe 80 lekë në nivelin 2. Klienti "Hotel Arbëri" ka nivelin 2.
+                Kur arkëtari zgjedh "Hotel Arbëri", kafja del <b>80 lekë</b>. Për çdo klient tjetër, ose pa klient, del çmimi bazë <b>100 lekë</b>.
+                Vetëm nëse artikulli s'ka çmim bazë, merret niveli i klientit të paracaktuar të njësisë.
             </div>
         </div>
         </asp:PlaceHolder>
