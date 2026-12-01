@@ -1127,8 +1127,8 @@ SELECT
     LongDescription = ISNULL(a.PERSHKRIMARTIKULLI, ''),
     BaseUOM         = ISNULL(nj.KODNJESIA, ''),
     VAT             = CAST(ISNULL(tx.NORMAPERQINDJE, 0) AS decimal(9,4)),
-    CategoryCode    = ISNULL(NULLIF(LTRIM(RTRIM(k1.KODKODIFIKIMI)), ''), 'PA KATEGORI'),
-    GroupCode       = ISNULL(NULLIF(LTRIM(RTRIM(k2.KODKODIFIKIMI)), ''), 'PA GRUPIM'),
+    CategoryCode    = REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(k1.KODKODIFIKIMI)), ''), 'PA KATEGORI'), '/', '_'),   -- si id-ja e dokumentit ne Firebase
+    GroupCode       = REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(k2.KODKODIFIKIMI)), ''), 'PA GRUPIM'), '/', '_'),
     BasePrice       = (SELECT p.Bruto FROM #cm p WHERE p.IDARTIKULLI = a.IDARTIKULLI AND p.KODNIVELCMIMI = '1'),
     ItemType        = CASE a.KLASA WHEN 3 THEN N'Sherbim' ELSE N'Inventar' END,
     ExemptFromVAT   = CASE WHEN tx.EPERJASHTUAR = 1 THEN ISNULL(tx.TIPIIPERJASHTIMIT, N'E') ELSE N'' END,
@@ -1190,7 +1190,7 @@ SELECT code = c.code, description = MAX(c.description),
 FROM (
     SELECT DISTINCT code = ISNULL(NULLIF(LTRIM(RTRIM(k1.KODKODIFIKIMI)), ''), 'PA KATEGORI'),
                     description = ISNULL(k1.PERSHKRIMKODIFIKIMI, ''),
-                    groupCode = ISNULL(NULLIF(LTRIM(RTRIM(k2.KODKODIFIKIMI)), ''), 'PA GRUPIM')
+                    groupCode = REPLACE(ISNULL(NULLIF(LTRIM(RTRIM(k2.KODKODIFIKIMI)), ''), 'PA GRUPIM'), '/', '_')
     FROM dbo.T_ARTIKULLI a
     LEFT JOIN dbo.T_KODIFIKIMARTIKULLI k1 ON k1.IDKODIFIKIMI = a.KODIFIKIMI1ARTIKULLI
     LEFT JOIN dbo.T_KODIFIKIMARTIKULLI k2 ON k2.IDKODIFIKIMI = a.KODIFIKIMI2ARTIKULLI
