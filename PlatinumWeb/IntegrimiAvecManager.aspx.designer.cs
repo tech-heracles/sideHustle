@@ -25,5 +25,9 @@ namespace PlatinumWeb
         protected global::System.Web.UI.WebControls.PlaceHolder phVeprime;
         protected global::System.Web.UI.WebControls.Button btnSyncPlote;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblVeprimi;
+        protected global::System.Web.UI.WebControls.PlaceHolder phFaqja;
+        protected global::System.Web.UI.WebControls.PlaceHolder phPaQasje;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblPaQasjeTitull;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblPaQasje;
     }
 }

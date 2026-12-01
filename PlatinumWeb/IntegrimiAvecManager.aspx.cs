@@ -28,6 +28,11 @@ namespace PlatinumWeb
 
         protected void btnSyncPlote_Click(object sender, EventArgs e)
         {
+            if (global::DbCore.IMBUtils.Licencimi.IntegrimiManager.ArsyejaPaQasje(EmriLidhjes, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session)) != null)
+            {
+                Shfaq();
+                return;
+            }
             try
             {
                 global::DbCore.IMBUtils.Licencimi.IntegrimiManager.KerkoSyncPlote(EmriLidhjes, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
@@ -44,6 +49,16 @@ namespace PlatinumWeb
 
         private void Shfaq()
         {
+            // AVEC OPERATIONS hapet vetem per ndermarrjen e lidhur me POS-in; per te tjerat shpjegohet pse
+            var paQasje = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.ArsyejaPaQasje(EmriLidhjes, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
+            if (paQasje != null)
+            {
+                phFaqja.Visible = false;
+                phPaQasje.Visible = true;
+                lblPaQasjeTitull.InnerText = paQasje.Value.Titulli;
+                lblPaQasje.InnerText = paQasje.Value.Arsyeja;
+                return;
+            }
             GjendjaIntegrimit gj = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.MerrGjendjen(EmriLidhjes, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
             phAktiv.Visible = gj.Aktiv;
             phJoAktiv.Visible = !gj.Aktiv || gj.MungonInfrastruktura;

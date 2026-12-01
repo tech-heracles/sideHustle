@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Data;
@@ -781,6 +781,56 @@ ORDER BY e.R", null, P(idNdermarrje));
             return gj;
         }
 
+        /// <summary>
+        /// Faqet e AVEC OPERATIONS hapen vetem per ndermarrjen e lidhur me POS-in (kodi qe eshte zgjedhur per kompanine e
+        /// kesaj lidhjeje). Kthen null kur faqja hapet, perndryshe titullin dhe arsyen per perdoruesin.
+        /// </summary>
+        public static (string Titulli, string Arsyeja)? ArsyejaPaQasje(string emriLidhjes, decimal idNdermarrje)
+        {
+            const string kontakt = " Për ta ndryshuar, kontaktoni AVEC.";
+            LicencaAvec licenca;
+            try
+            {
+                licenca = LicencatAvec.GjejSipasLidhjes(emriLidhjes);
+            }
+            catch (Exception ex)
+            {
+                log.Warn(ex, "Licenca per AVEC OPERATIONS nuk u lexua");
+                licenca = null;
+            }
+            if (licenca == null)
+                return ("AVEC OPERATIONS nuk është aktiv për këtë kompani",
+                    "Faqet e AVEC OPERATIONS (POS-i) hapen vetëm kur databaza e kompanisë është e lidhur me AVEC POS. Kjo kompani nuk ka ende këtë lidhje." + kontakt);
+            string kodi = licenca.KodiNdermarrjes?.Trim();
+            if (string.IsNullOrEmpty(kodi))
+                return ("Nuk është zgjedhur ndërmarrja për POS-in",
+                    $"Kompania \"{licenca.Emri}\" është e lidhur me AVEC POS, por ende nuk është zgjedhur se cila ndërmarrje i dërgon artikujt, klientët dhe çmimet në arka. Faqet e AVEC OPERATIONS hapen vetëm për atë ndërmarrje." + kontakt);
+            try
+            {
+                using (var db = new SqlConnection(ConnectionStringsManager.Instance.GetConnectionString(emriLidhjes)))
+                {
+                    db.Open();
+                    var r = Lexo(db, @"SELECT KODI = LTRIM(RTRIM(n.NDERMARJEKODI)), EMRI = n.NDERMARJEPERSHK,
+       EMRIPOS = (SELECT TOP (1) p.NDERMARJEPERSHK FROM dbo.T_NDERMARJE p WHERE p.IDSTATUSDOK <> 2 AND LTRIM(RTRIM(p.NDERMARJEKODI)) = @k)
+FROM dbo.T_NDERMARJE n WHERE n.IDNDERMARJE = @nd", null, P(idNdermarrje), new SqlParameter("@k", kodi));
+                    string kjo = r.Count == 1 ? Convert.ToString(r[0]["KODI"]) : null;
+                    if (string.Equals(kjo, kodi, StringComparison.OrdinalIgnoreCase))
+                        return null;
+                    string emriPos = r.Count == 1 ? Convert.ToString(r[0]["EMRIPOS"]) : null;
+                    string ePos = string.IsNullOrWhiteSpace(emriPos) ? $"me kod \"{kodi}\"" : $"\"{emriPos.Trim()}\" (kodi {kodi})";
+                    string kjoEmri = r.Count == 1 ? $"\"{Convert.ToString(r[0]["EMRI"])?.Trim()}\" (kodi {kjo})" : "aktuale";
+                    return ("Kjo ndërmarrje nuk është e lidhur me POS-in",
+                        $"AVEC OPERATIONS punon vetëm me ndërmarrjen {ePos}, sepse artikujt, çmimet, klientët dhe magazinat e saj janë ato që shfaqen në arkat e AVEC POS. "
+                        + $"Ju jeni në ndërmarrjen {kjoEmri}. Për t'i hapur këto faqe, ndërroni ndërmarrjen dhe hyni te {ePos}.");
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Warn(ex, "Ndermarrja per AVEC OPERATIONS nuk u kontrollua");
+                return ("Faqja nuk u hap", "Nuk u kontrollua dot nëse kjo ndërmarrje është e lidhur me AVEC POS. Provoni përsëri pas pak.");
+            }
+        }
+
         /// <summary>Kerkon nje sync te plote per ndermarrjen (behet ne sfond brenda pak sekondash).</summary>
         public static void KerkoSyncPlote(string emriLidhjes, decimal idNdermarrje)
         {
@@ -1050,16 +1100,18 @@ WHERE t.rn = 1
 OPTION (RECOMPILE);
 CREATE CLUSTERED INDEX IX_zgj ON #zgj (IDARTIKULLI);
 
-SELECT c.IDARTIKULLI, n.KODNIVELCMIMI,
-       Bruto = CAST(ROUND(c.CMIMI * (1 + ISNULL(tx.NORMAPERQINDJE, 0) / 100), 2) AS decimal(18,2)),
-       rn = ROW_NUMBER() OVER (PARTITION BY c.IDARTIKULLI, c.IDNIVELCMIMI ORDER BY c.DTFILLIMIT DESC, c.IDCMIMARTIKULLI DESC)
+-- kodi i nivelit (i pastruar) eshte ai qe POS krahason me priceLevel e klientit: nje cmim per kod, edhe kur dy nivele kane te njejtin kod;
+-- nivelet me TVSH (BRUTONETONIVELCMIMI = 1) e kane cmimin bruto, te tjeret marrin TVSH-ne e artikullit
+SELECT c.IDARTIKULLI, KODNIVELCMIMI = LTRIM(RTRIM(n.KODNIVELCMIMI)),
+       Bruto = CAST(ROUND(CASE WHEN n.BRUTONETONIVELCMIMI = 1 THEN c.CMIMI ELSE c.CMIMI * (1 + ISNULL(tx.NORMAPERQINDJE, 0) / 100) END, 2) AS decimal(18,2)),
+       rn = ROW_NUMBER() OVER (PARTITION BY c.IDARTIKULLI, LTRIM(RTRIM(n.KODNIVELCMIMI)) ORDER BY c.DTFILLIMIT DESC, c.IDCMIMARTIKULLI DESC)
 INTO #cm
 FROM #zgj z
 JOIN dbo.T_CMIMARTIKULLI c ON c.IDARTIKULLI = z.IDARTIKULLI
 JOIN dbo.T_NIVELCMIMI n ON n.IDNIVELCMIMI = c.IDNIVELCMIMI AND n.IDSTATUSDOK <> 2
 JOIN dbo.T_ARTIKULLI a ON a.IDARTIKULLI = c.IDARTIKULLI
 LEFT JOIN dbo.T_TAKSAT tx ON tx.IDTAKSA = a.IDTVSH
-WHERE z.Deleted = 0 AND c.IDSTATUSDOK <> 2 AND c.CMIMI IS NOT NULL
+WHERE z.Deleted = 0 AND c.IDSTATUSDOK <> 2 AND c.CMIMI IS NOT NULL AND LTRIM(RTRIM(ISNULL(n.KODNIVELCMIMI, ''))) <> ''
   AND (c.DTFILLIMIT IS NULL OR c.DTFILLIMIT <= @tani) AND (c.DTMBARIMIT IS NULL OR c.DTMBARIMIT >= @tani)
   AND (c.IDNJESIA IS NULL OR c.IDNJESIA = a.NJESI1ARTIKULLI) AND ISNULL(c.SASIMIN, 0) <= 1 AND c.IdDetajim IS NULL;
 DELETE FROM #cm WHERE rn > 1;
@@ -1106,7 +1158,7 @@ SELECT IdBurimi, Deleted, code, description, nipt, priceLevel, modifiedDate FROM
            code = UPPER(LTRIM(RTRIM(k.KODKLIENTFURNITOR))),
            description = REPLACE(REPLACE(ISNULL(k.EMERTIMIKF, ''), ';', ''), '|', ''),
            nipt = UPPER(LTRIM(RTRIM(ISNULL(k.NIPTKF, '')))),
-           priceLevel = ISNULL(n.KODNIVELCMIMI, ''),
+           priceLevel = LTRIM(RTRIM(ISNULL(n.KODNIVELCMIMI, ''))),
            modifiedDate = ISNULL(k.DTMODIFIKIMI, k.DTKRIJIMI),
            rn = ROW_NUMBER() OVER (PARTITION BY UPPER(LTRIM(RTRIM(k.KODKLIENTFURNITOR))) ORDER BY
                     CASE WHEN k.IDSTATUSDOK = 2 OR ISNULL(k.AKTIVKF, 1) = 0 OR k.LLOJIKF <> 1 THEN 1 ELSE 0 END, k.IDKLIENTFURNITOR DESC)

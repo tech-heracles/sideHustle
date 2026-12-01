@@ -16,6 +16,8 @@
         .gabim { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
             color: var(--avec-text-secondary, #a3a3a0); font-size: 14px; text-align: center; padding: 24px; }
         .gabim .fa { color: var(--avec-orange, #e8683a); font-size: 28px; }
+        .gabim h2 { margin: 6px 0 0; font-size: 18px; font-weight: 600; color: var(--avec-text, #f2f2f0); }
+        .gabim p { max-width: 620px; line-height: 1.6; margin: 0; }
         .manager iframe { flex: 1; width: 100%; border: 0; background: #121212; }
     </style>
 </head>
@@ -27,6 +29,7 @@
             </div>
             <div id="divGabim" runat="server" visible="false" class="gabim">
                 <i class="fa fa-exclamation-triangle"></i>
+                <h2 id="lblGabimTitull" runat="server">Faqja nuk u hap</h2>
                 <p id="lblGabim" runat="server">Faqja e POS-it nuk u hap dot tani. Provoni përsëri pas pak; nëse vazhdon, kontaktoni AVEC.</p>
             </div>
             <iframe id="frmManager" runat="server" title="AVEC OPERATIONS" allow="clipboard-read; clipboard-write"></iframe>

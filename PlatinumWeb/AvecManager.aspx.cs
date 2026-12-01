@@ -33,6 +33,11 @@ namespace PlatinumWeb
                 return;
             }
             string faqe = Request.QueryString["faqe"] ?? "";
+            if (!DbCore.mySessionObjects.ekzistonIdNdermarrje(Session))
+            {
+                Response.Redirect("Login_Ndermarrje.aspx?id=" + DbCore.mySessionObjects.ktheIdPerdoruesi(Session));
+                return;
+            }
             if (!Faqet.ContainsKey(faqe))
                 faqe = "business-units";
             lblFaqja.InnerText = Faqet[faqe];
@@ -41,11 +46,22 @@ namespace PlatinumWeb
             if (adresa.Length == 0)
                 adresa = AdresaParazgjedhur;
 
+            // vetem ndermarrja e lidhur me POS-in (Data Source); per te tjerat shpjegohet pse faqja nuk hapet
+            string lidhja = global::DbCore.IMBUtils.DataBase.MyConnectionsManager.GetSelectedConNameServer(Session.SessionID);
+            var paQasje = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.ArsyejaPaQasje(lidhja, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
+            if (paQasje != null)
+            {
+                frmManager.Visible = false;
+                divGabim.Visible = true;
+                lblGabimTitull.InnerText = paQasje.Value.Titulli;
+                lblGabim.InnerText = paQasje.Value.Arsyeja;
+                return;
+            }
+
             string tokeni;
             try
             {
-                tokeni = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.MerrTokeninPos(
-                    global::DbCore.IMBUtils.DataBase.MyConnectionsManager.GetSelectedConNameServer(Session.SessionID));
+                tokeni = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.MerrTokeninPos(lidhja);
             }
             catch (Exception ex)
             {
