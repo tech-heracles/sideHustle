@@ -1,4 +1,4 @@
-﻿<#
+<#
   Krijon nje here ne GCP: bucket-in, lifecycle rules, dy service accounts dhe celesat e tyre.
 
     avec-backup-writer  -> objectCreator + objectViewer ne bucket (shton dhe lexon; s'fshin, s'mbishkruan).
@@ -14,7 +14,10 @@ param(
     [Parameter(Mandatory)] [string]$Project,
     [Parameter(Mandatory)] [string]$Bucket,
     [string]$Location = 'europe-west1',
-    [string]$KeyDir = 'C:\ProgramData\AvecBackup'
+    [string]$KeyDir = 'C:\ProgramData\AvecBackup',
+    # Per klient: service accounts te vecanta (p.sh. avec-bk-fatosbregu), qe celesi i nje serveri te mos kete akses
+    # ne bucket-et e klienteve te tjere. Emrat: <SaPrefix>-writer / <SaPrefix>-reader (6-30 karaktere).
+    [string]$SaPrefix = 'avec-backup'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -39,8 +42,8 @@ Run 'Lifecycle rules (daily 35 dite, monthly 400 dite)' {
 }
 
 foreach ($sa in @(
-        @{ Name = 'avec-backup-writer'; Roles = @('roles/storage.objectCreator', 'roles/storage.objectViewer'); Key = 'writer-key.json'; Title = 'AVEC backup (vetem shkrim)' },
-        @{ Name = 'avec-backup-reader'; Roles = @('roles/storage.objectViewer'); Key = 'reader-key.json'; Title = 'AVEC backup (vetem lexim, restore-verify)' })) {
+        @{ Name = "$SaPrefix-writer"; Roles = @('roles/storage.objectCreator', 'roles/storage.objectViewer'); Key = 'writer-key.json'; Title = 'AVEC backup (vetem shkrim)' },
+        @{ Name = "$SaPrefix-reader"; Roles = @('roles/storage.objectViewer'); Key = 'reader-key.json'; Title = 'AVEC backup (vetem lexim, restore-verify)' })) {
     $email = "$($sa.Name)@$Project.iam.gserviceaccount.com"
     $exists = gcloud iam service-accounts list --project $Project --filter "email=$email" --format 'value(email)'
     if (-not $exists) {
