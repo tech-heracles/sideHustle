@@ -197,7 +197,7 @@ lifecycle rules. Once a month a second job downloads the latest copy, restores i
 
 How it works: `BACKUP DATABASE ... WITH COPY_ONLY, CHECKSUM` (does not disturb any other backup plan), then
 `RESTORE VERIFYONLY`, then gzip (about 85% smaller; SQL Server Express has no backup compression), then
-`gcloud storage cp`. Measured on DRAFT: 298 MB backup, 45 MB uploaded, 7 s; full restore + CHECKDB 10 s.
+an upload through the GCS JSON API (`gcs-rest.ps1`, plain PowerShell: **no gcloud CLI on the client server**). Measured on DRAFT: 298 MB backup, 45 MB uploaded, 7 s; full restore + CHECKDB 10 s.
 SQL Server Express has no SQL Agent, so Windows Task Scheduler runs the jobs. SQL Server cannot write to user folders
 (access denied), which is why everything lives under `C:\ProgramData\AvecBackup` with Modify only for the SQL service
 on `local\` and `verify\`.
@@ -215,7 +215,7 @@ on `local\` and `verify\`.
    rules from `lifecycle.json`, `avec-backup-writer` (Storage Object Creator + Object Viewer on the bucket: `gcloud storage cp` reads the destination first) and `avec-backup-reader`
    (Storage Object Viewer), and writes `writer-key.json` / `reader-key.json` to `C:\ProgramData\AvecBackup`.
    If it ran on another PC, copy the two key files to that folder on the client server.
-2. **Install** (on the client server, PowerShell **as administrator**; gcloud CLI must be installed):
+2. **Install** (on the client server, PowerShell **as administrator**; nothing else to install, gcloud is not needed there):
    ```powershell
    .\install-backup.ps1 -Bucket avec-backup-<client> -SqlInstance '<server\instance>' -SqlUser '<login>' -SqlPassword '<password>' -Databases <DB1>,<DB2>
    ```
@@ -224,13 +224,14 @@ on `local\` and `verify\`.
    `databases` in `config.json` can also be `["*"]` (all user databases, minus `exclude`).
 3. **First run, now**: `Start-ScheduledTask 'AVEC Backup Offsite'`, wait, then check
    `C:\ProgramData\AvecBackup\last-run.json` (`"ok": true`) and the objects in the bucket
-   (`gcloud storage ls -l gs://<bucket>/daily/**`).
+   (Cloud Console > Cloud Storage > the bucket, or `gcloud storage ls -l gs://<bucket>/daily/**` on a PC with gcloud).
 4. **First check, now**: `Start-ScheduledTask 'AVEC Restore Verify'`, then read the newest
    `logs\restore-verify_*.txt`: every database must say `OK ... CHECKDB pa gabime`.
 
 ### Restore from the offsite copy
 
 ```powershell
+# without gcloud: download the file from Cloud Console (Cloud Storage > bucket > daily/<DB>/), or on a PC with gcloud:
 gcloud storage ls -l gs://<bucket>/daily/<DB>/          # pick the file
 gcloud storage cp gs://<bucket>/daily/<DB>/<file>.bak.gz C:\ProgramData\AvecBackup\verify\
 ```

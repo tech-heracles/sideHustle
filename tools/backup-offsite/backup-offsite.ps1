@@ -5,7 +5,7 @@
     1. BACKUP DATABASE ... WITH COPY_ONLY, CHECKSUM ne <workDir>\local
     2. RESTORE VERIFYONLY WITH CHECKSUM (kontroll lokal)
     3. gzip (.bak.gz, ~85% me i vogel; SQL Express nuk ka backup compression)
-    4. upload ne gs://<bucket>/daily/<DB>/  (Nearline)
+    4. upload (API JSON e GCS, pa gcloud) ne gs://<bucket>/daily/<DB>/  (Nearline)
        dhe ne dite te 1-re te muajit edhe ne gs://<bucket>/monthly/<DB>/ (Coldline)
     5. fshin kopjet lokale me te vjetra se localKeepDays
 
@@ -51,7 +51,6 @@ function Invoke-Native([string]$exe, [object[]]$argList) {
     return ,$o
 }
 $sqlcmd = if ($cfg.sqlcmdPath) { $cfg.sqlcmdPath } else { (Get-Command sqlcmd.exe).Source }
-$gcloud = if ($cfg.gcloudPath) { $cfg.gcloudPath } else { 'C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd' }
 
 function Invoke-Sql([string]$query, [int]$timeoutSec = 0) {
     $sqlArgs = @('-S', $cfg.sqlInstance, '-C', '-b', '-h', '-1', '-W', '-t', $timeoutSec, '-Q', "SET NOCOUNT ON; $query")
@@ -77,23 +76,19 @@ function Compress-Gzip([string]$src, [string]$dst) {
     } finally { $in.Dispose() }
 }
 
-function Send-ToGcs([string]$file, [string]$dest, [string]$storageClass) {
-    # Pa parallel composite upload: ai krijon dhe FSHIN objekte te perkohshme,
-    # gje qe objectCreator nuk e lejon.
-    $env:CLOUDSDK_CONFIG = Join-Path $workDir 'gcloud-writer'
-    $env:CLOUDSDK_STORAGE_PARALLEL_COMPOSITE_UPLOAD_ENABLED = 'False'
-    $env:CLOUDSDK_CORE_DISABLE_PROMPTS = '1'
-    $out = Invoke-Native $gcloud @('storage', 'cp', $file, $dest, "--storage-class=$storageClass")
-    if ($LASTEXITCODE -ne 0) { throw "upload deshtoi per ${dest}: $($out -join ' ')" }
+# Upload me API-ne JSON te GCS (gcs-rest.ps1): pa gcloud CLI ne server. Token-i rinovohet per cdo skedar
+# (zgjat 1 ore). ifGenerationMatch=0: objekti nuk mbishkruhet kurre.
+. (Join-Path $PSScriptRoot 'gcs-rest.ps1')
+function Send-ToGcs([string]$file, [string]$objectName, [string]$storageClass) {
+    $token = Get-GcsToken $cfg.keyFile 'read_write'
+    Send-GcsObject $token $bucket $objectName $file $storageClass
 }
 
-# --- aktivizo service account-in (idempotent) ---
+# --- kontrollo celesin qe ne fillim ---
 if (-not $SkipUpload) {
-    $env:CLOUDSDK_CONFIG = Join-Path $workDir 'gcloud-writer'
-    $env:CLOUDSDK_CORE_DISABLE_PROMPTS = '1'
-    $out = Invoke-Native $gcloud @('auth', 'activate-service-account', '--key-file', $cfg.keyFile)
-    if ($LASTEXITCODE -ne 0) {
-        $msg = "Backup offsite deshtoi: nuk u aktivizua service account-i nga $($cfg.keyFile): $($out -join ' ')"
+    try { Get-GcsToken $cfg.keyFile 'read_write' | Out-Null }
+    catch {
+        $msg = "Backup offsite deshtoi: celesi $($cfg.keyFile) nuk u pranua nga Google: $($_.Exception.Message)"
         Write-Log $msg
         Write-Event $msg 'Error'
         exit 1
@@ -132,9 +127,9 @@ foreach ($db in $dbs) {
 
         if (-not $SkipUpload) {
             $name = Split-Path $gz -Leaf
-            Send-ToGcs $gz "gs://$bucket/${prefix}daily/$db/$name" 'NEARLINE'
+            Send-ToGcs $gz "${prefix}daily/$db/$name" 'NEARLINE'
             if ($monthly) {
-                Send-ToGcs $gz "gs://$bucket/${prefix}monthly/$db/$name" 'COLDLINE'
+                Send-ToGcs $gz "${prefix}monthly/$db/$name" 'COLDLINE'
             }
         }
         Write-Log "OK  $db  $sizeMb MB  $([math]::Round($t.Elapsed.TotalSeconds))s"

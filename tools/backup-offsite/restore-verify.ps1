@@ -43,7 +43,6 @@ function Invoke-Native([string]$exe, [object[]]$argList) {
     return ,$o
 }
 $sqlcmd = if ($cfg.sqlcmdPath) { $cfg.sqlcmdPath } else { (Get-Command sqlcmd.exe).Source }
-$gcloud = if ($cfg.gcloudPath) { $cfg.gcloudPath } else { 'C:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin\gcloud.cmd' }
 
 function Invoke-Sql([string]$query) {
     $sqlArgs = @('-S', $cfg.sqlInstance, '-C', '-b', '-h', '-1', '-W', '-s', '|', '-t', 0, '-Q', "SET NOCOUNT ON; $query")
@@ -65,13 +64,7 @@ function Expand-Gzip([string]$src, [string]$dst) {
     } finally { $in.Dispose() }
 }
 
-function Invoke-Gcloud {
-    $env:CLOUDSDK_CONFIG = Join-Path $workDir 'gcloud-reader'
-    $env:CLOUDSDK_CORE_DISABLE_PROMPTS = '1'
-    $out = Invoke-Native $gcloud $args
-    if ($LASTEXITCODE -ne 0) { throw "gcloud $($args -join ' '): $($out -join ' ')" }
-    return $out
-}
+. (Join-Path $PSScriptRoot 'gcs-rest.ps1')   # GCS pa gcloud CLI
 
 if (-not $Databases) {
     $Databases = if ($cfg.databases -contains '*') {
@@ -80,7 +73,7 @@ if (-not $Databases) {
 }
 
 if (-not $LocalFile) {
-    Invoke-Gcloud auth activate-service-account --key-file $cfg.readerKeyFile | Out-Null
+    $null = Get-GcsToken $cfg.readerKeyFile 'read_only'   # gabim i qarte qe ne fillim nese celesi s'pranohet
 }
 
 $bucket = $cfg.bucket.TrimEnd('/')
@@ -100,12 +93,10 @@ foreach ($db in $Databases) {
             $gzPath = $LocalFile
             $objName = $LocalFile
         } else {
-            $objs = @(Invoke-Gcloud storage ls --long "gs://$bucket/${prefix}daily/$db/" |
-                Where-Object { $_ -match '\s(gs://\S+\.bak\.gz)$' } |
-                ForEach-Object {
-                    $p = ($_.Trim() -split '\s+')
-                    [pscustomobject]@{ Size = [int64]$p[0]; Created = [datetime]$p[1]; Url = $p[2] }
-                } | Sort-Object Created)
+            $token = Get-GcsToken $cfg.readerKeyFile 'read_only'
+            $objs = @(Get-GcsObjects $token $bucket "${prefix}daily/$db/" | Where-Object { $_.Name -like '*.bak.gz' } |
+                ForEach-Object { [pscustomobject]@{ Size = $_.Size; Created = $_.Created; Name = $_.Name; Url = "gs://$bucket/$($_.Name)" } } |
+                Sort-Object Created)
             if ($objs.Count -eq 0) { throw "Asnje backup ne gs://$bucket/${prefix}daily/$db/" }
             $latest = $objs[-1]
             $ageH = [math]::Round(((Get-Date).ToUniversalTime() - $latest.Created.ToUniversalTime()).TotalHours, 1)
@@ -113,7 +104,7 @@ foreach ($db in $Databases) {
             if ($ageH -gt $MaxAgeHours) { throw "Backup-i me i ri eshte $ageH ore i vjeter (> $MaxAgeHours)" }
             $gzPath = Join-Path $verifyDir (Split-Path $latest.Url -Leaf)
             $files += $gzPath
-            Invoke-Gcloud storage cp $latest.Url $gzPath | Out-Null
+            Save-GcsObject $token $bucket $latest.Name $gzPath
             $objName = $latest.Url
         }
 

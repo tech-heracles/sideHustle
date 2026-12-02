@@ -1,4 +1,4 @@
-<#
+﻿<#
   Instalon backup-in offsite ne kete PC/server. Ekzekutohet si Administrator,
   PASI gcp-setup.ps1 ka krijuar bucket-in dhe celesat ne C:\ProgramData\AvecBackup.
 
@@ -35,7 +35,7 @@ $here    = Split-Path -Parent $MyInvocation.MyCommand.Path
 $scripts = Join-Path $Root 'scripts'
 New-Item -ItemType Directory -Force $Root, $scripts, (Join-Path $Root 'local'), (Join-Path $Root 'verify'), (Join-Path $Root 'logs') | Out-Null
 
-Copy-Item (Join-Path $here 'backup-offsite.ps1'), (Join-Path $here 'restore-verify.ps1'), (Join-Path $here 'lifecycle.json') $scripts -Force
+Copy-Item (Join-Path $here 'backup-offsite.ps1'), (Join-Path $here 'restore-verify.ps1'), (Join-Path $here 'gcs-rest.ps1'), (Join-Path $here 'lifecycle.json') $scripts -Force
 
 foreach ($k in 'writer-key.json', 'reader-key.json') {
     if (-not (Test-Path (Join-Path $Root $k))) { throw "Mungon $Root\$k. Ekzekuto me pare gcp-setup.ps1." }
