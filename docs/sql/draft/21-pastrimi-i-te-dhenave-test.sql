@@ -65,11 +65,14 @@ DELETE dbo.T_PUNESIM;
 DELETE dbo.T_LOGUPUNONJES;
 DELETE dbo.T_PUNONJES;
 
--- 1. te dhenat baze
+-- 1. te dhenat baze (2026-12-02: edhe cmimet, kodifikimet dhe nivelet e cmimeve qe sjell sinkronizimi i POS-it)
+DELETE dbo.T_CMIMARTIKULLI;
 DELETE dbo.T_ARTIKULLI;
+DELETE dbo.T_KODIFIKIMARTIKULLI;
 DELETE dbo.T_KLIENTFURNITOR;
 DELETE dbo.T_BANKA;
 DELETE dbo.T_NJESIADMINISTRATIVE;
+DELETE dbo.T_NIVELCMIMI WHERE KODNIVELCMIMI NOT IN (N'1', N'2');   -- mbeten Niveli 1 / Niveli 2 i modeleve dhe AVEC
 
 -- 3. favoritet dhe logjet
 DELETE dbo.T_PERDORUES_FAVORITE;
