@@ -1,0 +1,14 @@
+{
+  "bucket": "avec-release-poss-66570",
+  "kanali": "stable",
+  "versioniFiks": "",
+  "keyFile": "C:\\ProgramData\\AvecUpdate\\reader-key.json",
+  "sajti": "C:\\Sites\\AlphaWeb",
+  "appPool": "AlphaWebPool",
+  "urlKontrolli": "http://localhost/Prezantohu.aspx",
+  "konfigurimet": ["connectionStrings.config", "machineKey.config", "avecLicense.config"],
+  "dosjetEKlientit": ["Arkiva", "CUSTOMREPORTS", "Import", "log", "App_Data", "UploadFiles", "AlphaWebExport"],
+  "mbajVersioneTeVjetra": 2,
+  "pastroTempAspNet": true,
+  "workDir": "C:\\ProgramData\\AvecUpdate"
+}

@@ -12,7 +12,8 @@ Everything referred to here is in this repository:
 | Undoes all of them in reverse order, back to exactly how that database was | `docs/sql/optimisation/rollback-optimisation.ps1` |
 | Index usage report (read only) | `docs/sql/diagnostics/index-usage-trupimagazina.sql` |
 | IIS app-pool settings | `tools/iis-keep-warm.ps1` |
-| Builds the precompiled release package (publish + aspnet_compiler + zip) | `tools/release-paketa.ps1` |
+| Builds the precompiled release package (publish + aspnet_compiler + zip); `-Publiko` also publishes it online | `tools/release-paketa.ps1` |
+| Online releases and automatic updates of client servers (section 10) | `tools/release-online/` |
 | Compiles the pages of a site installed from source (development server), no admin rights needed | `tools/precompile-sajtin.ps1` |
 | AVEC installation key rotation | `tools/rotate-avec-key.ps1` |
 
@@ -109,7 +110,8 @@ control, theme and `Global.asax` is already compiled into `bin\App_*.dll`, the `
 loads the DLLs (~30 s once on a new server, ~8 s after later restarts), then each page opens in 1–5 s the first time.
 Consequences: (a) the package must be installed **whole** into an empty folder, never copied over an older site
 (old `.aspx` files left behind would not run); (b) later updates are always a whole new package, never single
-`.aspx`/`.js` files and never `tools\deploy-local.ps1` (that is for the development server only).
+`.aspx`/`.js` files and never `tools\deploy-local.ps1` (that is for the development server only). After this first
+install, later versions can install themselves from the online release bucket (section 10).
 
 1. Stop the app pool.
 2. Rename the current site folder (e.g. `AlphaWeb` → `AlphaWeb-old-<date>`): it is the backup and the way back.
@@ -247,3 +249,85 @@ then `RESTORE DATABASE ... WITH MOVE ...` as usual. To test a file without touch
   compressed database is under 1 USD per month. Reading back Nearline/Coldline costs 0.01/0.02 USD per GB.
 - Rotating a key: `gcloud iam service-accounts keys create` for the same account, replace the file, then
   `gcloud iam service-accounts keys delete` the old one.
+
+## 10. Online releases and automatic updates
+
+IIS cannot run a site from a URL: the site must be a folder on the server. So releases are published to a Google
+Cloud Storage bucket and a small scheduled script on each client server downloads and installs them. Scripts:
+`tools\release-online\`. The database is **not** touched: a release that needs database scripts is published with
+`-Manual` (see below) and installed by hand after the scripts.
+
+| What | Where / when |
+|---|---|
+| Bucket | `gs://avec-release-poss-66570` (europe-west1, Standard, private; separate from the backup bucket) |
+| Packages | `releases/<version>/AlphaWeb-<version>.zip` + `release.json` (version, commit, SHA256, size, notes); never overwritten |
+| Current version per channel | `kanalet/stable.json` (all clients), `kanalet/test.json` (only servers set to `"kanali": "test"`) |
+| Version | `yyyy.MM.dd.HHmm-<commit>`, written into the package as `bin\avec-release.json` |
+| Client access | service account `avec-release-reader` (Storage Object Viewer on that bucket only), **one key per client** |
+| Client task | Task Scheduler `AVEC Perditesimi`, daily 02:30, as SYSTEM (before the 03:00 app-pool recycle) |
+| Client files | `C:\ProgramData\AvecUpdate\` (config, key, `logs\`, `last-run.json`, `versione-te-refuzuara.json`) |
+| Alerts | Event Log, Application, source `AvecUpdate`: 2000 updated, 2001 failed (site stayed on / went back to the old version), 2002 failed **and** the way back failed (check the site now) |
+
+The client server needs nothing extra: no gcloud, no open port. The script signs in to GCS with the key directly
+(PowerShell 5.1, .NET 4.7) and only makes outgoing HTTPS requests to `oauth2.googleapis.com` and
+`storage.googleapis.com`.
+
+### Publishing a release (development PC)
+
+```powershell
+gcloud auth login                                   # once, as owner of poss-66570
+.\tools\release-online\gcp-setup-release.ps1        # once: bucket + avec-release-reader
+.\tools\release-paketa.ps1 -Dalja C:\Users\CTS\Documents\PosiLagur\release-<date> -Publiko -Shenime 'what changed'
+```
+`-Publiko` refuses a working tree with uncommitted changes. To try a version on one server first:
+`-Publiko -Kanali test`, then when it is good `.\tools\release-online\publiko-release.ps1 -Promovo <version>`
+(makes it current in `stable`). The channel decides: `-Promovo <older version>` sends every client back to that
+version on their next run. A release that needs database scripts first:
+`publiko-release.ps1 -Zip <zip> -Manual -Shenime 'run docs/sql/...'`: the nightly task then only logs it; it is
+installed by running `perditeso-avec.ps1` by hand after the scripts.
+
+### Setting up a client server (once)
+
+1. On the development PC: `.\tools\release-online\gcp-setup-release.ps1 -Klienti <Client>` writes
+   `Documents\PosiLagur\celesat-release\release-reader-<Client>.json`. Put it into the client's package with the
+   `tools\release-online` folder.
+2. The site must already be installed from a package (section 5), so its `connectionStrings.config` etc. exist.
+3. On the client server, PowerShell **as administrator**, in the copied `release-online` folder:
+   ```powershell
+   .\install-perditesimi.ps1 -KeyFile .\release-reader-<Client>.json -Sajti C:\Sites\AlphaWeb -AppPool AlphaWebPool -UrlKontrolli http://localhost/Prezantohu.aspx
+   ```
+   It ends by printing the installed and the available version; it fails if the key or bucket is wrong.
+   `-UrlKontrolli` must open the login page on the server itself (use the site's real port/host name).
+4. Then delete the key file from the copied folder (the installed copy is in `C:\ProgramData\AvecUpdate`, readable only
+   by SYSTEM and Administrators).
+
+### What an update does
+
+`perditeso-avec.ps1` (nightly, or by hand as administrator):
+1. reads `kanalet/<channel>.json`; same version as `bin\avec-release.json` of the site: nothing to do;
+2. downloads the zip, checks size and SHA256, extracts it next to the site as `AlphaWeb-new-<version>` and checks it
+   is a complete precompiled package of that version;
+3. copies `connectionStrings.config`, `machineKey.config`, `avecLicense.config` from the site into it; the package's
+   `Web.config` is used (the server's own settings live in `avecLicense.config`, section 4.3);
+4. puts `app_offline.htm` in the site, stops the app pool, **moves** (not copies, so it is instant) the client's folders
+   `Arkiva`, `CUSTOMREPORTS`, `Import`, `log`, `App_Data`, `UploadFiles`, `AlphaWebExport` into the new folder: a file the
+   package also has stays the package's (e.g. `App_Data\MenuItems.xml`), everything else of the client moves;
+5. renames `AlphaWeb` → `AlphaWeb-old-<old version>-<time>` and the new folder → `AlphaWeb` (IIS keeps the same path),
+   deletes `Temporary ASP.NET Files\root\*`, starts the pool and opens `urlKontrolli` (up to 3 minutes);
+6. if the page does not open with 200: stops the pool, puts the old folder and the client's folders back, starts the
+   pool, writes event 2001 and adds the version to `versione-te-refuzuara.json` so it is not tried again every night
+   (the next published version installs normally);
+7. keeps the last 2 old folders (`mbajVersioneTeVjetra`), they hold no client data any more.
+
+Users see the "po perditesohet" page for about a minute. Other switches: `-VetemKontrollo` (only shows the versions),
+`-Detyro` (installs even a refused or `-Manual` version), `-Rikthe` (back to the newest `AlphaWeb-old-*` folder now;
+the current version is marked refused). `"versioniFiks": "<version>"` in `config.json` keeps a client on one version
+(it installs that version, even if older, and ignores the channel) until it is emptied again.
+
+### Watch
+
+- Event Viewer, Application, source `AvecUpdate`; or `C:\ProgramData\AvecUpdate\last-run.json` and `logs\`.
+- Cost: a ~100 MB package × number of clients downloads per release; storage ~0.02 USD per GB per month. Old releases
+  are not deleted automatically (a client may be pinned to one): delete old `releases/<version>/` folders by hand.
+- Revoking a client: `gcloud iam service-accounts keys list --iam-account avec-release-reader@poss-66570.iam.gserviceaccount.com`,
+  then `keys delete` its key.

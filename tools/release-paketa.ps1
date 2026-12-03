@@ -8,18 +8,24 @@
 #      vetem si shenja. Pasoje: ne kete sajt nuk mund te ndryshohet/shtohet nje .aspx vec e vec - cdo perditesim behet
 #      me paketen e plote. Me -Perditesueshem perdoret -u: .aspx mbeten te plota dhe kompilohen ne serverin e klientit
 #      ne hapjen e pare te seciles faqe, pra fitimi eshte me i vogel.)
-#   4. VERSION.txt dhe zip
+#   4. VERSION.txt, bin\avec-release.json (versioni qe lexon perditesuesi i klientit) dhe zip
+#   5. me -Publiko: ngarkon zip-in ne bucket-in e release-ve dhe e ben versionin aktual te kanalit (-Kanali, default
+#      stable); serverat e klienteve me tools\release-online e instalojne vete naten (docs/go-live.md, seksioni 10)
 #
 # Sekretet NUK futen ne pakete: connectionStrings.config, machineKey.config, avecLicense.config (vetem *.example.config).
 # Ne serverin e klientit keto mbeten ato qe ka ai (shih docs/go-live.md).
 #
 # Perdorimi (nga rrenja e repo-s, ne nje PowerShell te zakonshem; MSBuild i VS2022):
 #   .\tools\release-paketa.ps1 -Dalja C:\Users\CTS\Documents\PosiLagur\release-2026-11-29
+#   .\tools\release-paketa.ps1 -Dalja <dosje e re> -Publiko [-Kanali test] [-Shenime '...']
 param(
     [Parameter(Mandatory = $true)] [string] $Dalja,
     [string] $MSBuild = 'C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe',
     [switch] $Perditesueshem,
-    [switch] $PaZip
+    [switch] $PaZip,
+    [switch] $Publiko,
+    [string] $Kanali = 'stable',
+    [string] $Shenime = ''
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
@@ -30,7 +36,9 @@ $compiler = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\aspnet_c
 foreach ($d in $stage, $sajti) {
     if (Test-Path $d) { throw "$d ekziston: zgjidh nje dosje -Dalja te re (skripti nuk fshin asgje)" }
 }
+if ($Publiko -and ($PaZip -or $Perditesueshem)) { throw '-Publiko kerkon paketen e plote me zip (pa -PaZip, pa -Perditesueshem)' }
 $t0 = Get-Date
+$versioni = Get-Date -Format 'yyyy.MM.dd.HHmm'
 
 "1/4 publish (Release)"
 & $MSBuild (Join-Path $web 'PlatinumWeb.csproj') '-t:Build;_WPPCopyWebApplication' '-p:Configuration=Release' "-p:WebProjectOutputDir=$stage" -m -v:m -nologo
@@ -53,6 +61,8 @@ try {
     $commit = git rev-parse --short HEAD
     $paster = -not (git status --porcelain -- PlatinumWeb DbCore Web.Framework)
 } finally { Pop-Location }
+$versioni = "$versioni-$commit"
+if ($Publiko -and -not $paster) { throw 'Ka ndryshime te pa-commit-uara: nje release online behet vetem nga nje commit i paster' }
 "   $shtuar skedare"
 $types = Join-Path $stage 'bin\Microsoft.SqlServer.Types.dll'
 if (-not (Test-Path $types)) { Copy-Item (Join-Path $web 'dlls\Microsoft.SqlServer.Types.dll') $types; "   + bin\Microsoft.SqlServer.Types.dll" }
@@ -67,17 +77,29 @@ $argumentet += $sajti
 & $compiler @argumentet 2>&1 | Where-Object { $_ -notmatch 'warning CS0618' }
 if ($LASTEXITCODE -ne 0) { throw "aspnet_compiler deshtoi ($LASTEXITCODE)" }
 
-"4/4 VERSION.txt dhe zip"
+"4/4 VERSION.txt, avec-release.json dhe zip"
+[ordered]@{
+    versioni  = $versioni
+    commit    = $commit
+    data      = (Get-Date).ToString('s')
+    kompilimi = $(if ($Perditesueshem) { 'u' } else { 'i plote' })
+    paster    = [bool]$paster
+} | ConvertTo-Json | Set-Content (Join-Path $sajti 'bin\avec-release.json') -Encoding ASCII
 @(
     "AVEC Accounting - paketa e kompiluar paraprakisht",
+    "Versioni: $versioni",
     "Data: $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
     "Commit: $commit" + $(if ($paster) { '' } else { ' (me ndryshime te pa-commit-uara)' }),
     "Kompilimi: " + $(if ($Perditesueshem) { 'aspnet_compiler -u (.aspx te plota)' } else { 'aspnet_compiler i plote (.aspx vetem shenja; perditesimet vetem me pakete te plote)' })
 ) | Set-Content (Join-Path $Dalja 'VERSION.txt') -Encoding utf8
 if (-not $PaZip) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $zip = Join-Path $Dalja ("AlphaWeb-release-$(Get-Date -Format 'yyyy-MM-dd').zip")
+    $zip = Join-Path $Dalja "AlphaWeb-$versioni.zip"
     [IO.Compression.ZipFile]::CreateFromDirectory($sajti, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
     "   $zip ({0:N0} MB)" -f ((Get-Item $zip).Length / 1MB)
 }
-"Gati per {0:N1} min: {1}" -f ((Get-Date) - $t0).TotalMinutes, $sajti
+if ($Publiko) {
+    "5/5 publikimi online"
+    & (Join-Path $PSScriptRoot 'release-online\publiko-release.ps1') -Zip $zip -Kanali $Kanali -Shenime $Shenime
+}
+"Gati per {0:N1} min: {1} (versioni {2})" -f ((Get-Date) - $t0).TotalMinutes, $sajti, $versioni
