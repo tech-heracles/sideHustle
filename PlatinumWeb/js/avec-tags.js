@@ -74,8 +74,11 @@
         each('li.dxm-tmpl', function (e) {
             set(e, 'avec-mi-hidden', !!e.querySelector('[id$="btnFiltra"], [id$="btnCollapseAll"], [id$="btnExpandAll"]'));
         });
+        // the Import buttons of the list pages are hidden (Import / Eksport has its own page), but on the Import
+        // page itself the same icon is its own "Importo" action, so it must stay (Vasili, 2026-12-03)
+        var faqeImporti = /(^|\/)Import\.aspx$/i.test(location.pathname);
         each('li.dxm-item', function (e) {
-            set(e, 'avec-mi-import', !!e.querySelector('img[src*="/menu/Import."]'));
+            set(e, 'avec-mi-import', !faqeImporti && !!e.querySelector('img[src*="/menu/Import."]'));
             set(e, 'avec-mi-arkiva', !!e.querySelector('img[src*="/menu/Arkiva"]'));
         });
         each('div.dxm-main[id$="ASPxMenu1"]', function (m) {
