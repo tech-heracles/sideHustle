@@ -71,14 +71,16 @@ në databazë pasi dokumentet janë futur në radhë (në të njëjtin transaksi
 | paymentMethod | `cash`, `card`, `bank_transfer`, `cheque`, `voucher`, `compensation`, `other` |
 | note | shënim i faturës |
 | discountType, discountValue | zbritja e faturës (`percent`/`value`), e aplikuar pas zbritjeve të rreshtave |
-| lines[] | `{ itemCode, description, qty, unitPrice (me TVSH), vatCode, discountType, discountValue, total (me TVSH, pas zbritjes së rreshtit) }` |
+| lines[] | `{ itemCode, description, qty, unitPrice (me TVSH), vatCode, vatPercent, discountType, discountValue, total (me TVSH, pas zbritjes së rreshtit) }` |
 | total | totali me TVSH pas të gjitha zbritjeve (për kthimin: shuma e kthyer) |
 | fiscal | `{ iic, fic, invoiceNumber, eic, invoiceType, link }` ose null |
 | nonFiscal | true kur shitja s'është fiskalizuar |
 | returnOf | për kthim: `{ source, sourceId }` e shitjes origjinale |
 | isFullReturn, reasonCode | për kthim |
 
-`vatCode` (easyPos): A = 0%, B = 20%, C = 0% (i përjashtuar), D = 10%, E = 6%, tjetër/bosh = 20%.
+`vatPercent` = përqindja e vërtetë e artikullit (p.sh. 21% nga janari 2027, që easyPos e fiskalizon ende si B). Kur
+mungon (rreshta të vjetër, ose kthime pa të), përdoret `vatCode` (easyPos): A = 0%, B = 20%, C = 0% (i përjashtuar),
+D = 10%, E = 6%, tjetër/bosh = 20%. Për një kthim pa TVSH në rresht merret TVSH-ja e rreshtit origjinal.
 
 ## 3. Regjistrimi në Accounting
 
@@ -96,7 +98,7 @@ në databazë pasi dokumentet janë futur në radhë (në të njëjtin transaksi
   (emri, NIPT, adresa, qyteti, llogaria si te PAKICE). `customerCode` → klienti me atë kod.
   Bosh → `PAKICE`.
 - **Artikulli**: `itemCode` (pa dallim shkronjash). **Magazina**: `locationCode`.
-- **TVSH**: shkronja → përqindja → `T_TAKSAT` i ndërmarrjes me atë përqindje. Çmimi ruhet pa TVSH.
+- **TVSH**: `vatPercent` (ose shkronja → përqindja) → `T_TAKSAT` i ndërmarrjes me atë përqindje. Çmimi ruhet pa TVSH.
   Zbritja e faturës shpërndahet proporcionalisht në rreshta; totali me TVSH = `total` i POS-it
   (diferenca e rrumbullakimit në rreshtin e fundit).
 - **Pagesa**: `cash` → arka e ndërmarrjes (T_BANKA LLOJARKABANKA = 0), mënyra 8, fatura e paguar;
