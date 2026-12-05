@@ -61,7 +61,7 @@ namespace PlatinumWeb
             string tokeni;
             try
             {
-                tokeni = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.MerrTokeninPos(lidhja);
+                tokeni = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.MerrTokeninPos(lidhja, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
             }
             catch (Exception ex)
             {

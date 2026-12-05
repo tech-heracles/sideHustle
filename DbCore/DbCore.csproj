@@ -717,6 +717,7 @@
     <Compile Include="DbListPagesat\Gjinia.cs" />
     <Compile Include="DbListPagesat\Months.cs" />
     <Compile Include="DbListPagesat\Utils.cs" />
+    <Compile Include="Integrimi\ShitjetPos.cs" />
     <Compile Include="IMBUtils\clsFunksione.cs" />
     <Compile Include="IMBUtils\Cache\SessionKeyUtils.cs" />
     <Compile Include="Email\clsMailSender.cs" />

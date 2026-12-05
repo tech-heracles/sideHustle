@@ -134,22 +134,22 @@ namespace DbCore.IMBUtils.Licencimi
                 return;
             try
             {
-                IReadOnlyList<LicencaAvec> licencat;
+                List<LidhjaPos> lidhjet;
                 try
                 {
-                    licencat = LicencatAvec.Merr();
+                    lidhjet = LicencatAvec.LidhjetTeDhenatBaze();
                 }
                 catch (Exception)
                 {
                     return;   // licencat logohen vete; pa to s'dihet ku te dergohet
                 }
-                foreach (LicencaAvec licenca in licencat)
+                foreach (LidhjaPos licenca in lidhjet)
                 {
-                    if (string.IsNullOrWhiteSpace(licenca.KodiNdermarrjes) || licenca.Kontrollo(DateTime.Now) != null)
+                    if (licenca.Licenca.Kontrollo(DateTime.Now) != null)
                         continue;
-                    GjendjaLokale g = gjendjet.GetOrAdd(licenca.Id, _ =>
+                    GjendjaLokale g = gjendjet.GetOrAdd(licenca.IdKompanie, _ =>
                     {
-                        log.Info($"Integrimi me Avec Manager: kompania {licenca.Emri} ({licenca.Id}), ndermarrja me kod \"{licenca.KodiNdermarrjes.Trim()}\"");
+                        log.Info($"Integrimi me POS: kompania {licenca.Emri} ({licenca.IdKompanie}), databaza {licenca.Licenca.Emri}, ndermarrja me kod \"{licenca.KodiNdermarrjes}\"");
                         return new GjendjaLokale();
                     });
                     if (DateTime.UtcNow < g.TjetraHere)
@@ -183,9 +183,16 @@ namespace DbCore.IMBUtils.Licencimi
 
         // ===================== Sinkronizimi i nje kompanie =====================
 
-        private static void Sinkronizo(LicencaAvec licenca, GjendjaLokale g)
+        // kompania POS e ciklit aktual (tabelat e gjendjes jane per ndermarrje + kompani)
+        [ThreadStatic] private static string kompania;
+
+        private static SqlParameter K(LidhjaPos l) => new SqlParameter("@k", l.IdKompanie);
+        private static SqlParameter K() => new SqlParameter("@k", kompania ?? "");
+
+        private static void Sinkronizo(LidhjaPos licenca, GjendjaLokale g)
         {
-            using (SqlConnection db = Hap(licenca))
+            kompania = licenca.IdKompanie;
+            using (SqlConnection db = Hap(licenca.Licenca))
             {
                 if (db == null)
                 {
@@ -209,10 +216,10 @@ namespace DbCore.IMBUtils.Licencimi
 
                 // versioni para leximit: ndryshimet pas tij do merren perseri ne ciklin tjeter (dergimi eshte idempotent)
                 var rreshti = Lexo(db, @"SELECT Versioni = CHANGE_TRACKING_CURRENT_VERSION(), s.IDKOMPANIE, s.VERSIONI, s.KERKOHETPLOT, s.DTKONTROLLPLOT
-FROM (SELECT 1 AS x) d LEFT JOIN dbo.T_INTEGRIM_FIREBASE s ON s.IDNDERMARJE = @nd", null, P(nd))[0];
+FROM (SELECT 1 AS x) d LEFT JOIN dbo.T_INTEGRIM_FIREBASE s ON s.IDNDERMARJE = @nd AND s.IDKOMPANIE = @k", null, P(nd), K(licenca))[0];
                 long versioni = Convert.ToInt64(rreshti["Versioni"] ?? 0L);
                 long? iFundit = rreshti["VERSIONI"] == null ? (long?)null : Convert.ToInt64(rreshti["VERSIONI"]);
-                bool plote = rreshti["IDKOMPANIE"] == null || !string.Equals((string)rreshti["IDKOMPANIE"], licenca.Id, StringComparison.Ordinal)
+                bool plote = rreshti["IDKOMPANIE"] == null
                     || true.Equals(rreshti["KERKOHETPLOT"]) || iFundit == null;
                 DateTime? kontrolli = rreshti["DTKONTROLLPLOT"] as DateTime?;
                 bool kontrollPlot = kontrolli == null || DateTime.Now - kontrolli.Value > KontrollPlotCdo || kontrolli.Value.Date != DateTime.Today;
@@ -225,8 +232,8 @@ FROM (SELECT 1 AS x) d LEFT JOIN dbo.T_INTEGRIM_FIREBASE s ON s.IDNDERMARJE = @n
                 // Sync i plote per te njejten kompani Firebase, kur dihet cfare eshte derguar (T_INTEGRIM_FIREBASE_DOK):
                 // llogariten te gjitha dokumentet por dergohen vetem diferencat dhe fshirjet, pa rishkruar ne Firebase ato qe
                 // jane njesoj. Rishkrim i plote (me pastrim) vetem ne lidhjen e pare ose kur ndryshon kompania.
-                bool rishkrim = plote && (rreshti["IDKOMPANIE"] == null || !string.Equals((string)rreshti["IDKOMPANIE"], licenca.Id, StringComparison.Ordinal)
-                    || Lexo(db, "SELECT TOP (1) 1 AS x FROM dbo.T_INTEGRIM_FIREBASE_DOK WHERE IDNDERMARJE = @nd", null, P(nd)).Count == 0);
+                bool rishkrim = plote && (rreshti["IDKOMPANIE"] == null
+                    || Lexo(db, "SELECT TOP (1) 1 AS x FROM dbo.T_INTEGRIM_FIREBASE_DOK WHERE IDNDERMARJE = @nd AND IDKOMPANIE = @k", null, P(nd), K(licenca)).Count == 0);
 
                 // Pa thirrje "state": nese Manager e ka pauzuar, push-i i pare kthen 409 pa shkruar asgje
                 try
@@ -250,7 +257,7 @@ FROM (SELECT 1 AS x) d LEFT JOIN dbo.T_INTEGRIM_FIREBASE s ON s.IDNDERMARJE = @n
             }
         }
 
-private static void SyncPlote(SqlConnection db, LicencaAvec licenca, decimal nd, long versioni)
+private static void SyncPlote(SqlConnection db, LidhjaPos licenca, decimal nd, long versioni)
         {
             var koha = DateTime.Now;
             long maxFshirje = MaxFshirje(db, nd);
@@ -280,12 +287,12 @@ private static void SyncPlote(SqlConnection db, LicencaAvec licenca, decimal nd,
             EntitetetOk(db, nd, koha);
             Exec(db, @"
 MERGE dbo.T_INTEGRIM_FIREBASE AS t
-USING (SELECT @nd AS IDNDERMARJE) s ON t.IDNDERMARJE = s.IDNDERMARJE
-WHEN MATCHED THEN UPDATE SET IDKOMPANIE = @k, VERSIONI = @v, KERKOHETPLOT = 0, DTSYNCPLOT = @t, DTSYNCFUNDIT = @t, DTKONTROLLPLOT = @t, GABIMI = NULL, DTGABIMI = NULL
-WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, IDKOMPANIE, VERSIONI, KERKOHETPLOT, DTSYNCPLOT, DTSYNCFUNDIT, DTKONTROLLPLOT)
-     VALUES (@nd, @k, @v, 0, @t, @t, @t);
-DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f;",
-                P(nd), new SqlParameter("@k", licenca.Id), new SqlParameter("@v", versioni), new SqlParameter("@t", koha),
+USING (SELECT @nd AS IDNDERMARJE, @k AS IDKOMPANIE) s ON t.IDNDERMARJE = s.IDNDERMARJE AND t.IDKOMPANIE = s.IDKOMPANIE
+WHEN MATCHED THEN UPDATE SET VERSIONI = @v, KERKOHETPLOT = 0, DTSYNCPLOT = @t, DTSYNCFUNDIT = @t, DTKONTROLLPLOT = @t, GABIMI = NULL, DTGABIMI = NULL, FSHIRJAFUNDIT = @f
+WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, IDKOMPANIE, VERSIONI, KERKOHETPLOT, DTSYNCPLOT, DTSYNCFUNDIT, DTKONTROLLPLOT, FSHIRJAFUNDIT)
+     VALUES (@nd, @k, @v, 0, @t, @t, @t, @f);
+" + SqlPastroFshirjet,
+                P(nd), K(licenca), new SqlParameter("@v", versioni), new SqlParameter("@t", koha),
                 new SqlParameter("@f", maxFshirje));
             log.Info($"{licenca.Emri}: sync i plote ne {(DateTime.Now - koha).TotalSeconds:0} s, " + string.Join(", ", gjithe.Select(kv => kv.Key + " " + kv.Value.Count)));
         }
@@ -294,7 +301,7 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
         /// Dergon pjesen e mbetur (dokumente + fshirje) dhe mbyll entitetin (SYNC_META) ne te njejten thirrje; nese Manager
         /// nuk e njeh "finish" brenda upsert-it (version i vjeter), dergohet me vete.
         /// </summary>
-        private static void DergoMbylljen(LicencaAvec licenca, string entiteti, string run, List<Dok> copa, List<string> fshire,
+        private static void DergoMbylljen(LidhjaPos licenca, string entiteti, string run, List<Dok> copa, List<string> fshire,
             List<Dok> derguar, JObject mbyllja)
         {
             int iFshirjes = 0;
@@ -325,7 +332,7 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
         }
 
         /// <summary>Dergon copen (nese ka) dhe e kalon te lista e te derguarave pa te dhenat (vetem kodi/burimi/hash).</summary>
-        private static void DergoCopen(LicencaAvec licenca, string entiteti, string run, List<Dok> copa, List<Dok> derguar)
+        private static void DergoCopen(LidhjaPos licenca, string entiteti, string run, List<Dok> copa, List<Dok> derguar)
         {
             if (copa.Count == 0)
                 return;
@@ -336,7 +343,7 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
             copa.Clear();
         }
 
-        private static void SyncNdryshimet(SqlConnection db, LicencaAvec licenca, decimal nd, long iFundit, long versioni, bool kontrollPlot,
+        private static void SyncNdryshimet(SqlConnection db, LidhjaPos licenca, decimal nd, long iFundit, long versioni, bool kontrollPlot,
             bool syncPlote)
         {
             var koha = DateTime.Now;
@@ -358,10 +365,10 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
             if (n.TeGjitheArtikujt || n.Artikujt.Count > 0)
                 Entitet(db, nd, "ITEM", () => DergoDiferencat(db, licenca, nd, "ITEM", n.TeGjitheArtikujt ? null : n.Artikujt, permbledhje));
 
-            Exec(db, @"UPDATE dbo.T_INTEGRIM_FIREBASE SET VERSIONI = @v, DTSYNCFUNDIT = @t, GABIMI = NULL, DTGABIMI = NULL"
-                     + (kontrollPlot ? ", DTKONTROLLPLOT = @t" : "") + (syncPlote ? ", KERKOHETPLOT = 0, DTSYNCPLOT = @t" : "") + @" WHERE IDNDERMARJE = @nd;
-DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f;",
-                P(nd), new SqlParameter("@v", versioni), new SqlParameter("@t", koha), new SqlParameter("@f", n.MaxFshirje));
+            Exec(db, @"UPDATE dbo.T_INTEGRIM_FIREBASE SET VERSIONI = @v, DTSYNCFUNDIT = @t, GABIMI = NULL, DTGABIMI = NULL, FSHIRJAFUNDIT = @f"
+                     + (kontrollPlot ? ", DTKONTROLLPLOT = @t" : "") + (syncPlote ? ", KERKOHETPLOT = 0, DTSYNCPLOT = @t" : "") + @" WHERE IDNDERMARJE = @nd AND IDKOMPANIE = @k;
+" + SqlPastroFshirjet,
+                P(nd), K(licenca), new SqlParameter("@v", versioni), new SqlParameter("@t", koha), new SqlParameter("@f", n.MaxFshirje));
             EntitetetOk(db, nd, koha);
             if (permbledhje.Count > 0)
                 log.Info($"{licenca.Emri}: {(syncPlote ? "sync i plote (diferencat)" : kontrollPlot ? "kontroll ditor" : "ndryshime")}: {string.Join(", ", permbledhje)}");
@@ -371,7 +378,7 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
         /// Llogarit dokumentet e entitetit (te gjitha, ose vetem per kodet e dhena), i krahason me ato te derguara here e fundit
         /// dhe dergon vetem te rejat/ndryshuarat dhe fshirjet.
         /// </summary>
-        private static void DergoDiferencat(SqlConnection db, LicencaAvec licenca, decimal nd, string entiteti, HashSet<string> kodet, List<string> permbledhje)
+        private static void DergoDiferencat(SqlConnection db, LidhjaPos licenca, decimal nd, string entiteti, HashSet<string> kodet, List<string> permbledhje)
         {
             if (kodet != null)
                 MbushKodet(db, kodet);
@@ -420,10 +427,10 @@ DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd AND ID <= @f
                 {
                     Exec(db, @"IF OBJECT_ID('dbo.T_INTEGRIM_FIREBASE_ENTITET', 'U') IS NOT NULL
 BEGIN
-    UPDATE dbo.T_INTEGRIM_FIREBASE_ENTITET SET GABIMI = LEFT(@m, 2000), DTGABIMI = GETDATE() WHERE IDNDERMARJE = @nd AND ENTITETI = @e;
+    UPDATE dbo.T_INTEGRIM_FIREBASE_ENTITET SET GABIMI = LEFT(@m, 2000), DTGABIMI = GETDATE() WHERE IDNDERMARJE = @nd AND IDKOMPANIE = @k AND ENTITETI = @e;
     IF @@ROWCOUNT = 0
-        INSERT dbo.T_INTEGRIM_FIREBASE_ENTITET (IDNDERMARJE, ENTITETI, GABIMI, DTGABIMI) VALUES (@nd, @e, LEFT(@m, 2000), GETDATE());
-END", P(nd), new SqlParameter("@e", entiteti), new SqlParameter("@m", ex.Message ?? ""));
+        INSERT dbo.T_INTEGRIM_FIREBASE_ENTITET (IDNDERMARJE, IDKOMPANIE, ENTITETI, GABIMI, DTGABIMI) VALUES (@nd, @k, @e, LEFT(@m, 2000), GETDATE());
+END", P(nd), K(), new SqlParameter("@e", entiteti), new SqlParameter("@m", ex.Message ?? ""));
                 }
                 catch (Exception ex2)
                 {
@@ -438,9 +445,9 @@ END", P(nd), new SqlParameter("@e", entiteti), new SqlParameter("@m", ex.Message
         {
             Exec(db, @"IF OBJECT_ID('dbo.T_INTEGRIM_FIREBASE_ENTITET', 'U') IS NOT NULL
 MERGE dbo.T_INTEGRIM_FIREBASE_ENTITET AS t
-USING (VALUES ('ITEM'), ('CUSTOMER'), ('LOCATION'), ('ITEM_CATEGORY'), ('ITEM_GROUP')) s(E) ON t.IDNDERMARJE = @nd AND t.ENTITETI = s.E
+USING (VALUES ('ITEM'), ('CUSTOMER'), ('LOCATION'), ('ITEM_CATEGORY'), ('ITEM_GROUP')) s(E) ON t.IDNDERMARJE = @nd AND t.IDKOMPANIE = @k AND t.ENTITETI = s.E
 WHEN MATCHED THEN UPDATE SET DTSYNC = @t, GABIMI = NULL, DTGABIMI = NULL
-WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, ENTITETI, DTSYNC) VALUES (@nd, s.E, @t);", P(nd), new SqlParameter("@t", koha));
+WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, IDKOMPANIE, ENTITETI, DTSYNC) VALUES (@nd, @k, s.E, @t);", P(nd), K(), new SqlParameter("@t", koha));
         }
 
         // ===================== Leximet nga databaza =====================
@@ -465,7 +472,7 @@ WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, ENTITETI, DTSYNC) VALUES (@nd, s.E, @
             Convert.ToInt32(Lexo(db, @"SELECT ok = CASE WHEN OBJECT_ID('dbo.T_INTEGRIM_FIREBASE', 'U') IS NOT NULL
     AND EXISTS (SELECT 1 FROM sys.change_tracking_databases WHERE database_id = DB_ID()) THEN 1 ELSE 0 END", null)[0]["ok"]) == 1;
 
-        private static decimal? Ndermarrja(SqlConnection db, LicencaAvec licenca, GjendjaLokale g)
+        private static decimal? Ndermarrja(SqlConnection db, LidhjaPos licenca, GjendjaLokale g)
         {
             string kodi = licenca.KodiNdermarrjes.Trim();
             if (g.IdNderm != null && g.KodiNderm == kodi && DateTime.UtcNow - g.IdNdermMe < TimeSpan.FromMinutes(5))
@@ -505,6 +512,7 @@ WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, ENTITETI, DTSYNC) VALUES (@nd, s.E, @
             {
                 cmd.Parameters.Add(P(nd));
                 cmd.Parameters.Add(new SqlParameter("@last", SqlDbType.BigInt) { Value = iFundit });
+                cmd.Parameters.Add(K());
                 using (SqlDataReader r = cmd.ExecuteReader())
                 {
                     while (r.Read())
@@ -606,12 +614,13 @@ WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, ENTITETI, DTSYNC) VALUES (@nd, s.E, @
         private static Dictionary<string, byte[]> LexoDok(SqlConnection db, decimal nd, string entiteti, bool vetemKodet)
         {
             var rez = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-            string sql = "SELECT d.KODI, d.HASH FROM dbo.T_INTEGRIM_FIREBASE_DOK d WHERE d.IDNDERMARJE = @nd AND d.ENTITETI = @e"
+            string sql = "SELECT d.KODI, d.HASH FROM dbo.T_INTEGRIM_FIREBASE_DOK d WHERE d.IDNDERMARJE = @nd AND d.IDKOMPANIE = @k AND d.ENTITETI = @e"
                          + (vetemKodet ? " AND d.KODI IN (SELECT KODI FROM #kode)" : "");
             using (var cmd = new SqlCommand(sql, db) { CommandTimeout = 120 })
             {
                 cmd.Parameters.Add(P(nd));
                 cmd.Parameters.Add(new SqlParameter("@e", entiteti));
+                cmd.Parameters.Add(K());
                 using (SqlDataReader r = cmd.ExecuteReader())
                     while (r.Read())
                         rez[r.GetString(0)] = (byte[])r[1];
@@ -623,15 +632,16 @@ WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, ENTITETI, DTSYNC) VALUES (@nd, s.E, @
         {
             using (var tx = db.BeginTransaction())
             {
-                using (var cmd = new SqlCommand("DELETE FROM dbo.T_INTEGRIM_FIREBASE_DOK WHERE IDNDERMARJE = @nd", db, tx) { CommandTimeout = 300 })
+                using (var cmd = new SqlCommand("DELETE FROM dbo.T_INTEGRIM_FIREBASE_DOK WHERE IDNDERMARJE = @nd AND IDKOMPANIE = @k", db, tx) { CommandTimeout = 300 })
                 {
                     cmd.Parameters.Add(P(nd));
+                    cmd.Parameters.Add(K());
                     cmd.ExecuteNonQuery();
                 }
                 var tabela = TabelaDok();
                 foreach (var kv in gjithe)
                     foreach (Dok d in kv.Value)
-                        tabela.Rows.Add(nd, kv.Key, d.Kodi, (object)d.IdBurimi ?? DBNull.Value, d.Hash, DateTime.Now);
+                        tabela.Rows.Add(nd, kompania, kv.Key, d.Kodi, (object)d.IdBurimi ?? DBNull.Value, d.Hash, DateTime.Now);
                 using (var bulk = new SqlBulkCopy(db, SqlBulkCopyOptions.Default, tx) { DestinationTableName = "dbo.T_INTEGRIM_FIREBASE_DOK", BulkCopyTimeout = 300 })
                 {
                     foreach (DataColumn c in tabela.Columns)
@@ -645,14 +655,14 @@ WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, ENTITETI, DTSYNC) VALUES (@nd, s.E, @
         private static void NdryshoDok(SqlConnection db, decimal nd, string entiteti, List<Dok> ndryshuar, List<string> fshire)
         {
             Exec(db, @"IF OBJECT_ID('tempdb..#dok') IS NULL
-    CREATE TABLE #dok (IDNDERMARJE numeric(18,0), ENTITETI varchar(20) COLLATE DATABASE_DEFAULT, KODI nvarchar(200) COLLATE DATABASE_DEFAULT,
+    CREATE TABLE #dok (IDNDERMARJE numeric(18,0), IDKOMPANIE nvarchar(200) COLLATE DATABASE_DEFAULT, ENTITETI varchar(20) COLLATE DATABASE_DEFAULT, KODI nvarchar(200) COLLATE DATABASE_DEFAULT,
                        IDBURIMI numeric(18,0) NULL, HASH binary(32) NULL, DTDERGIMI datetime);
 ELSE TRUNCATE TABLE #dok;");
             var tabela = TabelaDok();
             foreach (Dok d in ndryshuar)
-                tabela.Rows.Add(nd, entiteti, d.Kodi, (object)d.IdBurimi ?? DBNull.Value, d.Hash, DateTime.Now);
+                tabela.Rows.Add(nd, kompania, entiteti, d.Kodi, (object)d.IdBurimi ?? DBNull.Value, d.Hash, DateTime.Now);
             foreach (string k in fshire)
-                tabela.Rows.Add(nd, entiteti, k, DBNull.Value, DBNull.Value, DateTime.Now);   // HASH NULL = fshihet
+                tabela.Rows.Add(nd, kompania, entiteti, k, DBNull.Value, DBNull.Value, DateTime.Now);   // HASH NULL = fshihet
             using (var bulk = new SqlBulkCopy(db) { DestinationTableName = "#dok", BulkCopyTimeout = 300 })
             {
                 foreach (DataColumn c in tabela.Columns)
@@ -660,18 +670,19 @@ ELSE TRUNCATE TABLE #dok;");
                 bulk.WriteToServer(tabela);
             }
             Exec(db, @"
-DELETE d FROM dbo.T_INTEGRIM_FIREBASE_DOK d JOIN #dok x ON x.IDNDERMARJE = d.IDNDERMARJE AND x.ENTITETI = d.ENTITETI AND x.KODI = d.KODI WHERE x.HASH IS NULL;
+DELETE d FROM dbo.T_INTEGRIM_FIREBASE_DOK d JOIN #dok x ON x.IDNDERMARJE = d.IDNDERMARJE AND x.IDKOMPANIE = d.IDKOMPANIE AND x.ENTITETI = d.ENTITETI AND x.KODI = d.KODI WHERE x.HASH IS NULL;
 UPDATE d SET IDBURIMI = x.IDBURIMI, HASH = x.HASH, DTDERGIMI = x.DTDERGIMI
-FROM dbo.T_INTEGRIM_FIREBASE_DOK d JOIN #dok x ON x.IDNDERMARJE = d.IDNDERMARJE AND x.ENTITETI = d.ENTITETI AND x.KODI = d.KODI WHERE x.HASH IS NOT NULL;
-INSERT dbo.T_INTEGRIM_FIREBASE_DOK (IDNDERMARJE, ENTITETI, KODI, IDBURIMI, HASH, DTDERGIMI)
-SELECT x.IDNDERMARJE, x.ENTITETI, x.KODI, x.IDBURIMI, x.HASH, x.DTDERGIMI FROM #dok x
-WHERE x.HASH IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.T_INTEGRIM_FIREBASE_DOK d WHERE d.IDNDERMARJE = x.IDNDERMARJE AND d.ENTITETI = x.ENTITETI AND d.KODI = x.KODI);");
+FROM dbo.T_INTEGRIM_FIREBASE_DOK d JOIN #dok x ON x.IDNDERMARJE = d.IDNDERMARJE AND x.IDKOMPANIE = d.IDKOMPANIE AND x.ENTITETI = d.ENTITETI AND x.KODI = d.KODI WHERE x.HASH IS NOT NULL;
+INSERT dbo.T_INTEGRIM_FIREBASE_DOK (IDNDERMARJE, IDKOMPANIE, ENTITETI, KODI, IDBURIMI, HASH, DTDERGIMI)
+SELECT x.IDNDERMARJE, x.IDKOMPANIE, x.ENTITETI, x.KODI, x.IDBURIMI, x.HASH, x.DTDERGIMI FROM #dok x
+WHERE x.HASH IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.T_INTEGRIM_FIREBASE_DOK d WHERE d.IDNDERMARJE = x.IDNDERMARJE AND d.IDKOMPANIE = x.IDKOMPANIE AND d.ENTITETI = x.ENTITETI AND d.KODI = x.KODI);");
         }
 
         private static DataTable TabelaDok()
         {
             var t = new DataTable();
             t.Columns.Add("IDNDERMARJE", typeof(decimal));
+            t.Columns.Add("IDKOMPANIE", typeof(string));
             t.Columns.Add("ENTITETI", typeof(string));
             t.Columns.Add("KODI", typeof(string));
             t.Columns.Add("IDBURIMI", typeof(decimal));
@@ -680,18 +691,18 @@ WHERE x.HASH IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.T_INTEGRIM_FIREBASE_D
             return t;
         }
 
-        private static void RuajGabimin(LicencaAvec licenca, GjendjaLokale g, string mesazhi)
+        private static void RuajGabimin(LidhjaPos licenca, GjendjaLokale g, string mesazhi)
         {
             if (g.IdNderm == null)
                 return;
             try
             {
-                using (SqlConnection db = Hap(licenca))
+                using (SqlConnection db = Hap(licenca.Licenca))
                 {
                     if (db == null || !KaInfrastrukture(db))
                         return;
-                    Exec(db, "UPDATE dbo.T_INTEGRIM_FIREBASE SET GABIMI = LEFT(@m, 2000), DTGABIMI = GETDATE() WHERE IDNDERMARJE = @nd",
-                        P(g.IdNderm.Value), new SqlParameter("@m", mesazhi ?? ""));
+                    Exec(db, "UPDATE dbo.T_INTEGRIM_FIREBASE SET GABIMI = LEFT(@m, 2000), DTGABIMI = GETDATE() WHERE IDNDERMARJE = @nd AND IDKOMPANIE = @k",
+                        P(g.IdNderm.Value), K(licenca), new SqlParameter("@m", mesazhi ?? ""));
                 }
             }
             catch (Exception ex)
@@ -703,42 +714,62 @@ WHERE x.HASH IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.T_INTEGRIM_FIREBASE_D
         // ===================== Per faqen e integrimit =====================
 
         /// <summary>
-        /// Gjendja e integrimit per ndermarrjen ku ka hyre perdoruesi. Aktiv = kjo eshte ndermarrja qe Manager ka vendosur per
-        /// kompanine e kesaj lidhjeje. Nuk hedh gabime (perdoret edhe ne krye te faqes).
+        /// Lidhja e te dhenave baze per ndermarrjen e dhene te kesaj databaze (kodi i saj = masterData.companyCode e nje
+        /// kompanie POS). Kur s'ka, kthen null dhe ne <paramref name="teLidhjes"/> lidhjet e databazes (per mesazhin).
+        /// </summary>
+        public static LidhjaPos LidhjaPerNdermarrjen(string emriLidhjes, decimal idNdermarrje, out List<LidhjaPos> teLidhjes)
+        {
+            teLidhjes = LicencatAvec.LidhjetSipasLidhjes(emriLidhjes);
+            if (teLidhjes.Count == 0)
+                return null;
+            using (var db = new SqlConnection(ConnectionStringsManager.Instance.GetConnectionString(emriLidhjes)))
+            {
+                db.Open();
+                var nderm = Lexo(db, "SELECT KODI = LTRIM(RTRIM(NDERMARJEKODI)) FROM dbo.T_NDERMARJE WHERE IDNDERMARJE = @nd", null, P(idNdermarrje));
+                string kodi = nderm.Count == 1 ? Convert.ToString(nderm[0]["KODI"]) : null;
+                return kodi == null ? null : teLidhjes.FirstOrDefault(l => string.Equals(l.KodiNdermarrjes, kodi, StringComparison.OrdinalIgnoreCase));
+            }
+        }
+
+        /// <summary>
+        /// Gjendja e integrimit per ndermarrjen ku ka hyre perdoruesi. Aktiv = kjo ndermarrje u jep te dhenat baze nje
+        /// kompanie POS. Nuk hedh gabime (perdoret edhe ne krye te faqes).
         /// </summary>
         public static GjendjaIntegrimit MerrGjendjen(string emriLidhjes, decimal idNdermarrje)
         {
             var gj = new GjendjaIntegrimit();
             try
             {
-                LicencaAvec licenca = LicencatAvec.GjejSipasLidhjes(emriLidhjes);
-                if (licenca == null)
+                LidhjaPos lidhja = LidhjaPerNdermarrjen(emriLidhjes, idNdermarrje, out List<LidhjaPos> teLidhjes);
+                if (teLidhjes.Count == 0)
                     return gj;
-                gj.IdKompanie = licenca.Id;
-                gj.EmriKompanise = licenca.Emri;
-                gj.KodiNeManager = licenca.KodiNdermarrjes?.Trim();
-                if (string.IsNullOrEmpty(gj.KodiNeManager))
+                if (lidhja == null)
+                {
+                    gj.IdKompanie = teLidhjes[0].IdKompanie;
+                    gj.EmriKompanise = teLidhjes[0].Emri;
+                    gj.KodiNeManager = teLidhjes[0].KodiNdermarrjes;
                     return gj;
+                }
+                gj.IdKompanie = lidhja.IdKompanie;
+                gj.EmriKompanise = lidhja.Emri;
+                gj.KodiNeManager = lidhja.KodiNdermarrjes;
+                gj.Aktiv = true;
                 using (var db = new SqlConnection(ConnectionStringsManager.Instance.GetConnectionString(emriLidhjes)))
                 {
                     db.Open();
-                    var nderm = Lexo(db, "SELECT KODI = LTRIM(RTRIM(NDERMARJEKODI)) FROM dbo.T_NDERMARJE WHERE IDNDERMARJE = @nd", null, P(idNdermarrje));
-                    gj.Aktiv = nderm.Count == 1 && string.Equals(Convert.ToString(nderm[0]["KODI"]), gj.KodiNeManager, StringComparison.OrdinalIgnoreCase);
-                    if (!gj.Aktiv)
-                        return gj;
                     if (!KaInfrastrukture(db))
                     {
                         gj.MungonInfrastruktura = true;
                         return gj;
                     }
-                    var s = Lexo(db, @"SELECT s.*, Versioni = CHANGE_TRACKING_CURRENT_VERSION() FROM dbo.T_INTEGRIM_FIREBASE s WHERE s.IDNDERMARJE = @nd", null, P(idNdermarrje));
+                    var k = new SqlParameter("@k", lidhja.IdKompanie);
+                    var s = Lexo(db, @"SELECT s.*, Versioni = CHANGE_TRACKING_CURRENT_VERSION() FROM dbo.T_INTEGRIM_FIREBASE s WHERE s.IDNDERMARJE = @nd AND s.IDKOMPANIE = @k", null, P(idNdermarrje), k);
                     if (s.Count == 1)
                     {
                         var r = s[0];
-                        bool kjoKompani = string.Equals(r["IDKOMPANIE"] as string, licenca.Id, StringComparison.Ordinal);
-                        gj.SyncPlote = kjoKompani ? r["DTSYNCPLOT"] as DateTime? : null;
-                        gj.SyncFundit = kjoKompani ? r["DTSYNCFUNDIT"] as DateTime? : null;
-                        gj.KerkohetPlote = true.Equals(r["KERKOHETPLOT"]) || !kjoKompani;
+                        gj.SyncPlote = r["DTSYNCPLOT"] as DateTime?;
+                        gj.SyncFundit = r["DTSYNCFUNDIT"] as DateTime?;
+                        gj.KerkohetPlote = true.Equals(r["KERKOHETPLOT"]);
                         gj.Gabimi = r["GABIMI"] as string;
                         gj.DtGabimi = r["DTGABIMI"] as DateTime?;
                         gj.KaNdryshimeNePritje = r["VERSIONI"] == null || Convert.ToInt64(r["Versioni"] ?? 0L) != Convert.ToInt64(r["VERSIONI"]);
@@ -746,13 +777,12 @@ WHERE x.HASH IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.T_INTEGRIM_FIREBASE_D
                     else
                         gj.KerkohetPlote = true;
 
-                    bool kaEntitete = Convert.ToInt32(Lexo(db, "SELECT k = CASE WHEN OBJECT_ID('dbo.T_INTEGRIM_FIREBASE_ENTITET', 'U') IS NULL THEN 0 ELSE 1 END", null)[0]["k"]) == 1;
-                    var entitetet = Lexo(db, @"SELECT e.E, Dok = (SELECT COUNT(*) FROM dbo.T_INTEGRIM_FIREBASE_DOK d WHERE d.IDNDERMARJE = @nd AND d.ENTITETI = e.E),
-    " + (kaEntitete ? "x.DTSYNC, x.GABIMI, x.DTGABIMI" : "DTSYNC = CAST(NULL AS datetime), GABIMI = CAST(NULL AS nvarchar(10)), DTGABIMI = CAST(NULL AS datetime)") + @"
+                    var entitetet = Lexo(db, @"SELECT e.E, Dok = (SELECT COUNT(*) FROM dbo.T_INTEGRIM_FIREBASE_DOK d WHERE d.IDNDERMARJE = @nd AND d.IDKOMPANIE = @k AND d.ENTITETI = e.E),
+    x.DTSYNC, x.GABIMI, x.DTGABIMI
 FROM (VALUES (1, 'ITEM'), (2, 'CUSTOMER'), (3, 'LOCATION'), (4, 'ITEM_CATEGORY'), (5, 'ITEM_GROUP')) e(R, E)
-" + (kaEntitete ? @"OUTER APPLY (SELECT TOP 1 t.DTSYNC, t.GABIMI, t.DTGABIMI FROM dbo.T_INTEGRIM_FIREBASE_ENTITET t
-             WHERE t.IDNDERMARJE = @nd AND t.ENTITETI = e.E) x" : "") + @"
-ORDER BY e.R", null, P(idNdermarrje));
+OUTER APPLY (SELECT TOP 1 t.DTSYNC, t.GABIMI, t.DTGABIMI FROM dbo.T_INTEGRIM_FIREBASE_ENTITET t
+             WHERE t.IDNDERMARJE = @nd AND t.IDKOMPANIE = @k AND t.ENTITETI = e.E) x
+ORDER BY e.R", null, P(idNdermarrje), new SqlParameter("@k", lidhja.IdKompanie));
                     foreach (var e in entitetet)
                         gj.Entitetet.Add(new GjendjaEntitetit
                         {
@@ -764,7 +794,7 @@ ORDER BY e.R", null, P(idNdermarrje));
                             DtGabimi = e["DTGABIMI"] as DateTime?,
                         });
                 }
-                if (gjendjet.TryGetValue(licenca.Id, out GjendjaLokale g))
+                if (gjendjet.TryGetValue(lidhja.IdKompanie, out GjendjaLokale g))
                 {
                     gj.PauzuarNgaManager = g.Aktivizuar == false;
                     if (g.Gabimi != null)
@@ -782,27 +812,29 @@ ORDER BY e.R", null, P(idNdermarrje));
         }
 
         /// <summary>
-        /// Faqet e AVEC OPERATIONS hapen vetem per ndermarrjen e lidhur me POS-in (kodi qe eshte zgjedhur per kompanine e
-        /// kesaj lidhjeje). Kthen null kur faqja hapet, perndryshe titullin dhe arsyen per perdoruesin.
+        /// Faqet e AVEC OPERATIONS hapen vetem per nje ndermarrje qe u jep te dhenat baze nje kompanie POS te kesaj
+        /// databaze. Kthen null kur faqja hapet, perndryshe titullin dhe arsyen per perdoruesin.
         /// </summary>
         public static (string Titulli, string Arsyeja)? ArsyejaPaQasje(string emriLidhjes, decimal idNdermarrje)
         {
             const string kontakt = " Për ta ndryshuar, kontaktoni AVEC.";
             LicencaAvec licenca;
+            List<LidhjaPos> teLidhjes;
             try
             {
                 licenca = LicencatAvec.GjejSipasLidhjes(emriLidhjes);
+                teLidhjes = licenca == null ? new List<LidhjaPos>() : LicencatAvec.LidhjetSipasLidhjes(emriLidhjes);
             }
             catch (Exception ex)
             {
                 log.Warn(ex, "Licenca per AVEC OPERATIONS nuk u lexua");
                 licenca = null;
+                teLidhjes = new List<LidhjaPos>();
             }
             if (licenca == null)
                 return ("AVEC OPERATIONS nuk është aktiv për këtë kompani",
                     "Faqet e AVEC OPERATIONS (POS-i) hapen vetëm kur databaza e kompanisë është e lidhur me AVEC POS. Kjo kompani nuk ka ende këtë lidhje." + kontakt);
-            string kodi = licenca.KodiNdermarrjes?.Trim();
-            if (string.IsNullOrEmpty(kodi))
+            if (teLidhjes.Count == 0)
                 return ("Nuk është zgjedhur ndërmarrja për POS-in",
                     $"Kompania \"{licenca.Emri}\" është e lidhur me AVEC POS, por ende nuk është zgjedhur se cila ndërmarrje i dërgon artikujt, klientët dhe çmimet në arka. Faqet e AVEC OPERATIONS hapen vetëm për atë ndërmarrje." + kontakt);
             try
@@ -810,18 +842,24 @@ ORDER BY e.R", null, P(idNdermarrje));
                 using (var db = new SqlConnection(ConnectionStringsManager.Instance.GetConnectionString(emriLidhjes)))
                 {
                     db.Open();
-                    var r = Lexo(db, @"SELECT KODI = LTRIM(RTRIM(n.NDERMARJEKODI)), EMRI = n.NDERMARJEPERSHK,
-       EMRIPOS = (SELECT TOP (1) p.NDERMARJEPERSHK FROM dbo.T_NDERMARJE p WHERE p.IDSTATUSDOK <> 2 AND LTRIM(RTRIM(p.NDERMARJEKODI)) = @k)
-FROM dbo.T_NDERMARJE n WHERE n.IDNDERMARJE = @nd", null, P(idNdermarrje), new SqlParameter("@k", kodi));
+                    var r = Lexo(db, @"SELECT KODI = LTRIM(RTRIM(n.NDERMARJEKODI)), EMRI = n.NDERMARJEPERSHK
+FROM dbo.T_NDERMARJE n WHERE n.IDNDERMARJE = @nd", null, P(idNdermarrje));
                     string kjo = r.Count == 1 ? Convert.ToString(r[0]["KODI"]) : null;
-                    if (string.Equals(kjo, kodi, StringComparison.OrdinalIgnoreCase))
+                    if (teLidhjes.Any(l => string.Equals(kjo, l.KodiNdermarrjes, StringComparison.OrdinalIgnoreCase)))
                         return null;
-                    string emriPos = r.Count == 1 ? Convert.ToString(r[0]["EMRIPOS"]) : null;
-                    string ePos = string.IsNullOrWhiteSpace(emriPos) ? $"me kod \"{kodi}\"" : $"\"{emriPos.Trim()}\" (kodi {kodi})";
+                    var emrat = new List<string>();
+                    foreach (string kodi in teLidhjes.Select(l => l.KodiNdermarrjes).Distinct(StringComparer.OrdinalIgnoreCase))
+                    {
+                        var p = Lexo(db, "SELECT TOP (1) EMRI = NDERMARJEPERSHK FROM dbo.T_NDERMARJE WHERE IDSTATUSDOK <> 2 AND LTRIM(RTRIM(NDERMARJEKODI)) = @k",
+                            null, new SqlParameter("@k", kodi));
+                        string emri = p.Count == 1 ? Convert.ToString(p[0]["EMRI"])?.Trim() : null;
+                        emrat.Add(string.IsNullOrWhiteSpace(emri) ? $"me kod \"{kodi}\"" : $"\"{emri}\" (kodi {kodi})");
+                    }
+                    string ePos = string.Join(", ", emrat);
                     string kjoEmri = r.Count == 1 ? $"\"{Convert.ToString(r[0]["EMRI"])?.Trim()}\" (kodi {kjo})" : "aktuale";
                     return ("Kjo ndërmarrje nuk është e lidhur me POS-in",
-                        $"AVEC OPERATIONS punon vetëm me ndërmarrjen {ePos}, sepse artikujt, çmimet, klientët dhe magazinat e saj janë ato që shfaqen në arkat e AVEC POS. "
-                        + $"Ju jeni në ndërmarrjen {kjoEmri}. Për t'i hapur këto faqe, ndërroni ndërmarrjen dhe hyni te {ePos}.");
+                        $"AVEC OPERATIONS punon vetëm me {(emrat.Count == 1 ? "ndërmarrjen" : "ndërmarrjet")} {ePos}, sepse artikujt, çmimet, klientët dhe magazinat e tyre janë ato që shfaqen në arkat e AVEC POS. "
+                        + $"Ju jeni në ndërmarrjen {kjoEmri}. Për t'i hapur këto faqe, ndërroni ndërmarrjen.");
                 }
             }
             catch (Exception ex)
@@ -834,20 +872,20 @@ FROM dbo.T_NDERMARJE n WHERE n.IDNDERMARJE = @nd", null, P(idNdermarrje), new Sq
         /// <summary>Kerkon nje sync te plote per ndermarrjen (behet ne sfond brenda pak sekondash).</summary>
         public static void KerkoSyncPlote(string emriLidhjes, decimal idNdermarrje)
         {
-            LicencaAvec licenca = LicencatAvec.GjejSipasLidhjes(emriLidhjes);
-            if (licenca == null)
-                throw new InvalidOperationException("Kjo kompani nuk sinkronizohet me AVEC POS.");
+            LidhjaPos lidhja = LidhjaPerNdermarrjen(emriLidhjes, idNdermarrje, out _);
+            if (lidhja == null)
+                throw new InvalidOperationException("Kjo ndërmarrje nuk sinkronizohet me AVEC POS.");
             using (var db = new SqlConnection(ConnectionStringsManager.Instance.GetConnectionString(emriLidhjes)))
             {
                 db.Open();
                 Exec(db, @"
-IF EXISTS (SELECT 1 FROM dbo.T_INTEGRIM_FIREBASE WHERE IDNDERMARJE = @nd)
-    UPDATE dbo.T_INTEGRIM_FIREBASE SET KERKOHETPLOT = 1 WHERE IDNDERMARJE = @nd;
+IF EXISTS (SELECT 1 FROM dbo.T_INTEGRIM_FIREBASE WHERE IDNDERMARJE = @nd AND IDKOMPANIE = @k)
+    UPDATE dbo.T_INTEGRIM_FIREBASE SET KERKOHETPLOT = 1 WHERE IDNDERMARJE = @nd AND IDKOMPANIE = @k;
 ELSE
     INSERT dbo.T_INTEGRIM_FIREBASE (IDNDERMARJE, IDKOMPANIE, KERKOHETPLOT) VALUES (@nd, @k, 1);",
-                    P(idNdermarrje), new SqlParameter("@k", licenca.Id));
+                    P(idNdermarrje), new SqlParameter("@k", lidhja.IdKompanie));
             }
-            if (gjendjet.TryGetValue(licenca.Id, out GjendjaLokale g))
+            if (gjendjet.TryGetValue(lidhja.IdKompanie, out GjendjaLokale g))
             {
                 g.TjetraHere = DateTime.MinValue;
                 g.Deshtime = 0;
@@ -878,9 +916,9 @@ ELSE
             };
         }
 
-        private static JObject Dergo(LicencaAvec licenca, JObject trupi)
+        private static JObject Dergo(LidhjaPos licenca, JObject trupi)
         {
-            int statusi = Posto("AvecMasterDataUrl", "avecMasterData", licenca, trupi, null, out string teksti);
+            int statusi = Posto("AvecMasterDataUrl", "avecMasterData", licenca.IdKompanie, trupi, null, out string teksti);
             if (statusi == 409 && teksti.Contains("sync-disabled"))
                 throw new PauzaNgaManager();
             if (statusi < 200 || statusi > 299)
@@ -892,12 +930,13 @@ ELSE
         /// Hyrja automatike ne faqet e POS-it (AvecManager.aspx): avecManagerSession kthen nje custom token Firebase per
         /// perdoruesin teknik te kompanise. Tokeni nuk ruhet dhe nuk logohet.
         /// </summary>
-        public static string MerrTokeninPos(string emriLidhjes)
+        public static string MerrTokeninPos(string emriLidhjes, decimal idNdermarrje)
         {
-            LicencaAvec licenca = LicencatAvec.GjejSipasLidhjes(emriLidhjes);
-            if (licenca == null)
-                throw new InvalidOperationException("Kjo kompani nuk sinkronizohet me AVEC POS.");
-            int statusi = Posto("AvecManagerSessionUrl", "avecManagerSession", licenca, new JObject(), TimeSpan.FromSeconds(20), out string teksti);
+            // kompania POS e lidhur me ndermarrjen aktuale (disa kompani POS mund te kene te njejten databaze)
+            LidhjaPos lidhja = LidhjaPerNdermarrjen(emriLidhjes, idNdermarrje, out _);
+            if (lidhja == null)
+                throw new InvalidOperationException("Kjo ndërmarrje nuk është e lidhur me AVEC POS.");
+            int statusi = Posto("AvecManagerSessionUrl", "avecManagerSession", lidhja.IdKompanie, new JObject(), TimeSpan.FromSeconds(20), out string teksti);
             if (statusi == 403)
             {
                 // licenca e AVEC OPERATIONS ka skaduar / eshte caktivizuar: mesazhi i serverit i shfaqet perdoruesit
@@ -918,7 +957,7 @@ ELSE
         /// POST te nje funksion i manager-backend me instalimin, kompanine dhe X-Avec-Key. Adresa: appSettings[celesiUrl],
         /// ose AvecLicenseUrl me "avecLicenses" -> funksioni.
         /// </summary>
-        private static int Posto(string celesiUrl, string funksioni, LicencaAvec licenca, JObject trupi, TimeSpan? afati, out string teksti)
+        public static int Posto(string celesiUrl, string funksioni, string idKompanie, JObject trupi, TimeSpan? afati, out string teksti)
         {
             string url = WebConfigurationManager.AppSettings[celesiUrl];
             if (string.IsNullOrWhiteSpace(url))
@@ -926,7 +965,7 @@ ELSE
             if (string.IsNullOrWhiteSpace(url))
                 throw new InvalidOperationException("Mungon AvecLicenseUrl ne avecLicense.config.");
             trupi["installationId"] = WebConfigurationManager.AppSettings["AvecInstallationId"];
-            trupi["companyId"] = licenca.Id;
+            trupi["companyId"] = idKompanie;
             using (var anulimi = new CancellationTokenSource(afati ?? klienti.Timeout))
             using (var kerkesa = new HttpRequestMessage(HttpMethod.Post, url))
             {
@@ -995,9 +1034,14 @@ ELSE
         //    T_INTEGRIM_FIREBASE_DOK (IDBURIMI), qe dokumenti i vjeter te fshihet;
         //  - cmimet dhe barkodet e shtuara/ndryshuara -> artikulli i tyre; ato te fshira -> T_INTEGRIM_FIREBASE_FSHIRJE (trigger);
         //  - njesite, taksat, kodifikimet dhe nivelet e cmimeve te ndryshuara -> artikujt/klientet qe i perdorin.
+        // fshirjet e cmimeve/barkodeve lexohen nga cdo kompani POS e ndermarrjes: fshihen vetem ato qe i kane marre te gjitha
+        private const string SqlPastroFshirjet = @"DELETE FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd
+    AND ID <= (SELECT MIN(ISNULL(FSHIRJAFUNDIT, 0)) FROM dbo.T_INTEGRIM_FIREBASE WHERE IDNDERMARJE = @nd);";
+
         private const string SqlNdryshimet = @"
 SET NOCOUNT ON;
 DECLARE @maxFshirje bigint = (SELECT MAX(ID) FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE WHERE IDNDERMARJE = @nd);
+DECLARE @fshPare bigint = ISNULL((SELECT FSHIRJAFUNDIT FROM dbo.T_INTEGRIM_FIREBASE WHERE IDNDERMARJE = @nd AND IDKOMPANIE = @k), 0);
 
 -- tabelat e referimit (te vogla): artikujt/klientet qe i perdorin skanohen vetem kur njera prej tyre ka ndryshuar
 DECLARE @kod TABLE (ID numeric(18,0) PRIMARY KEY);
@@ -1018,7 +1062,7 @@ SELECT DISTINCT KODI FROM (
     UNION ALL
     SELECT d.KODI
     FROM CHANGETABLE(CHANGES dbo.T_ARTIKULLI, @last) c
-    JOIN dbo.T_INTEGRIM_FIREBASE_DOK d ON d.IDNDERMARJE = @nd AND d.ENTITETI = 'ITEM' AND d.IDBURIMI = c.IDARTIKULLI
+    JOIN dbo.T_INTEGRIM_FIREBASE_DOK d ON d.IDNDERMARJE = @nd AND d.IDKOMPANIE = @k AND d.ENTITETI = 'ITEM' AND d.IDBURIMI = c.IDARTIKULLI
     UNION ALL
     SELECT UPPER(LTRIM(RTRIM(a.KODARTIKULLI)))
     FROM CHANGETABLE(CHANGES dbo.T_CMIMARTIKULLI, @last) c
@@ -1034,7 +1078,7 @@ SELECT DISTINCT KODI FROM (
     UNION ALL
     SELECT UPPER(LTRIM(RTRIM(a.KODARTIKULLI)))
     FROM dbo.T_INTEGRIM_FIREBASE_FSHIRJE f JOIN dbo.T_ARTIKULLI a ON a.IDARTIKULLI = f.IDARTIKULLI
-    WHERE f.IDNDERMARJE = @nd AND f.ID <= @maxFshirje AND a.IDNDERMARJE = @nd
+    WHERE f.IDNDERMARJE = @nd AND f.ID > @fshPare AND f.ID <= @maxFshirje AND a.IDNDERMARJE = @nd
     UNION ALL
     SELECT UPPER(LTRIM(RTRIM(a.KODARTIKULLI)))
     FROM dbo.T_ARTIKULLI a
@@ -1054,7 +1098,7 @@ SELECT DISTINCT KODI FROM (
     UNION ALL
     SELECT d.KODI
     FROM CHANGETABLE(CHANGES dbo.T_KLIENTFURNITOR, @last) c
-    JOIN dbo.T_INTEGRIM_FIREBASE_DOK d ON d.IDNDERMARJE = @nd AND d.ENTITETI = 'CUSTOMER' AND d.IDBURIMI = c.IDKLIENTFURNITOR
+    JOIN dbo.T_INTEGRIM_FIREBASE_DOK d ON d.IDNDERMARJE = @nd AND d.IDKOMPANIE = @k AND d.ENTITETI = 'CUSTOMER' AND d.IDBURIMI = c.IDKLIENTFURNITOR
     UNION ALL
     SELECT UPPER(LTRIM(RTRIM(k.KODKLIENTFURNITOR)))
     FROM dbo.T_KLIENTFURNITOR k

@@ -1140,6 +1140,7 @@
     <Content Include="webfonts\fa-regular-400.svg" />
     <Content Include="webfonts\fa-solid-900.svg" />
     <Content Include="IntegrimiAvecManager.aspx" />
+    <Content Include="ShitjetPos.aspx" />
     <Content Include="AvecManager.aspx" />
     <Content Include="AvecPos.html" />
     <Content Include="images\avec-pos\fatura.png" />
@@ -5623,6 +5624,13 @@
     </Compile>
     <Compile Include="IntegrimiAvecManager.aspx.designer.cs">
       <DependentUpon>IntegrimiAvecManager.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="ShitjetPos.aspx.cs">
+      <DependentUpon>ShitjetPos.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ShitjetPos.aspx.designer.cs">
+      <DependentUpon>ShitjetPos.aspx</DependentUpon>
     </Compile>
     <Compile Include="Webhooks.aspx.cs">
       <DependentUpon>Webhooks.aspx</DependentUpon>

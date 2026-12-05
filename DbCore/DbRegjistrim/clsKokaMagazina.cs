@@ -25,6 +25,13 @@ namespace DbCore.DbRegjistrim
     /// </summary>
     public class clsKokaMagazina
     {
+        /// <summary>
+        /// Kur eshte true (vetem ne thread-in e agjentit te shitjeve te AVEC POS), regjistrimet nuk kontrollojne gjendjen
+        /// e magazines (KGJA, kontrolli i disponibilitetit KD dhe gjendja negative): shitja eshte bere tashme ne POS.
+        /// Dokumentet e hedhura nga perdoruesit vazhdojne me kontrollin si me pare.
+        /// </summary>
+        [ThreadStatic] public static bool PaKontrollGjendjeje;
+
         #region Attributet
 
         private int idKokaMagazina;
@@ -1654,7 +1661,7 @@ namespace DbCore.DbRegjistrim
                                 return new MesazhGabimi(string.Format(MessagesResource.Messages["msgImeiNeKthimDraft"], rreshtDokMag.KodDetajimi1));
                         }
                     }
-                    if (kontrollodisponibel && artikulli.KontrollGjendjeArtikulli && artikulli.Klasa != 3 && artikulli.Klasa != 2 && idSt == 1)
+                    if (kontrollodisponibel && !PaKontrollGjendjeje && artikulli.KontrollGjendjeArtikulli && artikulli.Klasa != 3 && artikulli.Klasa != 2 && idSt == 1)
                     {
                         double sasimag = clsTrupiMagazina.merrSasi(artikulli, rreshtDokMag.IdMag, rreshtDokMag.Data, -1, dbRegj);
                        double sasiDaljeRezervimi = (koka.OKokaRezervime != null && koka.OKokaRezervime.OcolTrupiRezervime != null) ? koka.OKokaRezervime.OcolTrupiRezervime.ktheSasiDaljeRezervimi(rreshtDokMag.IdArtikulli, rreshtDokMag.IdMag) : 0;
@@ -3639,6 +3646,8 @@ namespace DbCore.DbRegjistrim
         public clsMesazh kontrolloGjendjePerRreshtArtikulli(clsDatabaseRegjistrim dbRegj, clsDatabaseInventari dbInv, clsTrupiMagazina rreshtTrupi, int idNderm, bool eshteDalje, bool meDyData, bool kapDokMesDatave, DateTime data2, double sasiTotArtikull, int llojVeprimi, double sasiArtikulliOld, double sasidet1, double sasidet2, bool kontrollGjendjeDokumenti, bool meNdjekjeMagazina)
         {
             clsMesazh mesazh;
+            if (PaKontrollGjendjeje)
+                return new clsMesazh(true);
 
             if (kontrollGjendjeDokumenti) {
                 return new clsMesazh(true, "Kontrollet u kaluan me sukses!");

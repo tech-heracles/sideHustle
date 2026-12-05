@@ -105,6 +105,8 @@ namespace PlatinumWeb
 				}
 				// integrimi me Avec Manager: te dhenat baze te ndermarrjeve te lidhura shkojne ne Firebase (Change Tracking, ne sfond)
 				IntegrimiManager.Fillo();
+				// shitjet e AVEC POS -> FSHmag (radha T_POS_SHITJE, ne sfond)
+				DbCore.Integrimi.ShitjetPos.Fillo();
 				InitializeObjects();
 				RouteTable.Routes.MapOwinPath("/External", app => new Startup().Configuration(app));
 

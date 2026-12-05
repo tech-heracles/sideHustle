@@ -29,6 +29,12 @@ namespace DbCore.DbRegjistrim
     /// </summary>
     public sealed class clsKokaShitje
     {
+        /// <summary>
+        /// Vetem per shitjet e AVEC POS (DbCore.Integrimi.ShitjetPos): pa kontrollin e limitit bllokues te klientit, sepse shitja
+        /// eshte bere tashme ne POS. Dokumentet e hedhura nga perdoruesit vazhdojne me kontrollin si me pare.
+        /// </summary>
+        [ThreadStatic] public static bool PaKontrollLimiti;
+
         #region Atribute
 
         private int idShitjeKoka;
@@ -2274,7 +2280,7 @@ namespace DbCore.DbRegjistrim
                 return new clsMesazh(false, "Zbritja ne vlere nuk mund te jete me e madhe se totali!");
             }
 
-            if (idSt == 1 && klFurn.LimitBllokues > 0 && clsAlternativaKushti.getAlternativa(konfigAmbjenti.IdKonfigAmbjente, "KKLKF") == "Po" && totali + Convert.ToDouble(clsKlientFurnitor.MerrDetyrimKf(klFurn.IdKlientFurnitor, dtDk)) > klFurn.LimitBllokues)
+            if (idSt == 1 && !PaKontrollLimiti && klFurn.LimitBllokues > 0 && clsAlternativaKushti.getAlternativa(konfigAmbjenti.IdKonfigAmbjente, "KKLKF") == "Po" && totali + Convert.ToDouble(clsKlientFurnitor.MerrDetyrimKf(klFurn.IdKlientFurnitor, dtDk)) > klFurn.LimitBllokues)
             {
                 ImbLogger.LogWarningShitje("Kujdes totali i fatures ka kaluar limitin bllokues te ketij klienti/furnitori!");
                 return new clsMesazh(false, "Kujdes totali i fatures ka kaluar limitin bllokues te ketij klienti/furnitori!");
@@ -4047,7 +4053,7 @@ namespace DbCore.DbRegjistrim
 
                 if (o.IdLlojVeprimi != 0)
                 {
-                    if (isShitje && kontrollodisponibel && idStatusDok == 1 && o.IdLlojVeprimi == 1)
+                    if (isShitje && kontrollodisponibel && !clsKokaMagazina.PaKontrollGjendjeje && idStatusDok == 1 && o.IdLlojVeprimi == 1)
                     {
                         clsArtikulli artikulli = (clsArtikulli)o.Element;
                         if (artikulli.Klasa != 3 && artikulli.Klasa != 2 && artikulli.KontrollGjendjeArtikulli)

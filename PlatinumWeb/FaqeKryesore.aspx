@@ -598,6 +598,8 @@
                                                     <Items>
                                                         <dx:MenuItem Text="Sinkronizimi i të dhënave" Name="IntegrimiAvecManager.aspx" Visible="true">
                                                         </dx:MenuItem>
+                                                        <dx:MenuItem Text="Shitjet nga POS" Name="ShitjetPos.aspx" Visible="true">
+                                                        </dx:MenuItem>
                                                         <dx:MenuItem Text="Konfigurimi i kompanisë" Name="AvecManager.aspx?faqe=company-config" Visible="true">
                                                         </dx:MenuItem>
                                                         <dx:MenuItem Text="Përdoruesit" Name="AvecManager.aspx?faqe=users" Visible="true">

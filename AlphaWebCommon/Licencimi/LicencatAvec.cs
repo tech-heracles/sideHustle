@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -65,6 +65,56 @@ namespace DbCore.IMBUtils.Licencimi
         }
     }
 
+    /// <summary>
+    /// Lidhja e nje kompanie POS (Firebase) me AVEC Accounting, nga app-i i licencave (avecLicenses.integrations):
+    /// te dhenat baze merren nga ndermarrja masterData.companyCode e databazes AccountingId dhe shitjet e POS-it
+    /// regjistrohen te ndermarrjet e sales.targets te se njejtes databaze.
+    /// </summary>
+    public sealed class IntegrimPos
+    {
+        [JsonProperty("companyId")] public string IdKompanie { get; set; }
+        [JsonProperty("name")] public string Emri { get; set; }
+        [JsonProperty("accountingId")] public string IdLicence { get; set; }
+        [JsonProperty("active")] public bool Aktiv { get; set; } = true;
+        [JsonProperty("masterData")] public TeDhenatBaze TeDhenat { get; set; } = new TeDhenatBaze();
+        [JsonProperty("sales")] public ShitjetPos Shitjet { get; set; } = new ShitjetPos();
+
+        public sealed class TeDhenatBaze
+        {
+            [JsonProperty("enabled")] public bool Aktiv { get; set; }
+            [JsonProperty("companyCode")] public string KodiNdermarrjes { get; set; }
+        }
+
+        public sealed class ShitjetPos
+        {
+            [JsonProperty("enabled")] public bool Aktiv { get; set; }
+            /// <summary>analytic (nje fature per shitje) ose daily (permbledhese ditore per klient + operator).</summary>
+            [JsonProperty("mode")] public string Menyra { get; set; } = "analytic";
+            [JsonProperty("intervalMin")] public int IntervaliMin { get; set; } = 10;
+            [JsonProperty("startDate")] public DateTime? Fillimi { get; set; }
+            [JsonProperty("targets")] public List<Target> Targetet { get; set; } = new List<Target>();
+        }
+
+        public sealed class Target
+        {
+            [JsonProperty("companyCode")] public string KodiNdermarrjes { get; set; }
+            /// <summary>all ose fiscal (vetem shitjet e fiskalizuara).</summary>
+            [JsonProperty("filter")] public string Filtri { get; set; } = "all";
+        }
+    }
+
+    /// <summary>
+    /// Nje lidhje e te dhenave baze per <see cref="IntegrimiManager"/>: kompania POS, licenca (databaza) dhe ndermarrja.
+    /// Per integrimin e vjeter (pa integrations) kompania POS eshte vete licenca.
+    /// </summary>
+    public sealed class LidhjaPos
+    {
+        public string IdKompanie { get; set; }
+        public string Emri { get; set; }
+        public LicencaAvec Licenca { get; set; }
+        public string KodiNdermarrjes { get; set; }
+    }
+
     public sealed class LicencaAvecException : Exception
     {
         public LicencaAvecException(string message, Exception inner = null) : base(message, inner) { }
@@ -102,12 +152,52 @@ namespace DbCore.IMBUtils.Licencimi
         {
             public DateTime RifreskuarMe { get; set; }
             public List<LicencaAvec> Licencat { get; set; }
+            public List<IntegrimPos> Integrimet { get; set; }
         }
 
         private sealed class Pergjigja
         {
             [JsonProperty("companies")] public List<LicencaAvec> Kompanite { get; set; }
+            [JsonProperty("integrations")] public List<IntegrimPos> Integrimet { get; set; }
         }
+
+        private static List<IntegrimPos> integrimet = new List<IntegrimPos>();
+
+        /// <summary>Burimi i salesStatus (agjenti ShitjetPos): kompania POS -> gjendja e radhes.</summary>
+        public static Func<Dictionary<string, object>> GjendjaShitjeve { get; set; }
+
+        /// <summary>Lidhjet POS -> Accounting te ketij instalimi (pas <see cref="Merr"/>).</summary>
+        public static IReadOnlyList<IntegrimPos> Integrimet()
+        {
+            Merr();
+            return integrimet;
+        }
+
+        /// <summary>
+        /// Lidhjet e te dhenave baze: integrimet aktive me masterData + licencat me companyCode qe s'kane integrim me te
+        /// njejtin id (sjellja e vjeter, kompania POS = licenca).
+        /// </summary>
+        public static List<LidhjaPos> LidhjetTeDhenatBaze()
+        {
+            IReadOnlyList<LicencaAvec> lic = Merr();
+            var rez = new List<LidhjaPos>();
+            var ids = new HashSet<string>(integrimet.Select(i => i.IdKompanie), StringComparer.Ordinal);
+            foreach (IntegrimPos i in integrimet)
+            {
+                LicencaAvec l = lic.FirstOrDefault(x => string.Equals(x.Id, i.IdLicence, StringComparison.Ordinal));
+                if (l == null || !i.Aktiv || i.TeDhenat == null || !i.TeDhenat.Aktiv || string.IsNullOrWhiteSpace(i.TeDhenat.KodiNdermarrjes))
+                    continue;
+                rez.Add(new LidhjaPos { IdKompanie = i.IdKompanie, Emri = i.Emri, Licenca = l, KodiNdermarrjes = i.TeDhenat.KodiNdermarrjes.Trim() });
+            }
+            foreach (LicencaAvec l in lic)
+                if (!string.IsNullOrWhiteSpace(l.KodiNdermarrjes) && !ids.Contains(l.Id))
+                    rez.Add(new LidhjaPos { IdKompanie = l.Id, Emri = l.Emri, Licenca = l, KodiNdermarrjes = l.KodiNdermarrjes.Trim() });
+            return rez;
+        }
+
+        /// <summary>Lidhjet e te dhenave baze te nje databaze (emri i lidhjes "avec_...").</summary>
+        public static List<LidhjaPos> LidhjetSipasLidhjes(string emriLidhjes) =>
+            LidhjetTeDhenatBaze().Where(x => string.Equals(x.Licenca.EmriLidhjes, emriLidhjes, StringComparison.Ordinal)).ToList();
 
         /// <summary>Kompanite e ketij instalimi. Hedh <see cref="LicencaAvecException"/> kur lista nuk mund te merret.</summary>
         public static IReadOnlyList<LicencaAvec> Merr(bool rifresko = false) => Merr(RifreskoPas, rifresko);
@@ -238,6 +328,8 @@ namespace DbCore.IMBUtils.Licencimi
             return Gjej(emriLidhjes.Substring(LicencaAvec.PrefiksiLidhjes.Length));
         }
 
+        private static List<IntegrimPos> integrimeTeReja;
+
         private static List<LicencaAvec> Shkarko()
         {
             string url = WebConfigurationManager.AppSettings["AvecLicenseUrl"];
@@ -249,7 +341,14 @@ namespace DbCore.IMBUtils.Licencimi
             using (var kerkesa = new HttpRequestMessage(HttpMethod.Post, url))
             {
                 kerkesa.Headers.Add("X-Avec-Key", celesi);
-                kerkesa.Content = new StringContent(JsonConvert.SerializeObject(new { installationId = instalimi, usage = LlogaritPerdorimin() }),
+                Dictionary<string, object> perdorimi = LlogaritPerdorimin();
+                Dictionary<string, object> shitjet = null;
+                if (perdorimi != null)   // bashke me usage, jo me shpesh se cdo 30 minuta
+                {
+                    try { shitjet = GjendjaShitjeve?.Invoke(); }
+                    catch (Exception ex) { log.Warn(ex, "Gjendja e shitjeve te POS nuk u llogarit"); }
+                }
+                kerkesa.Content = new StringContent(JsonConvert.SerializeObject(new { installationId = instalimi, usage = perdorimi, salesStatus = shitjet }),
                     Encoding.UTF8, "application/json");
                 using (HttpResponseMessage pergjigja = klienti.SendAsync(kerkesa).GetAwaiter().GetResult())
                 {
@@ -258,7 +357,9 @@ namespace DbCore.IMBUtils.Licencimi
                         throw new LicencaAvecException("Ky server nuk njihet nga serveri i licencave (celes ose instalim i gabuar).");
                     if (!pergjigja.IsSuccessStatusCode)
                         throw new InvalidOperationException($"avecLicenses ktheu {(int)pergjigja.StatusCode}");
-                    List<LicencaAvec> kompanite = JsonConvert.DeserializeObject<Pergjigja>(trupi)?.Kompanite ?? new List<LicencaAvec>();
+                    Pergjigja p = JsonConvert.DeserializeObject<Pergjigja>(trupi);
+                    List<LicencaAvec> kompanite = p?.Kompanite ?? new List<LicencaAvec>();
+                    integrimeTeReja = (p?.Integrimet ?? new List<IntegrimPos>()).Where(i => !string.IsNullOrWhiteSpace(i?.IdKompanie)).ToList();
                     foreach (LicencaAvec l in kompanite)
                     {
                         // vetem lidhja e enkriptuar pranohet nga rrjeti; nje e pa enkriptuar injorohet
@@ -336,6 +437,11 @@ namespace DbCore.IMBUtils.Licencimi
                 ConnectionStringsManager.Instance.SetConnectionstring(l.EmriLidhjes, l.ConnectionString);
             licencat = reja;
             rifreskuarMe = koha;
+            if (integrimeTeReja != null)
+            {
+                integrimet = integrimeTeReja;
+                integrimeTeReja = null;
+            }
         }
 
         private static string Skedari =>
@@ -351,7 +457,7 @@ namespace DbCore.IMBUtils.Licencimi
                 if (skedari == null)
                     return;
                 Directory.CreateDirectory(Path.GetDirectoryName(skedari));
-                byte[] te_dhenat = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(new Ruajtja { RifreskuarMe = rifreskuarMe.Value, Licencat = licencat }));
+                byte[] te_dhenat = Encoding.UTF8.GetBytes(JsonConvert.SerializeObject(new Ruajtja { RifreskuarMe = rifreskuarMe.Value, Licencat = licencat, Integrimet = integrimet }));
                 File.WriteAllBytes(skedari, ProtectedData.Protect(te_dhenat, Entropia, DataProtectionScope.LocalMachine));
             }
             catch (Exception ex)
@@ -383,6 +489,8 @@ namespace DbCore.IMBUtils.Licencimi
                     return;
                 byte[] te_dhenat = ProtectedData.Unprotect(File.ReadAllBytes(skedari), Entropia, DataProtectionScope.LocalMachine);
                 var ruajtja = JsonConvert.DeserializeObject<Ruajtja>(Encoding.UTF8.GetString(te_dhenat));
+                if (ruajtja?.Licencat != null)
+                    integrimeTeReja = ruajtja.Integrimet ?? new List<IntegrimPos>();
                 if (ruajtja?.Licencat != null)
                     Vendos(ruajtja.Licencat, DateTime.SpecifyKind(ruajtja.RifreskuarMe, DateTimeKind.Utc));
             }
