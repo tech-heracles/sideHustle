@@ -83,6 +83,10 @@ namespace DbCore.IMBUtils.Licencimi
         {
             [JsonProperty("enabled")] public bool Aktiv { get; set; }
             [JsonProperty("companyCode")] public string KodiNdermarrjes { get; set; }
+            /// <summary>Entitetet qe dergohen (ITEM, CUSTOMER, LOCATION, ITEM_CATEGORY, ITEM_GROUP); null = te gjitha.</summary>
+            [JsonProperty("entities")] public List<string> Entitetet { get; set; }
+            /// <summary>Dergimi cdo kaq minuta; null/0 = menjehere pas ndryshimit.</summary>
+            [JsonProperty("intervalMin")] public int? IntervaliMin { get; set; }
         }
 
         public sealed class ShitjetPos
@@ -113,6 +117,12 @@ namespace DbCore.IMBUtils.Licencimi
         public string Emri { get; set; }
         public LicencaAvec Licenca { get; set; }
         public string KodiNdermarrjes { get; set; }
+        /// <summary>Entitetet qe dergohen; null = te gjitha.</summary>
+        public HashSet<string> Entitetet { get; set; }
+        /// <summary>Dergimi cdo kaq minuta; 0 = menjehere.</summary>
+        public int IntervaliMin { get; set; }
+
+        public bool Lejon(string entiteti) => Entitetet == null || Entitetet.Contains(entiteti);
     }
 
     public sealed class LicencaAvecException : Exception
@@ -187,7 +197,12 @@ namespace DbCore.IMBUtils.Licencimi
                 LicencaAvec l = lic.FirstOrDefault(x => string.Equals(x.Id, i.IdLicence, StringComparison.Ordinal));
                 if (l == null || !i.Aktiv || i.TeDhenat == null || !i.TeDhenat.Aktiv || string.IsNullOrWhiteSpace(i.TeDhenat.KodiNdermarrjes))
                     continue;
-                rez.Add(new LidhjaPos { IdKompanie = i.IdKompanie, Emri = i.Emri, Licenca = l, KodiNdermarrjes = i.TeDhenat.KodiNdermarrjes.Trim() });
+                rez.Add(new LidhjaPos
+                {
+                    IdKompanie = i.IdKompanie, Emri = i.Emri, Licenca = l, KodiNdermarrjes = i.TeDhenat.KodiNdermarrjes.Trim(),
+                    Entitetet = i.TeDhenat.Entitetet == null ? null : new HashSet<string>(i.TeDhenat.Entitetet.Where(e => !string.IsNullOrWhiteSpace(e)).Select(e => e.Trim().ToUpperInvariant()), StringComparer.Ordinal),
+                    IntervaliMin = Math.Max(0, i.TeDhenat.IntervaliMin ?? 0),
+                });
             }
             foreach (LicencaAvec l in lic)
                 if (!string.IsNullOrWhiteSpace(l.KodiNdermarrjes) && !ids.Contains(l.Id))

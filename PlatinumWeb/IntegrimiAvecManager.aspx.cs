@@ -113,11 +113,12 @@ namespace PlatinumWeb
             var sb = new System.Text.StringBuilder();
             foreach (GjendjaEntitetit e in gj.Entitetet)
             {
-                bool gabim = !string.IsNullOrEmpty(e.Gabimi);
-                string ikona = gabim ? "<span class=\"ikona gabim\" title=\"Gabim\">&#10007;</span>"
+                bool gabim = e.Aktiv && !string.IsNullOrEmpty(e.Gabimi);
+                string ikona = !e.Aktiv ? "<span class=\"ikona pritje\" title=\"Nuk dërgohet\">&#8211;</span>"
+                    : gabim ? "<span class=\"ikona gabim\" title=\"Gabim\">&#10007;</span>"
                     : e.SyncFundit.HasValue ? "<span class=\"ikona ok\" title=\"Sinkronizuar\">&#10003;</span>"
                     : "<span class=\"ikona pritje\" title=\"Në pritje\">&#8226;</span>";
-                string koha = "Sync i fundit: " + Data(e.SyncFundit);
+                string koha = e.Aktiv ? "Sync i fundit: " + Data(e.SyncFundit) : "Nuk dërgohet (konfigurimi i licencës)";
                 sb.Append("<div class=\"entiteti\">").Append(ikona)
                   .Append("<span class=\"emri\">").Append(HttpUtility.HtmlEncode(e.Emri))
                   .Append("<small>").Append(e.Dokumente.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("sq-AL"))).Append(" në POS</small></span>")

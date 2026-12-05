@@ -44,6 +44,8 @@ namespace DbCore.IMBUtils.Licencimi
     {
         public string Entiteti { get; set; }
         public string Emri { get; set; }
+        /// <summary>false kur entiteti nuk dergohet per kete kompani (konfigurimi i licences).</summary>
+        public bool Aktiv { get; set; } = true;
         /// <summary>Dokumente ne Firebase sipas dergimit te fundit.</summary>
         public int Dokumente { get; set; }
         /// <summary>Sinkronizimi i fundit i suksesshem.</summary>
@@ -97,6 +99,7 @@ namespace DbCore.IMBUtils.Licencimi
             public bool? Aktivizuar;            // false kur Manager e ka pauzuar (avecMasterData kthen 409 sync-disabled)
             public string Gabimi;
             public DateTime? DtGabimi;
+            public string EntitetetFundit;      // entitetet e lejuara ne ciklin e kaluar: kur ndryshojne behet kontroll i plote
         }
 
         private sealed class Dok
@@ -157,6 +160,12 @@ namespace DbCore.IMBUtils.Licencimi
                     try
                     {
                         Sinkronizo(licenca, g);
+                        if (licenca.IntervaliMin > 0)
+                        {
+                            DateTime tjetra = DateTime.UtcNow.AddMinutes(licenca.IntervaliMin);
+                            if (tjetra > g.TjetraHere)
+                                g.TjetraHere = tjetra;
+                        }
                         if (g.Deshtime > 0)
                             log.Info($"{licenca.Emri}: integrimi u rikthye pas {g.Deshtime} deshtimesh");
                         g.Deshtime = 0;
@@ -223,6 +232,11 @@ FROM (SELECT 1 AS x) d LEFT JOIN dbo.T_INTEGRIM_FIREBASE s ON s.IDNDERMARJE = @n
                     || true.Equals(rreshti["KERKOHETPLOT"]) || iFundit == null;
                 DateTime? kontrolli = rreshti["DTKONTROLLPLOT"] as DateTime?;
                 bool kontrollPlot = kontrolli == null || DateTime.Now - kontrolli.Value > KontrollPlotCdo || kontrolli.Value.Date != DateTime.Today;
+                // nje entitet i sapo-aktivizuar: ndryshimet e tij gjate kohes qe ishte joaktiv nuk jane te Change Tracking-u i lexuar
+                string entitetet = licenca.Entitetet == null ? "*" : string.Join(",", licenca.Entitetet.OrderBy(x => x, StringComparer.Ordinal));
+                if (g.EntitetetFundit != null && g.EntitetetFundit != entitetet)
+                    kontrollPlot = true;
+                g.EntitetetFundit = entitetet;
                 if (!plote && !kontrollPlot && versioni == iFundit.Value)
                     return;   // asgje e re
 
@@ -264,7 +278,7 @@ private static void SyncPlote(SqlConnection db, LidhjaPos licenca, decimal nd, l
             string run = Guid.NewGuid().ToString("N");
             string kufiri = Iso(koha);
             var gjithe = new Dictionary<string, List<Dok>>();
-            foreach (string entiteti in Entitetet)
+            foreach (string entiteti in Entitetet.Where(licenca.Lejon))
             Entitet(db, nd, entiteti, () =>
             {
                 // dokumentet lexohen e dergohen me copa (279k artikuj nuk mbahen ne memorie); per T_INTEGRIM_FIREBASE_DOK
@@ -284,7 +298,7 @@ private static void SyncPlote(SqlConnection db, LidhjaPos licenca, decimal nd, l
                 gjithe[entiteti] = derguar;
             });
             ZevendesoDok(db, nd, gjithe);
-            EntitetetOk(db, nd, koha);
+            EntitetetOk(db, licenca, nd, koha);
             Exec(db, @"
 MERGE dbo.T_INTEGRIM_FIREBASE AS t
 USING (SELECT @nd AS IDNDERMARJE, @k AS IDKOMPANIE) s ON t.IDNDERMARJE = s.IDNDERMARJE AND t.IDKOMPANIE = s.IDKOMPANIE
@@ -352,24 +366,26 @@ WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, IDKOMPANIE, VERSIONI, KERKOHETPLOT, D
                 : LexoNdryshimet(db, nd, iFundit);
             var permbledhje = new List<string>();
 
-            if (n.Magazinat)
+            if (n.Magazinat && licenca.Lejon("LOCATION"))
                 Entitet(db, nd, "LOCATION", () => DergoDiferencat(db, licenca, nd, "LOCATION", null, permbledhje));
             // grupet dhe kategorite dalin nga artikujt: rillogariten kur ndryshon nje artikull i ndermarrjes ose nje kodifikim
             if (n.GrupetKategorite || n.Artikujt.Count > 0 || n.TeGjitheArtikujt)
             {
-                Entitet(db, nd, "ITEM_GROUP", () => DergoDiferencat(db, licenca, nd, "ITEM_GROUP", null, permbledhje));
-                Entitet(db, nd, "ITEM_CATEGORY", () => DergoDiferencat(db, licenca, nd, "ITEM_CATEGORY", null, permbledhje));
+                if (licenca.Lejon("ITEM_GROUP"))
+                    Entitet(db, nd, "ITEM_GROUP", () => DergoDiferencat(db, licenca, nd, "ITEM_GROUP", null, permbledhje));
+                if (licenca.Lejon("ITEM_CATEGORY"))
+                    Entitet(db, nd, "ITEM_CATEGORY", () => DergoDiferencat(db, licenca, nd, "ITEM_CATEGORY", null, permbledhje));
             }
-            if (n.TeGjitheKlientet || n.Klientet.Count > 0)
+            if ((n.TeGjitheKlientet || n.Klientet.Count > 0) && licenca.Lejon("CUSTOMER"))
                 Entitet(db, nd, "CUSTOMER", () => DergoDiferencat(db, licenca, nd, "CUSTOMER", n.TeGjitheKlientet ? null : n.Klientet, permbledhje));
-            if (n.TeGjitheArtikujt || n.Artikujt.Count > 0)
+            if ((n.TeGjitheArtikujt || n.Artikujt.Count > 0) && licenca.Lejon("ITEM"))
                 Entitet(db, nd, "ITEM", () => DergoDiferencat(db, licenca, nd, "ITEM", n.TeGjitheArtikujt ? null : n.Artikujt, permbledhje));
 
             Exec(db, @"UPDATE dbo.T_INTEGRIM_FIREBASE SET VERSIONI = @v, DTSYNCFUNDIT = @t, GABIMI = NULL, DTGABIMI = NULL, FSHIRJAFUNDIT = @f"
                      + (kontrollPlot ? ", DTKONTROLLPLOT = @t" : "") + (syncPlote ? ", KERKOHETPLOT = 0, DTSYNCPLOT = @t" : "") + @" WHERE IDNDERMARJE = @nd AND IDKOMPANIE = @k;
 " + SqlPastroFshirjet,
                 P(nd), K(licenca), new SqlParameter("@v", versioni), new SqlParameter("@t", koha), new SqlParameter("@f", n.MaxFshirje));
-            EntitetetOk(db, nd, koha);
+            EntitetetOk(db, licenca, nd, koha);
             if (permbledhje.Count > 0)
                 log.Info($"{licenca.Emri}: {(syncPlote ? "sync i plote (diferencat)" : kontrollPlot ? "kontroll ditor" : "ndryshime")}: {string.Join(", ", permbledhje)}");
         }
@@ -441,11 +457,14 @@ END", P(nd), K(), new SqlParameter("@e", entiteti), new SqlParameter("@m", ex.Me
         }
 
         /// <summary>Pas nje cikli te suksesshem te gjitha entitetet jane te sinkronizuara deri ne kete version.</summary>
-        private static void EntitetetOk(SqlConnection db, decimal nd, DateTime koha)
+        private static void EntitetetOk(SqlConnection db, LidhjaPos licenca, decimal nd, DateTime koha)
         {
+            var lejuar = Entitetet.Where(licenca.Lejon).ToList();
+            if (lejuar.Count == 0)
+                return;
             Exec(db, @"IF OBJECT_ID('dbo.T_INTEGRIM_FIREBASE_ENTITET', 'U') IS NOT NULL
 MERGE dbo.T_INTEGRIM_FIREBASE_ENTITET AS t
-USING (VALUES ('ITEM'), ('CUSTOMER'), ('LOCATION'), ('ITEM_CATEGORY'), ('ITEM_GROUP')) s(E) ON t.IDNDERMARJE = @nd AND t.IDKOMPANIE = @k AND t.ENTITETI = s.E
+USING (VALUES " + string.Join(", ", lejuar.Select(e => "('" + e + "')")) + @") s(E) ON t.IDNDERMARJE = @nd AND t.IDKOMPANIE = @k AND t.ENTITETI = s.E
 WHEN MATCHED THEN UPDATE SET DTSYNC = @t, GABIMI = NULL, DTGABIMI = NULL
 WHEN NOT MATCHED THEN INSERT (IDNDERMARJE, IDKOMPANIE, ENTITETI, DTSYNC) VALUES (@nd, @k, s.E, @t);", P(nd), K(), new SqlParameter("@t", koha));
         }
@@ -788,6 +807,7 @@ ORDER BY e.R", null, P(idNdermarrje), new SqlParameter("@k", lidhja.IdKompanie))
                         {
                             Entiteti = (string)e["E"],
                             Emri = EmratEEntiteteve[(string)e["E"]],
+                            Aktiv = lidhja.Lejon((string)e["E"]),
                             Dokumente = Convert.ToInt32(e["Dok"]),
                             SyncFundit = e["DTSYNC"] as DateTime?,
                             Gabimi = e["GABIMI"] as string,
