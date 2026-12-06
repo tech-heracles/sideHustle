@@ -643,7 +643,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                     if (mag == null)
                     {
                         // magazina e POS-it mungon ne Accounting: krijohet nga magazina model (emri nga location i POS-it)
-                        string emriMag = ((string)(i0.Te["location"] as JObject)?["name"] ?? "").Trim();
+                        string emriMag = Pastro((string)(i0.Te["location"] as JObject)?["name"]);
                         KrijoMagazine(db, nd, idPerdoruesi, l.Magazina.Trim(), emriMag, ndViti.IdNderViti, per.IdPeriudha, i0.Ndermarrja);
                         mag = l.Magazina.Trim();
                     }
@@ -828,7 +828,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                 rez.Add(new Linja
                 {
                     Kodi = kodi,
-                    Pershkrimi = ((string)l["description"] ?? "").Trim(),
+                    Pershkrimi = Pastro((string)l["description"]),
                     Magazina = magazina,
                     Sasia = sasia,
                     VleraMeTvsh = Math.Round(me, 2, MidpointRounding.AwayFromZero),
@@ -882,7 +882,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                 rez.Add(new Linja
                 {
                     Kodi = kodi,
-                    Pershkrimi = ((string)l["description"] ?? "").Trim(),
+                    Pershkrimi = Pastro((string)l["description"]),
                     Magazina = magazina,
                     Sasia = shenja * sasia,
                     VleraMeTvsh = shenja * Math.Abs((double?)l["total"] ?? (double?)l["unitPrice"] * sasia ?? 0),
@@ -978,7 +978,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
             JObject s = te["supplier"] as JObject;
             string nipt = ((string)te["supplierNipt"] ?? (string)s?["nipt"] ?? "").Trim().ToUpperInvariant();
             string kodi = ((string)te["supplierCode"] ?? "").Trim();
-            string emri = ((string)te["supplierName"] ?? (string)s?["name"] ?? "").Trim();
+            string emri = Pastro((string)te["supplierName"] ?? (string)s?["name"]);
             using (SqlConnection db = Hap(licenca))
             {
                 object k = null;
@@ -1021,7 +1021,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                 using (SqlConnection db = Hap(licenca))
                     if (Skalar(db, "SELECT TOP (1) 1 FROM dbo.T_KLIENTFURNITOR WHERE IDNDERMARJE = @nd AND KODKLIENTFURNITOR = @k", new SqlParameter("@nd", nd), new SqlParameter("@k", kodi)) != null)
                         kodi = nipt + "-K";
-            string emri = Shkurt(((string)b?["name"] ?? "").Trim(), 200);
+            string emri = Shkurt(Pastro((string)b?["name"]), 200);
             if (emri == "")
                 emri = kodiPos ?? nipt;
             int idQyteti = 0;
@@ -1351,6 +1351,9 @@ ORDER BY s.DTSHITJES DESC, s.ID DESC", db) { CommandTimeout = 60 })
         }
 
         private static string Shkurt(string s, int n) => s == null ? null : s.Length <= n ? s : s.Substring(0, n);
+
+        /// <summary>Emrat/pershkrimet nga POS-i: pa hapesira ne fillim/fund dhe pa hapesira te njepasnjeshme (Accounting i refuzon).</summary>
+        private static string Pastro(string s) => System.Text.RegularExpressions.Regex.Replace(s ?? "", @"\s+", " ").Trim();
 
         private static List<Dictionary<string, object>> Lexo(SqlConnection db, string sql, params SqlParameter[] p)
         {
