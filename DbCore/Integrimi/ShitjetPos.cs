@@ -84,18 +84,28 @@ namespace DbCore.Integrimi
             kohematesi = null;
         }
 
-        /// <summary>salesStatus per avecLicenses: kompania POS -> gjendja e radhes.</summary>
+        /// <summary>Gjendja mbahet per (kompani POS, licence): kursori dhe radha jane ne databazen e licences.</summary>
+        private static string Celesi(string idKompanie, string idLicence) => idKompanie + "|" + idLicence;
+
+        private static string KompaniaNgaCelesi(string celesi)
+        {
+            int i = celesi.IndexOf('|');
+            return i < 0 ? celesi : celesi.Substring(0, i);
+        }
+
+        /// <summary>salesStatus per avecLicenses: kompania POS -> gjendja e radhes (e bashkuar per te gjitha licencat e ketij serveri).</summary>
         public static Dictionary<string, object> GjendjaPerLicencat()
         {
             if (gjendjet.IsEmpty)
                 return null;
-            return gjendjet.ToDictionary(kv => kv.Key, kv => (object)new
+            return gjendjet.GroupBy(kv => KompaniaNgaCelesi(kv.Key)).ToDictionary(gr => gr.Key, gr => (object)new
             {
-                pending = kv.Value.NePritje,
-                errors = kv.Value.Gabime,
-                lastError = kv.Value.GabimiFundit,
-                lastImportAt = kv.Value.RegjistrimiFundit?.ToUniversalTime().ToString("o"),
-                lastPullAt = kv.Value.TerheqjaFundit?.ToUniversalTime().ToString("o"),
+                pending = gr.Sum(kv => kv.Value.NePritje),
+                errors = gr.Sum(kv => kv.Value.Gabime),
+                lastError = gr.Select(kv => kv.Value.GabimiFundit).FirstOrDefault(e => e != null),
+                lastImportAt = gr.Max(kv => kv.Value.RegjistrimiFundit)?.ToUniversalTime().ToString("o"),
+                // me e vjetra: kur nje nga databazat nuk po terheq, app-i e tregon
+                lastPullAt = gr.Min(kv => kv.Value.TerheqjaFundit)?.ToUniversalTime().ToString("o"),
             });
         }
 
@@ -125,7 +135,8 @@ namespace DbCore.Integrimi
                     if (l == null || l.Kontrollo(DateTime.Now) != null)
                         continue;
                     databazat[l.Id] = l;
-                    GjendjaKompanise g = gjendjet.GetOrAdd(i.IdKompanie, _ => new GjendjaKompanise());
+                    // nje kompani POS mund te dergoje shitje te disa licenca (databaza) te ketij serveri: secila ka kursorin e vet
+                    GjendjaKompanise g = gjendjet.GetOrAdd(Celesi(i.IdKompanie, l.Id), _ => new GjendjaKompanise());
                     if (DateTime.UtcNow < g.TjetraTerheqje)
                         continue;
                     g.TjetraTerheqje = DateTime.UtcNow.AddMinutes(Math.Max(1, i.Shitjet.IntervaliMin));
@@ -366,7 +377,7 @@ FROM dbo.T_POS_SHITJE s GROUP BY FBCOMPANYID"))
                     string k = (string)r["FBCOMPANYID"];
                     if (!integrimet.Any(i => i.IdKompanie == k))
                         continue;
-                    GjendjaKompanise g = gjendjet.GetOrAdd(k, _ => new GjendjaKompanise());
+                    GjendjaKompanise g = gjendjet.GetOrAdd(Celesi(k, licenca.Id), _ => new GjendjaKompanise());
                     g.NePritje = Convert.ToInt32(r["NePritje"]);
                     g.Gabime = Convert.ToInt32(r["Gabime"]);
                     g.RegjistrimiFundit = r["Regjistrimi"] as DateTime?;
