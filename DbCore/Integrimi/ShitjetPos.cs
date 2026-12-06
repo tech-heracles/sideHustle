@@ -794,7 +794,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
             return o == null ? 0 : Convert.ToInt32(o);
         }
 
-        /// <summary>buyer.nipt -> klienti me ate NIPT (krijohet si PAKICE kur mungon); customerCode -> ai klient; bosh -> PAKICE.</summary>
+        /// <summary>buyer.nipt -> klienti me ate NIPT (krijohet si PAKICE kur mungon); customerCode -> ai klient (krijohet kur mungon); bosh -> PAKICE.</summary>
         private static clsKlientFurnitor GjejKlientin(LicencaAvec licenca, int nd, int idPerdoruesi, JObject te, clsDatabaseKontabilitet dbK)
         {
             JObject b = te["buyer"] as JObject;
@@ -809,7 +809,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                     if (k != null)
                         return new clsKlientFurnitor(((string)k).Trim(), nd, dbK);
                 }
-                return KrijoKlient(licenca, nd, idPerdoruesi, nipt, b, dbK);
+                return KrijoKlient(licenca, nd, idPerdoruesi, null, nipt, b, dbK);
             }
             if (kodi != "")
             {
@@ -817,7 +817,13 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                 using (SqlConnection db = Hap(licenca))
                     if (Skalar(db, "SELECT TOP (1) 1 FROM dbo.T_KLIENTFURNITOR WHERE IDNDERMARJE = @nd AND IDSTATUSDOK <> 2 AND KODKLIENTFURNITOR = @k",
                             new SqlParameter("@nd", nd), new SqlParameter("@k", kodi)) == null)
-                        throw new GabimPerhershem($"Klienti me kod \"{kodi}\" i POS-it nuk ekziston në këtë ndërmarrje të Accounting.");
+                    {
+                        // klienti i POS-it mungon ne Accounting (te dhenat baze vijne nga gjetke): krijohet me kodin dhe
+                        // te dhenat e POS-it (customer nga avecSalesOutbox; pa to emri = kodi)
+                        JObject c = te["customer"] as JObject;
+                        string niptC = ((string)c?["nipt"] ?? "").Trim().ToUpperInvariant();
+                        return KrijoKlient(licenca, nd, idPerdoruesi, kodi, niptC, c, dbK);
+                    }
                 return new clsKlientFurnitor(kodi, nd, dbK);
             }
             var pakice = new clsKlientFurnitor("PAKICE", nd, dbK);
@@ -826,18 +832,24 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
             return pakice;
         }
 
-        private static clsKlientFurnitor KrijoKlient(LicencaAvec licenca, int nd, int idPerdoruesi, string nipt, JObject b, clsDatabaseKontabilitet dbK)
+        /// <summary>
+        /// Krijon klientin nga te dhenat e POS-it, me modelin e llogarise te PAKICE. <paramref name="kodiPos"/> null = bleres me
+        /// NIPT (kodi = NIPT-i); perndryshe kodi i klientit te POS-it.
+        /// </summary>
+        private static clsKlientFurnitor KrijoKlient(LicencaAvec licenca, int nd, int idPerdoruesi, string kodiPos, string nipt, JObject b, clsDatabaseKontabilitet dbK)
         {
+            string pershkrimi = kodiPos == null ? $"me NIPT {nipt}" : $"me kod \"{kodiPos}\"";
             var kf = new clsKlientFurnitor("PAKICE", nd, dbK);
             if (kf.IdKlientFurnitor == 0)
-                throw new GabimPerhershem($"Klienti me NIPT {nipt} nuk ekziston dhe nuk krijohet dot: mungon klienti PAKICE (modeli i llogarisë).");
-            string kodi = nipt;
-            using (SqlConnection db = Hap(licenca))
-                if (Skalar(db, "SELECT TOP (1) 1 FROM dbo.T_KLIENTFURNITOR WHERE IDNDERMARJE = @nd AND KODKLIENTFURNITOR = @k", new SqlParameter("@nd", nd), new SqlParameter("@k", kodi)) != null)
-                    kodi = nipt + "-K";
+                throw new GabimPerhershem($"Klienti {pershkrimi} nuk ekziston dhe nuk krijohet dot: mungon klienti PAKICE (modeli i llogarisë).");
+            string kodi = kodiPos ?? nipt;
+            if (kodiPos == null)
+                using (SqlConnection db = Hap(licenca))
+                    if (Skalar(db, "SELECT TOP (1) 1 FROM dbo.T_KLIENTFURNITOR WHERE IDNDERMARJE = @nd AND KODKLIENTFURNITOR = @k", new SqlParameter("@nd", nd), new SqlParameter("@k", kodi)) != null)
+                        kodi = nipt + "-K";
             string emri = Shkurt(((string)b?["name"] ?? "").Trim(), 200);
             if (emri == "")
-                emri = nipt;
+                emri = kodiPos ?? nipt;
             int idQyteti = 0;
             string qyteti = ((string)b?["town"] ?? "").Trim();
             if (qyteti != "")
@@ -877,7 +889,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                 ?.SetValue(kf, new colArkiva());
             clsMesazh m = kf.Ruaj(null, false, "", "", "", "");
             if (!m.Status || kf.IdKlientFurnitor == 0)
-                throw new GabimPerhershem($"Klienti me NIPT {nipt} nuk u krijua: {m.PershkrimMesazhi}");
+                throw new GabimPerhershem($"Klienti {pershkrimi} nuk u krijua: {m.PershkrimMesazhi}");
             log.Info($"U krijua klienti {kodi} ({emri}) nga shitjet e POS");
             return new clsKlientFurnitor(kodi, nd, dbK);
         }
