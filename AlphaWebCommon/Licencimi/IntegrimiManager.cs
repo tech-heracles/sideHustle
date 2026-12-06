@@ -772,13 +772,17 @@ WHERE x.HASH IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.T_INTEGRIM_FIREBASE_D
             }
         }
 
-        /// <summary>Integrimet aktive me shitje qe i dergojne te kjo databaze (licenca e emrit te lidhjes).</summary>
+        /// <summary>Integrimet aktive me shitje ose blerje qe i dergojne te kjo databaze (licenca e emrit te lidhjes).</summary>
         private static IEnumerable<IntegrimPos> IntegrimetEShitjeve(string emriLidhjes) =>
-            LicencatAvec.Integrimet().Where(i => i.Aktiv && i.Shitjet != null && i.Shitjet.Aktiv
+            LicencatAvec.Integrimet().Where(i => i.KaShitjeOseBlerje
                 && string.Equals(LicencaAvec.PrefiksiLidhjes + i.IdLicence, emriLidhjes, StringComparison.Ordinal));
 
+        /// <summary>Ndermarrjet qe marrin shitjet dhe/ose blerjet e kompanise POS.</summary>
         private static IEnumerable<string> KodetEShitjeve(IntegrimPos i) =>
-            (i.Shitjet.Targetet ?? new List<IntegrimPos.Target>()).Select(t => (t.KodiNdermarrjes ?? "").Trim()).Where(k => k.Length > 0);
+            (i.Shitjet != null && i.Shitjet.Aktiv ? i.Shitjet.Targetet ?? new List<IntegrimPos.Target>() : new List<IntegrimPos.Target>())
+                .Select(t => (t.KodiNdermarrjes ?? "").Trim())
+                .Concat(i.Blerjet != null && i.Blerjet.Aktiv ? new[] { (i.Blerjet.KodiNdermarrjes ?? "").Trim() } : new string[0])
+                .Where(k => k.Length > 0);
 
         /// <summary>
         /// Kompanite e AVEC OPERATIONS te lidhura me ndermarrjen (te dhena baze dhe/ose shitje), te dhenat baze te parat.

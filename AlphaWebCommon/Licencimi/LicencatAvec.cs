@@ -78,6 +78,20 @@ namespace DbCore.IMBUtils.Licencimi
         [JsonProperty("active")] public bool Aktiv { get; set; } = true;
         [JsonProperty("masterData")] public TeDhenatBaze TeDhenat { get; set; } = new TeDhenatBaze();
         [JsonProperty("sales")] public ShitjetPos Shitjet { get; set; } = new ShitjetPos();
+        /// <summary>Blerjet e POS-it (Manager > Blerjet) -> FBmag te ndermarrja e kesaj licence.</summary>
+        [JsonProperty("purchases")] public BlerjetPos Blerjet { get; set; } = new BlerjetPos();
+
+        /// <summary>A terhiqet outbox-i i kesaj kompanie (shitje me destinacion ose blerje aktive)?</summary>
+        [JsonIgnore] public bool KaShitjeOseBlerje =>
+            Aktiv && ((Shitjet != null && Shitjet.Aktiv && Shitjet.Targetet != null && Shitjet.Targetet.Count > 0)
+                || (Blerjet != null && Blerjet.Aktiv && !string.IsNullOrWhiteSpace(Blerjet.KodiNdermarrjes)));
+
+        public sealed class BlerjetPos
+        {
+            [JsonProperty("enabled")] public bool Aktiv { get; set; }
+            [JsonProperty("companyCode")] public string KodiNdermarrjes { get; set; }
+            [JsonProperty("startDate")] public DateTime? Fillimi { get; set; }
+        }
 
         public sealed class TeDhenatBaze
         {

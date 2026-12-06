@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Data;
@@ -50,6 +50,8 @@ namespace DbCore.Integrimi
         private static int neEkzekutim;
 
         public const byte NePritje = 0, Regjistruar = 1, MeGabim = 2, Anashkaluar = 3, PretDiten = 4;
+        /// <summary>LLOJI i radhes per blerjet e Manager (FBmag) dhe anulimin e tyre (varchar(10)).</summary>
+        public const string Blerje = "purchase", AnulimBlerje = "pcancel";
 
         private sealed class GjendjaKompanise
         {
@@ -127,7 +129,7 @@ namespace DbCore.Integrimi
                 {
                     return;
                 }
-                var meShitje = integrimet.Where(i => i.Aktiv && i.Shitjet != null && i.Shitjet.Aktiv && i.Shitjet.Targetet.Count > 0).ToList();
+                var meShitje = integrimet.Where(i => i.KaShitjeOseBlerje).ToList();
                 var databazat = new Dictionary<string, LicencaAvec>(StringComparer.Ordinal);
                 foreach (IntegrimPos i in meShitje)
                 {
@@ -138,7 +140,7 @@ namespace DbCore.Integrimi
                     // nje kompani POS mund te dergoje shitje te disa licenca (databaza) te ketij serveri: secila ka kursorin e vet
                     GjendjaKompanise g = gjendjet.GetOrAdd(Celesi(i.IdKompanie, l.Id), _ => new GjendjaKompanise());
                     // intervali lexohet ne cdo cikel: kur ndryshohet nga app-i i licencave vlen menjehere
-                    if (DateTime.UtcNow < g.TerhequrMe.AddMinutes(Math.Max(1, i.Shitjet.IntervaliMin)))
+                    if (DateTime.UtcNow < g.TerhequrMe.AddMinutes(Math.Max(1, i.Shitjet?.IntervaliMin ?? 10)))
                         continue;
                     g.TerhequrMe = DateTime.UtcNow;
                     try
@@ -232,7 +234,15 @@ namespace DbCore.Integrimi
                     var data = d["data"] as JObject;
                     if (string.IsNullOrEmpty(id) || data == null)
                         continue;
-                    string lloji = (string)data["kind"] == "return" ? "return" : "sale";
+                    string kind = (string)data["kind"];
+                    if (kind == "purchase" || kind == "purchaseCancel")
+                    {
+                        FutBlerjen(db, tx, i, id, seq, kind == "purchase" ? Blerje : AnulimBlerje, data);
+                        continue;
+                    }
+                    if (i.Shitjet == null || !i.Shitjet.Aktiv)
+                        continue;
+                    string lloji = kind == "return" ? "return" : "sale";
                     DateTime dt = OraShqiperise(data["date"]);
                     bool fiskale = data.Value<bool?>("nonFiscal") != true && !string.IsNullOrWhiteSpace((string)(data["fiscal"] as JObject)?["iic"]);
                     string klienti = CelesiKlientit(data);
@@ -267,6 +277,28 @@ WHEN NOT MATCHED THEN INSERT (FBCOMPANYID, SEQ, DOCID, DTPULL) VALUES (@k, @s, @
 IF @@ROWCOUNT = 0 INSERT dbo.T_POS_SHITJE_KURSORI (FBCOMPANYID, DTPULL) VALUES (@k, GETDATE());", new SqlParameter("@k", i.IdKompanie));
                 tx.Commit();
             }
+        }
+
+        /// <summary>Blerja (ose anulimi i saj) shkon te ndermarrja e blerjeve te integrimit, si nje rresht analitik.</summary>
+        private static void FutBlerjen(SqlConnection db, SqlTransaction tx, IntegrimPos i, string id, string seq, string lloji, JObject data)
+        {
+            string kodi = (i.Blerjet != null && i.Blerjet.Aktiv ? i.Blerjet.KodiNdermarrjes ?? "" : "").Trim();
+            if (kodi == "")
+                return;
+            string nipt = ((string)data["supplierNipt"] ?? "").Trim().ToUpperInvariant();
+            string kodF = ((string)data["supplierCode"] ?? "").Trim().ToUpperInvariant();
+            string furnitori = nipt != "" ? "NIPT:" + nipt : kodF != "" ? "KOD:" + kodF : "EMER:" + ((string)data["supplierName"] ?? "").Trim();
+            decimal totali = Convert.ToDecimal((double?)data["total"] ?? 0, CultureInfo.InvariantCulture);
+            Exec(db, tx, @"IF NOT EXISTS (SELECT 1 FROM dbo.T_POS_SHITJE WHERE FBCOMPANYID = @k AND DOCID = @d AND NDERMARRJEKODI = @n)
+INSERT dbo.T_POS_SHITJE (FBCOMPANYID, DOCID, NDERMARRJEKODI, SEQ, LLOJI, MENYRA, DTSHITJES, DITA, KLIENTI, OPERATORI, TOTALI, FISKALE, NRFISKAL, TEDHENAT, STATUSI, GABIMI)
+VALUES (@k, @d, @n, @s, @l, 'analytic', @dt, CAST(@dt AS date), @kl, @op, @t, @f, @nf, @j, @st, NULL);",
+                new SqlParameter("@k", i.IdKompanie), new SqlParameter("@d", id), new SqlParameter("@n", kodi),
+                new SqlParameter("@s", (object)seq ?? DBNull.Value), new SqlParameter("@l", lloji),
+                new SqlParameter("@dt", OraShqiperise(data["date"])), new SqlParameter("@kl", Shkurt(furnitori, 200)),
+                new SqlParameter("@op", Shkurt(((string)data["operatorName"] ?? "").Trim(), 200)),
+                new SqlParameter("@t", Math.Abs(totali)), new SqlParameter("@f", data.Value<bool?>("fiscal") == true),
+                new SqlParameter("@nf", (object)(string)data["number"] ?? DBNull.Value),
+                new SqlParameter("@j", data.ToString(Formatting.None)), new SqlParameter("@st", NePritje));
         }
 
         /// <summary>Per testim: fut ne radhe dokumente ne formatin e avecSales ({ id, seq, data }) pa thirrur serverin e POS-it.</summary>
@@ -337,7 +369,7 @@ IF @@ROWCOUNT = 0 INSERT dbo.T_POS_SHITJE_KURSORI (FBCOMPANYID, DTPULL) VALUES (
                 rreshtat = Lexo(db, $@"SELECT TOP ({MaxPerCikel}) ID, FBCOMPANYID, DOCID, NDERMARRJEKODI, LLOJI, MENYRA, KLIENTI, OPERATORI, DTSHITJES, DITA, PROVA, TEDHENAT
 FROM dbo.T_POS_SHITJE
 WHERE (STATUSI = 0 AND (DTPROVES IS NULL OR DTPROVES <= GETDATE())) OR (STATUSI = 2 AND DTPROVES <= GETDATE())
-ORDER BY CASE LLOJI WHEN 'sale' THEN 0 ELSE 1 END, DTSHITJES, ID").Select(r => new Rreshti
+ORDER BY CASE LLOJI WHEN 'purchase' THEN 0 WHEN 'sale' THEN 1 WHEN 'pcancel' THEN 3 ELSE 2 END, DTSHITJES, ID").Select(r => new Rreshti
                 {
                     Id = Convert.ToInt64(r["ID"]),
                     Kompania = (string)r["FBCOMPANYID"],
@@ -475,8 +507,11 @@ UPDATE dbo.T_POS_SHITJE_KURSORI SET DTIMPORT = GETDATE() WHERE FBCOMPANYID = @k;
         private static (int IdKoka, string NrDok) Regjistro(LicencaAvec licenca, List<Rreshti> grupi)
         {
             Rreshti i0 = grupi[0];
+            if (i0.Lloji == AnulimBlerje)
+                return AnuloBlerjen(licenca, i0);
+            bool blerje = i0.Lloji == Blerje;
             bool kthim = i0.Lloji == "return";
-            bool ditore = i0.Menyra == "daily";
+            bool ditore = i0.Menyra == "daily" && !blerje;
             string shenjuesi = ditore
                 ? "AVEC POS|" + string.Join("|", i0.Kompania, i0.Ndermarrja, i0.Dita.ToString("yyyy-MM-dd"), i0.Klienti, i0.Operatori, i0.Lloji, i0.Pagesa, grupi.Min(r => r.Id))
                 : "AVEC POS|" + i0.Kompania + "|" + i0.DocId;
@@ -509,11 +544,12 @@ UPDATE dbo.T_POS_SHITJE_KURSORI SET DTIMPORT = GETDATE() WHERE FBCOMPANYID = @k;
 
             DateTime dtDok = ditore ? i0.Dita.Date : i0.Data.Date;
             var konf = new clsKonfigurimAmbjenti();
-            konf.mbushKonfigAmbjSipasKod("FSHmag", nd, dbS);
+            string kodKonf = blerje ? KonfigurimiBlerjes(licenca, nd) : "FSHmag";
+            konf.mbushKonfigAmbjSipasKod(kodKonf, nd, dbS);
             if (konf.IdKonfigAmbjente == 0)
-                throw new GabimPerhershem("Ndërmarrja nuk ka konfigurimin FSHmag.");
+                throw new GabimPerhershem($"Ndërmarrja nuk ka konfigurimin {kodKonf}.");
 
-            if (MbylljePeriudhe.PeriodClosing.IsPeriodClosed(dtDok, licenca.EmriLidhjes, nd, KategoriDokumenti.Shitje, konf.IdKonfigAmbjente))
+            if (MbylljePeriudhe.PeriodClosing.IsPeriodClosed(dtDok, licenca.EmriLidhjes, nd, blerje ? KategoriDokumenti.Blerje : KategoriDokumenti.Shitje, konf.IdKonfigAmbjente))
                 throw new GabimPerhershem($"Periudha e {dtDok:dd/MM/yyyy} është e mbyllur.");
             var per = new clsPeriudhaKontabel(dtDok, nd, dbA);
             if (per.IdPeriudha == 0)
@@ -526,7 +562,7 @@ UPDATE dbo.T_POS_SHITJE_KURSORI SET DTIMPORT = GETDATE() WHERE FBCOMPANYID = @k;
                 throw new GabimPerhershem($"Viti {dtDok.Year} nuk është hapur për ndërmarrjen.");
 
             // klienti
-            clsKlientFurnitor klienti = GjejKlientin(licenca, nd, idPerdoruesi, i0.Te, dbK);
+            clsKlientFurnitor klienti = blerje ? GjejFurnitorin(licenca, nd, idPerdoruesi, i0.Te, dbK) : GjejKlientin(licenca, nd, idPerdoruesi, i0.Te, dbK);
 
             // rreshtat: totali me TVSH i cdo shitjeje = total i POS-it (zbritja e fatures shperndahet, diferenca ne rreshtin e fundit)
             var linjat = new List<Linja>();
@@ -547,7 +583,7 @@ UPDATE dbo.T_POS_SHITJE_KURSORI SET DTIMPORT = GETDATE() WHERE FBCOMPANYID = @k;
                             nivfKthim = (string)(origjinalja?["fiscal"] as JObject)?["fic"] ?? "";
                         }
                     }
-                    linjat.AddRange(LinjatEShitjes(db, r, kthim, origjinalja, idKokaOrig));
+                    linjat.AddRange(blerje ? LinjatEBlerjes(r) : LinjatEShitjes(db, r, kthim, origjinalja, idKokaOrig));
                 }
             }
             if (linjat.Count == 0)
@@ -617,7 +653,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                     var t = new clsTrupiShitje();
                     clsMesazh m = t.krijoTrupShitjeImport(0, 0, "Artikull", ((string)art[0]["KODARTIKULLI"]).Trim(), pershkrimi ?? l.Kodi, "", "", (string)art[0]["NJ"],
                         l.Sasia, cm, 0, l.VleraMeTvsh, kodTvsh, vlPa, ((string)mag).Trim(), 0, 0, 0, "", dtDok, dtDok, 0, 0, 0, nd, idPerdoruesi, "", true, false, "", j,
-                        konfMag, 1, 1, ref colSerialet, true, "", 1, 0, "", dbData, 0, "", 0, dtDok, "", 0, false, l.IdTrupiKthimi, ref colKomision, null, false, true, 0, 0, 0);
+                        konfMag, 1, 1, ref colSerialet, !blerje, "", 1, 0, "", dbData, 0, "", 0, dtDok, "", 0, false, l.IdTrupiKthimi, ref colKomision, null, false, true, 0, 0, 0);
                     if (!m.Status)
                         throw new GabimPerhershem($"Rreshti {l.Kodi}: {m.PershkrimMesazhi}");
                     if (l.IdTrupiKthimi > 0)
@@ -634,7 +670,8 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
             trupi.AddRange(colKomision);
 
             // pagesa: cash -> arka (e paguar me arketim automatik), card -> banka, tjeter -> detyrim
-            string pagesa = i0.Pagesa, kodMenPag = "", arka = "";
+            // blerjet: detyrim ndaj furnitorit (pagesa behet ne Accounting)
+            string pagesa = blerje ? "other" : i0.Pagesa, kodMenPag = "", arka = "";
             using (SqlConnection db = Hap(licenca))
             {
                 if (pagesa == "cash" || pagesa == "card")
@@ -642,6 +679,8 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                     object a = Skalar(db, @"SELECT TOP (1) KODIBANKA FROM dbo.T_BANKA WHERE IDNDERMARJE = @nd AND ISNULL(AKTIVBANKA, 1) = 1 AND LLOJARKABANKA = @l ORDER BY IDBANKA",
                         new SqlParameter("@nd", nd), new SqlParameter("@l", pagesa == "cash" ? 0 : 1));
                     arka = a == null ? "" : ((string)a).Trim();
+                    if (arka == "")
+                        arka = KrijoArkeBanke(db, nd, idPerdoruesi, pagesa == "card", i0.Ndermarrja);
                 }
             }
             if (pagesa == "cash")
@@ -653,7 +692,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
             JObject te = i0.Te;
             JObject bleresi = te["buyer"] as JObject;
             string operatori = i0.Operatori;
-            var shenime = new List<string> { kthim ? "Kthim nga AVEC POS" : "Shitje nga AVEC POS" };
+            var shenime = new List<string> { blerje ? "Blerje nga AVEC POS " + ((string)i0.Te["number"] ?? "").Trim() : kthim ? "Kthim nga AVEC POS" : "Shitje nga AVEC POS" };
             if (!string.IsNullOrEmpty(operatori))
                 shenime.Add("Operatori: " + operatori);
             if (ditore)
@@ -665,8 +704,8 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                 if (kthim && !string.IsNullOrWhiteSpace((string)te["reasonCode"]))
                     shenime.Add("Arsyeja: " + (string)te["reasonCode"]);
             }
-            JObject fiskali = ditore ? null : te["fiscal"] as JObject;
-            string nrSerial = Shkurt((string)fiskali?["invoiceNumber"] ?? "", 100);
+            JObject fiskali = ditore || blerje ? null : te["fiscal"] as JObject;
+            string nrSerial = blerje ? Shkurt(((string)te["number"] ?? "").Trim(), 100) : Shkurt((string)fiskali?["invoiceNumber"] ?? "", 100);
             string iic = (string)fiskali?["iic"] ?? "", nivf = (string)fiskali?["fic"] ?? "", eic = (string)fiskali?["eic"] ?? "";
 
             // numri automatik i FSH-se
@@ -678,6 +717,18 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                 nrDok = clsNrAutom.merrVlerenNrAutomatik(idNrAuto, dtDok);
                 if (!string.IsNullOrEmpty(nrDok))
                     hf.Add("NrDok", JsonConvert.SerializeObject(new NrAuto { kodKontrolli = "NrDok", idNrAuto = idNrAuto, vlereNrAuto = nrDok }));
+            }
+            if (blerje)
+            {
+                // fatura e blerjes mban numrin e fatures se furnitorit; pa te, numrin automatik ose ate te POS-it (BL-...)
+                string nrFurnitori = Shkurt(((string)te["supplierDocNumber"] ?? "").Trim(), 50);
+                if (nrFurnitori != "")
+                {
+                    nrDok = nrFurnitori;
+                    hf.Clear();
+                }
+                else if (string.IsNullOrEmpty(nrDok))
+                    nrDok = nrSerial != "" ? nrSerial : i0.DocId;
             }
             if (string.IsNullOrEmpty(nrDok))
                 throw new GabimPerhershem("FSHmag nuk ka numër automatik (txtNumer).");
@@ -703,7 +754,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
             bool gjeneroDokMag;
             clsMesazh mesazh = koka.krijoShitjePerImport(clsNivelRegjistrimi.ktheKodNivelRegjistrimi(konf.IdNivel), konf.KodKonfigAmbjente, klienti, "", dtDok, nrDok, nrSerial, dtDok,
                 mon.KodiMonedha, llog.IdMonedha, 1, "", kodMenPag, 0, DateTime.Today, 1, nd,
-                Shkurt((string)bleresi?["address"] ?? "", 200), "", string.Join(" · ", shenime), false, "", "", idPerdoruesi, trupi, true, "", "", "", dtDok, idPerdoruesi,
+                Shkurt((string)bleresi?["address"] ?? "", 200), "", string.Join(" · ", shenime), false, "", "", idPerdoruesi, trupi, !blerje, "", "", "", dtDok, idPerdoruesi,
                 0, "", 0, "", 0, Shkurt((string)bleresi?["name"] ?? "", 100), "", false, false, dtDok, dtDok, "", 0, false, "", ndViti.IdNderViti, 0, per, out gjeneroDokMag,
                 konf, idMag, kodMag, false, rm, ci, dtDok, 0, 0, 0, konfMag, "", "", "", "", "", DateTime.Now, arka, dbData, "",
                 ((string)bleresi?["nipt"] ?? "").Trim(), ((string)bleresi?["town"] ?? "").Trim(), 0, false, viti.IdViti, StatusTrasferimi.PaTransferuar, false, false,
@@ -716,7 +767,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
             clsKokaMagazina.PaKontrollGjendjeje = true;
             try
             {
-                ruajtja = koka.ruaj(0, "", true, hf, per.IdPeriudha, new colKonvertimi(), gjeneroDokMag, out clsVeprimBankaKoka _, 0, StatusAprovimi.Undefined, 0,
+                ruajtja = koka.ruaj(0, "", !blerje, hf, per.IdPeriudha, new colKonvertimi(), gjeneroDokMag, out clsVeprimBankaKoka _, 0, StatusAprovimi.Undefined, 0,
                     out string _, out string _, out string _, new clsKokaShitje(), 0, 0, false, false, colSerialet, new clsKonfigurimAmbjenti(), new clsKokaShitje(),
                     out bool _, out bool _, out bool _, meKontabilizim, out string _, konf.KodKonfigAmbjente, false, "", idOrigjinale, false, false, "", "", "", false, false,
                     new colKokaShitje(), false, false, ref dbData, false, out string _, true, true, iic, nivf);
@@ -729,12 +780,75 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                 throw new GabimPerhershem(ruajtja.PershkrimMesazhi);
             if (koka.IdShitjeKoka == 0)
                 throw new GabimPerhershem("Dokumenti nuk u ruajt.");
-            log.Info($"POS {i0.Kompania} -> {i0.Ndermarrja}: {(kthim ? "kthim" : "shitje")} {koka.NrDok} ({grupi.Count} dok.)");
+            log.Info($"POS {i0.Kompania} -> {i0.Ndermarrja}: {(blerje ? "blerje" : kthim ? "kthim" : "shitje")} {koka.NrDok} ({grupi.Count} dok.)");
             return (koka.IdShitjeKoka, koka.NrDok);
             }
             finally
             {
                 clsKokaShitje.PaKontrollLimiti = paLimitMeParë;
+            }
+        }
+
+        /// <summary>Konfigurimi i fatures se blerjes me fature hyrje magazine (FBmag, ne DRAFT "FBmagazine").</summary>
+        private static string KonfigurimiBlerjes(LicencaAvec licenca, int nd)
+        {
+            using (SqlConnection db = Hap(licenca))
+            {
+                object k = Skalar(db, @"SELECT TOP (1) KODKONFIGAMBJENTE FROM dbo.T_KONFIGAMBJENTE WHERE IDNDERMARJE = @nd AND IDSTATUSDOK <> 2
+  AND KODKONFIGAMBJENTE IN ('FBmag', 'FBmagazine') ORDER BY CASE KODKONFIGAMBJENTE WHEN 'FBmag' THEN 0 ELSE 1 END", new SqlParameter("@nd", nd));
+                if (k == null)
+                    throw new GabimPerhershem("Ndërmarrja nuk ka konfigurimin e blerjes me magazinë (FBmag / FBmagazine).");
+                return ((string)k).Trim();
+            }
+        }
+
+        /// <summary>Rreshtat e blerjes: kosto pa TVSH x sasi, TVSH-ja e rreshtit; totali me TVSH = totali i Manager.</summary>
+        private static List<Linja> LinjatEBlerjes(Rreshti r)
+        {
+            var rez = new List<Linja>();
+            string magazina = ((string)r.Te["locationCode"] ?? "").Trim();
+            foreach (JToken l in (r.Te["lines"] as JArray) ?? new JArray())
+            {
+                string kodi = ((string)l["itemCode"] ?? "").Trim().ToUpperInvariant();
+                double sasia = Math.Abs((double?)l["qty"] ?? 0);
+                if (kodi == "" || sasia == 0)
+                    continue;
+                double tvsh = (double?)l["vatPercent"] ?? 0;
+                double pa = (double?)l["totalNoVat"] ?? ((double?)l["unitCost"] ?? 0) * sasia;
+                double me = (double?)l["total"] ?? pa * (1 + tvsh / 100);
+                rez.Add(new Linja
+                {
+                    Kodi = kodi,
+                    Pershkrimi = ((string)l["description"] ?? "").Trim(),
+                    Magazina = magazina,
+                    Sasia = sasia,
+                    VleraMeTvsh = Math.Round(me, 2, MidpointRounding.AwayFromZero),
+                    Tvsh = tvsh,
+                });
+            }
+            return rez;
+        }
+
+        /// <summary>
+        /// Blerja u anulua ne Manager: kur s'eshte regjistruar ende, anashkalohet; kur ka FBmag, ai anulohet me dore ne
+        /// Accounting (stoku dhe kontabiliteti nuk preken automatikisht).
+        /// </summary>
+        private static (int, string) AnuloBlerjen(LicencaAvec licenca, Rreshti r)
+        {
+            string buId = (string)r.Te["buId"], sourceId = (string)r.Te["sourceId"];
+            string docId = $"{buId}_purchases_{sourceId}";
+            using (SqlConnection db = Hap(licenca))
+            {
+                var o = Lexo(db, "SELECT TOP (1) ID, STATUSI, NRDOK FROM dbo.T_POS_SHITJE WHERE FBCOMPANYID = @k AND NDERMARRJEKODI = @n AND DOCID = @d",
+                    new SqlParameter("@k", r.Kompania), new SqlParameter("@n", r.Ndermarrja), new SqlParameter("@d", docId));
+                if (o.Count == 0)
+                    return (0, "Anuluar");
+                byte st = Convert.ToByte(o[0]["STATUSI"]);
+                if (st == Regjistruar)
+                    throw new GabimPerhershem($"Blerja {(string)r.Te["number"]} u anulua në Manager, por është regjistruar si FBmag nr {(string)o[0]["NRDOK"]}. Anulojeni dokumentin në Accounting dhe shënojeni këtë rresht si të anashkaluar.");
+                Exec(db, null, "UPDATE dbo.T_POS_SHITJE SET STATUSI = @st, GABIMI = @g, DTPROVES = NULL WHERE ID = @id",
+                    new SqlParameter("@st", Anashkaluar), new SqlParameter("@g", "Blerja u anulua në Manager."), new SqlParameter("@id", Convert.ToInt64(o[0]["ID"])));
+                return (0, "Anuluar");
             }
         }
 
@@ -847,12 +961,49 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
         }
 
         /// <summary>
+        /// Furnitori i blerjes: sipas NIPT-it, kodit te Manager ose emrit (vetem furnitore); kur mungon krijohet me llogarine
+        /// 401 (modeli i kartes nga PAKICE).
+        /// </summary>
+        private static clsKlientFurnitor GjejFurnitorin(LicencaAvec licenca, int nd, int idPerdoruesi, JObject te, clsDatabaseKontabilitet dbK)
+        {
+            JObject s = te["supplier"] as JObject;
+            string nipt = ((string)te["supplierNipt"] ?? (string)s?["nipt"] ?? "").Trim().ToUpperInvariant();
+            string kodi = ((string)te["supplierCode"] ?? "").Trim();
+            string emri = ((string)te["supplierName"] ?? (string)s?["name"] ?? "").Trim();
+            using (SqlConnection db = Hap(licenca))
+            {
+                object k = null;
+                if (nipt != "")
+                    k = Skalar(db, @"SELECT TOP (1) KODKLIENTFURNITOR FROM dbo.T_KLIENTFURNITOR WHERE IDNDERMARJE = @nd AND ISNULL(LLOJIKF, 0) <> 1 AND IDSTATUSDOK <> 2
+  AND UPPER(LTRIM(RTRIM(NIPTKF))) = @v ORDER BY ISNULL(AKTIVKF, 1) DESC, IDKLIENTFURNITOR", new SqlParameter("@nd", nd), new SqlParameter("@v", nipt));
+                if (k == null && kodi != "")
+                    k = Skalar(db, @"SELECT TOP (1) KODKLIENTFURNITOR FROM dbo.T_KLIENTFURNITOR WHERE IDNDERMARJE = @nd AND ISNULL(LLOJIKF, 0) <> 1 AND IDSTATUSDOK <> 2
+  AND KODKLIENTFURNITOR = @v", new SqlParameter("@nd", nd), new SqlParameter("@v", kodi));
+                if (k == null && emri != "")
+                    k = Skalar(db, @"SELECT TOP (1) KODKLIENTFURNITOR FROM dbo.T_KLIENTFURNITOR WHERE IDNDERMARJE = @nd AND ISNULL(LLOJIKF, 0) <> 1 AND IDSTATUSDOK <> 2
+  AND LTRIM(RTRIM(EMERTIMIKF)) = @v ORDER BY ISNULL(AKTIVKF, 1) DESC, IDKLIENTFURNITOR", new SqlParameter("@nd", nd), new SqlParameter("@v", emri));
+                if (k != null)
+                    return new clsKlientFurnitor(((string)k).Trim(), nd, dbK);
+                // kodi i ri: kodi i Manager, NIPT-i ose nga emri; kur e ka nje klient, me prapashtese -F
+                string baza = kodi != "" ? kodi : nipt != "" ? nipt : "F-" + new string(emri.ToUpperInvariant().Where(char.IsLetterOrDigit).Take(16).ToArray());
+                if (baza == "F-")
+                    throw new GabimPerhershem("Blerja nuk ka furnitor (kod, NIPT ose emër).");
+                string kodiRi = baza;
+                for (int n = 1; Skalar(db, "SELECT TOP (1) 1 FROM dbo.T_KLIENTFURNITOR WHERE IDNDERMARJE = @nd AND KODKLIENTFURNITOR = @k",
+                    new SqlParameter("@nd", nd), new SqlParameter("@k", kodiRi)) != null; n++)
+                    kodiRi = baza + (n == 1 ? "-F" : "-F" + n);
+                var b = new JObject { ["name"] = emri, ["address"] = (string)s?["address"] ?? "", ["town"] = (string)s?["town"] ?? "" };
+                return KrijoKlient(licenca, nd, idPerdoruesi, kodiRi, nipt, b, dbK, true);
+            }
+        }
+
+        /// <summary>
         /// Krijon klientin nga te dhenat e POS-it, me modelin e llogarise te PAKICE. <paramref name="kodiPos"/> null = bleres me
         /// NIPT (kodi = NIPT-i); perndryshe kodi i klientit te POS-it.
         /// </summary>
-        private static clsKlientFurnitor KrijoKlient(LicencaAvec licenca, int nd, int idPerdoruesi, string kodiPos, string nipt, JObject b, clsDatabaseKontabilitet dbK)
+        private static clsKlientFurnitor KrijoKlient(LicencaAvec licenca, int nd, int idPerdoruesi, string kodiPos, string nipt, JObject b, clsDatabaseKontabilitet dbK, bool furnitor = false)
         {
-            string pershkrimi = kodiPos == null ? $"me NIPT {nipt}" : $"me kod \"{kodiPos}\"";
+            string pershkrimi = (furnitor ? "Furnitori " : "") + (kodiPos == null ? $"me NIPT {nipt}" : $"me kod \"{kodiPos}\"");
             var kf = new clsKlientFurnitor("PAKICE", nd, dbK);
             if (kf.IdKlientFurnitor == 0)
                 throw new GabimPerhershem($"Klienti {pershkrimi} nuk ekziston dhe nuk krijohet dot: mungon klienti PAKICE (modeli i llogarisë).");
@@ -875,6 +1026,21 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                 }
             kf.IdKlientFurnitor = 0;
             kf.KodKlientFurnitor = kodi;
+            if (furnitor)
+            {
+                // furnitor: llogaria 401, pa grupet / nivelet e klienteve te PAKICE
+                int id401 = clsLlogari.mbushIDLlogariSipasKodit("401", nd);
+                if (id401 <= 0)
+                    throw new GabimPerhershem($"{pershkrimi} nuk krijohet dot: mungon llogaria 401 (Furnitorë).");
+                kf.LlojiKF = false;
+                kf.IdLlogari = id401;
+                kf.NrLlogKlientFurnitor = "401";
+                kf.Idgrupim1kf = 0;
+                kf.Idgrupim2kf = 0;
+                kf.Idgrupim3kf = 0;
+                kf.IdNivelCmimi = 0;
+                kf.IdKategoriKlienti = 0;
+            }
             kf.EmertimiKF = emri;
             kf.EmerKerkimiKF = emri;
             kf.EmertimFature = emri;
@@ -903,7 +1069,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                 ?.SetValue(kf, new colArkiva());
             clsMesazh m = kf.Ruaj(null, false, "", "", "", "");
             if (!m.Status || kf.IdKlientFurnitor == 0)
-                throw new GabimPerhershem($"Klienti {pershkrimi} nuk u krijua: {m.PershkrimMesazhi}");
+                throw new GabimPerhershem($"{(furnitor ? "" : "Klienti ")}{pershkrimi} nuk u krijua: {m.PershkrimMesazhi}");
             log.Info($"U krijua klienti {kodi} ({emri}) nga shitjet e POS");
             return new clsKlientFurnitor(kodi, nd, dbK);
         }
@@ -912,6 +1078,36 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
         /// Krijon magazinen e POS-it qe mungon: kodi dhe emri nga POS-i (pa emer = kodi), te tjerat (dega, lloji, ndjekja e
         /// gjendjes, konfigurimi) nga magazina aktive me e fundit e ndermarrjes.
         /// </summary>
+        /// <summary>
+        /// Krijon arken (cash) ose banken (karte) qe mungon ne ndermarrje, si ne faqen Arka/Banka: llogaria 5311/531 (arka)
+        /// ose 5121/512 (banka), monedha e llogarise, konfigurimi ARC/B. Kthen kodin e krijuar.
+        /// </summary>
+        private static string KrijoArkeBanke(SqlConnection db, int nd, int idPerdoruesi, bool banke, string ndermarrja)
+        {
+            string emri = banke ? "Banka" : "Arka";
+            string[] llogarite = banke ? new[] { "5121", "512" } : new[] { "5311", "531" };
+            string llog = llogarite.FirstOrDefault(k => clsLlogari.ekzistonLlogari(k, nd) && clsLlogari.eshteLlogariAktive(k, nd));
+            if (llog == null)
+                throw new GabimPerhershem($"{emri} mungon në ndërmarrjen {ndermarrja} dhe nuk krijohet dot: s'ka llogari aktive {string.Join("/", llogarite)}.");
+            var konf = new clsKonfigurimAmbjenti();
+            konf.mbushKonfigAmbjSipasKod(banke ? "B" : "ARC", nd);
+            if (konf.IdKonfigAmbjente <= 0)
+                throw new GabimPerhershem($"{emri} mungon në ndërmarrjen {ndermarrja} dhe nuk krijohet dot: s'ka konfigurim {(banke ? "B" : "ARC")}.");
+            string kodi = banke ? "BANKA" : "ARKA";
+            for (int n = 2; Skalar(db, "SELECT 1 FROM dbo.T_BANKA WHERE IDNDERMARJE = @nd AND LTRIM(RTRIM(KODIBANKA)) = @k",
+                     new SqlParameter("@nd", nd), new SqlParameter("@k", kodi)) != null; n++)
+                kodi = (banke ? "BANKA" : "ARKA") + n;
+            int idLlog = clsLlogari.mbushIDLlogariSipasKodit(llog, nd);
+            int idMon = new clsLlogari(llog, nd).IdMonedha;
+            var b = new clsBanka(0, kodi, emri, 1, "", "", 0, "Krijuar nga shitjet e AVEC POS", true, idLlog, idMon, "", "", "", "", "", "", "", "", "", "", "",
+                idPerdoruesi, 0, nd, banke, "", konf.IdKonfigAmbjente, 0, 1, "", "", "", "", "", new colLidhjetAutorizim(), "", "", null, null, false);
+            clsMesazh m = b.ruaj();
+            if (!m.Status || b.IdBanka <= 0)
+                throw new GabimPerhershem($"{emri} \"{kodi}\" nuk u krijua: {m.PershkrimMesazhi}");
+            log.Info($"U krijua {emri.ToLower()} {kodi} (llogaria {llog}) ne ndermarrjen {ndermarrja} nga shitjet e POS");
+            return kodi;
+        }
+
         private static void KrijoMagazine(SqlConnection db, int nd, int idPerdoruesi, string kodi, string emri, int idNderViti, int idPeriudha, string ndermarrja)
         {
             object model = Skalar(db, @"SELECT TOP (1) LTRIM(RTRIM(KODI)) FROM dbo.T_NJESIADMINISTRATIVE

@@ -84,10 +84,11 @@ namespace PlatinumWeb
         private bool KaIntegrimShitjesh(string kodi)
         {
             string emri = EmriLidhjes ?? "";
-            return LicencatAvec.Integrimet().Any(i => i.Aktiv && i.Shitjet != null && i.Shitjet.Aktiv
+            return LicencatAvec.Integrimet().Any(i => i.KaShitjeOseBlerje
                 && string.Equals(LicencaAvec.PrefiksiLidhjes + i.IdLicence, emri, StringComparison.Ordinal)
-                && (i.Shitjet.Targetet ?? new System.Collections.Generic.List<IntegrimPos.Target>())
-                    .Any(t => string.Equals((t.KodiNdermarrjes ?? "").Trim(), kodi, StringComparison.OrdinalIgnoreCase)));
+                && ((i.Shitjet != null && i.Shitjet.Aktiv && (i.Shitjet.Targetet ?? new System.Collections.Generic.List<IntegrimPos.Target>())
+                        .Any(t => string.Equals((t.KodiNdermarrjes ?? "").Trim(), kodi, StringComparison.OrdinalIgnoreCase)))
+                    || (i.Blerjet != null && i.Blerjet.Aktiv && string.Equals((i.Blerjet.KodiNdermarrjes ?? "").Trim(), kodi, StringComparison.OrdinalIgnoreCase))));
         }
 
         private void Mesazh(string teksti)
