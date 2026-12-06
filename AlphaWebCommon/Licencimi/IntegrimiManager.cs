@@ -797,7 +797,7 @@ WHERE x.HASH IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.T_INTEGRIM_FIREBASE_D
                     rez.Add(new KompaniPos { IdKompanie = l.IdKompanie, Emri = l.Emri, TeDhenat = l });
             foreach (IntegrimPos i in IntegrimetEShitjeve(emriLidhjes))
             {
-                if (!KodetEShitjeve(i).Any(k => string.Equals(k, kodi, StringComparison.OrdinalIgnoreCase)))
+                if (!KodetEShitjeve(i).Any(kd => string.Equals(kd, kodi, StringComparison.OrdinalIgnoreCase)))
                     continue;
                 KompaniPos k = rez.FirstOrDefault(x => x.IdKompanie == i.IdKompanie);
                 if (k == null)

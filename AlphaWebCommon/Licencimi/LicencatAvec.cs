@@ -184,14 +184,13 @@ namespace DbCore.IMBUtils.Licencimi
         }
 
         /// <summary>
-        /// Lidhjet e te dhenave baze: integrimet aktive me masterData + licencat me companyCode qe s'kane integrim me te
-        /// njejtin id (sjellja e vjeter, kompania POS = licenca).
+        /// Lidhjet e te dhenave baze: vetem integrimet aktive me masterData (struktura e 2026-12-06; companyCode i licences
+        /// nuk perdoret me si lidhje).
         /// </summary>
         public static List<LidhjaPos> LidhjetTeDhenatBaze()
         {
             IReadOnlyList<LicencaAvec> lic = Merr();
             var rez = new List<LidhjaPos>();
-            var ids = new HashSet<string>(integrimet.Select(i => i.IdKompanie), StringComparer.Ordinal);
             foreach (IntegrimPos i in integrimet)
             {
                 LicencaAvec l = lic.FirstOrDefault(x => string.Equals(x.Id, i.IdLicence, StringComparison.Ordinal));
@@ -204,9 +203,6 @@ namespace DbCore.IMBUtils.Licencimi
                     IntervaliMin = Math.Max(0, i.TeDhenat.IntervaliMin ?? 0),
                 });
             }
-            foreach (LicencaAvec l in lic)
-                if (!string.IsNullOrWhiteSpace(l.KodiNdermarrjes) && !ids.Contains(l.Id))
-                    rez.Add(new LidhjaPos { IdKompanie = l.Id, Emri = l.Emri, Licenca = l, KodiNdermarrjes = l.KodiNdermarrjes.Trim() });
             return rez;
         }
 
