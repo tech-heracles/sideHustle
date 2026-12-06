@@ -237,6 +237,17 @@ namespace DbCore.IMBUtils.Licencimi
         public static IReadOnlyList<LicencaAvec> Merr(bool rifresko = false) => Merr(RifreskoPas, rifresko);
 
         /// <summary>
+        /// Integrimet me te shumten <paramref name="moshaMax"/> te vjetra (rifreskohen nga Firebase kur jane me te vjetra):
+        /// agjenti i shitjeve e perdor kur vjen nje dokument per nje bllok (shitje/blerje) qe ne listen ne memorie eshte joaktiv,
+        /// qe dokumenti te mos humbase kur integrimi sapo eshte ndezur.
+        /// </summary>
+        public static IReadOnlyList<IntegrimPos> IntegrimetTeFreskta(TimeSpan moshaMax)
+        {
+            Merr(moshaMax, false);
+            return integrimet;
+        }
+
+        /// <summary>
         /// Per hyrjen: lista lexohet nga Firebase (jo nga lista 5-minuteshe ne memorie). Vetem kur Firebase nuk arrihet
         /// perdoret pergjigja e fundit, deri ne 2 dite (<see cref="MaxPaLidhje"/>).
         /// </summary>

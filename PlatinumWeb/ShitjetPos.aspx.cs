@@ -131,17 +131,22 @@ namespace PlatinumWeb
             if (rreshtat.Count == 0)
                 return "<div class=\"bosh\">Nuk ka shitje për filtrat e zgjedhur.</div>";
             var sb = new StringBuilder();
-            sb.Append("<table><thead><tr><th>Data</th><th>Lloji</th><th>Nr. fiskal</th><th>Klienti</th><th>Operatori</th><th style=\"text-align:right\">Totali</th><th>Statusi</th><th>Dokumenti</th><th></th></tr></thead><tbody>");
+            sb.Append("<table><thead><tr><th>Data</th><th>Lloji</th><th>Nr. fiskal / blerjes</th><th>Klienti / furnitori</th><th>Operatori</th><th style=\"text-align:right\">Totali</th><th>Statusi</th><th>Dokumenti</th><th></th></tr></thead><tbody>");
             foreach (DataRow r in rreshtat)
             {
                 int st = Convert.ToInt32(r["STATUSI"]);
-                string lloji = Convert.ToString(r["LLOJI"]) == "return" ? "Kthim" : "Shitje";
+                string kodLloji = Convert.ToString(r["LLOJI"]);
+                bool blerje = kodLloji == "purchase" || kodLloji == "pcancel";
+                string lloji = kodLloji == "return" ? "Kthim" : kodLloji == "purchase" ? "Blerje" : kodLloji == "pcancel" ? "Anulim blerjeje" : "Shitje";
                 if (Convert.ToString(r["MENYRA"]) == "daily") lloji += " (ditore)";
                 bool fiskale = r["FISKALE"] != DBNull.Value && Convert.ToBoolean(r["FISKALE"]);
                 sb.Append("<tr>");
                 sb.Append("<td>").Append(H(r["DTSHITJES"] == DBNull.Value ? "" : Convert.ToDateTime(r["DTSHITJES"]).ToString("dd.MM.yyyy HH:mm"))).Append("</td>");
                 sb.Append("<td>").Append(H(lloji)).Append("</td>");
-                sb.Append("<td>").Append(fiskale ? H(Convert.ToString(r["NRFISKAL"])) : "<span class=\"zbehur\">jo fiskale</span>").Append("</td>");
+                // blerjet: numri i blerjes (BL-...) dhe nese eshte fiskale
+                sb.Append("<td>").Append(blerje
+                    ? H(Convert.ToString(r["NRFISKAL"])) + (fiskale ? "" : " <span class=\"zbehur\">jo fiskale</span>")
+                    : fiskale ? H(Convert.ToString(r["NRFISKAL"])) : "<span class=\"zbehur\">jo fiskale</span>").Append("</td>");
                 sb.Append("<td>").Append(H(Convert.ToString(r["KLIENTI"]))).Append("</td>");
                 sb.Append("<td>").Append(H(Convert.ToString(r["OPERATORI"]))).Append("</td>");
                 sb.Append("<td class=\"nr\">").Append(r["TOTALI"] == DBNull.Value ? "" : Convert.ToDecimal(r["TOTALI"]).ToString("#,##0.00", CultureInfo.InvariantCulture)).Append("</td>");

@@ -208,6 +208,7 @@ namespace DbCore.Integrimi
                         throw new InvalidOperationException($"avecSales ktheu {statusi}: {teksti}");
                     JObject pergjigja = JObject.Parse(teksti);
                     var docs = (pergjigja["docs"] as JArray) ?? new JArray();
+                    i = MeBllokeTeFreskta(i, docs);
                     FutNeRadhe(db, i, docs);
                     g.TerheqjaFundit = DateTime.Now;
                     if (g.GabimiFundit != null && g.GabimiFundit.StartsWith("Tërheqja", StringComparison.Ordinal))
@@ -217,6 +218,37 @@ namespace DbCore.Integrimi
                     if (pergjigja.Value<bool?>("more") != true || docs.Count == 0)
                         break;
                 }
+            }
+        }
+
+        /// <summary>
+        /// Kursori kalon pertej cdo dokumenti te faqes, edhe te atyre qe anashkalohen sepse blloku i tyre (shitje/blerje) eshte
+        /// joaktiv. Lista e integrimeve ne memorie mund te jete deri 30 min e vjeter: kur faqja ka dokumente per nje bllok joaktiv,
+        /// lista rifreskohet (me se shumti nje here ne minute) qe nje integrim i sapondezur te mos i humbase.
+        /// </summary>
+        private static IntegrimPos MeBllokeTeFreskta(IntegrimPos i, JArray docs)
+        {
+            bool kaBlerje = false, kaShitje = false;
+            foreach (JToken d in docs)
+            {
+                string kind = (string)(d["data"] as JObject)?["kind"];
+                if (kind == "purchase" || kind == "purchaseCancel") kaBlerje = true;
+                else if (kind != null) kaShitje = true;
+            }
+            bool blerjetJoaktive = kaBlerje && (i.Blerjet == null || !i.Blerjet.Aktiv);
+            bool shitjetJoaktive = kaShitje && (i.Shitjet == null || !i.Shitjet.Aktiv);
+            if (!blerjetJoaktive && !shitjetJoaktive)
+                return i;
+            try
+            {
+                IntegrimPos fresket = LicencatAvec.IntegrimetTeFreskta(TimeSpan.FromMinutes(1))
+                    .FirstOrDefault(x => x.IdKompanie == i.IdKompanie && x.IdLicence == i.IdLicence);
+                return fresket ?? i;
+            }
+            catch (Exception ex)
+            {
+                // pa liste te fresket dokumentet nuk futen ne radhe: kursori nuk leviz, provohet ne ciklin tjeter
+                throw new InvalidOperationException("Lista e integrimeve nuk u rifreskua: " + ex.Message, ex);
             }
         }
 
