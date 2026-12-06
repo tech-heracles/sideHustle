@@ -600,6 +600,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                         // magazina e POS-it mungon ne Accounting: krijohet nga magazina model (emri nga location i POS-it)
                         string emriMag = ((string)(i0.Te["location"] as JObject)?["name"] ?? "").Trim();
                         KrijoMagazine(db, nd, idPerdoruesi, l.Magazina.Trim(), emriMag, ndViti.IdNderViti, per.IdPeriudha, i0.Ndermarrja);
+                        mag = l.Magazina.Trim();
                     }
                     if (!tvshKodet.TryGetValue(l.Tvsh, out string kodTvsh))
                     {
@@ -941,7 +942,7 @@ WHERE IDNDERMARJE = @nd AND IDSTATUSDOK <> 2 AND ISNULL(AKTIV, 1) = 1 AND LTRIM(
             mag.HfArkiva = null;
             if (konfMag.IdKonfigAmbjente > 0)
                 mag.IdKonfig = konfMag.IdKonfigAmbjente;
-            clsMesazh m = mag.ruajMagazine(null, idNderViti, idPeriudha, konfMag.IdKonfigAmbjente > 0 ? konfMag.IdNivel : 0);
+            clsMesazh m = mag.ruajMagazine(new Dictionary<string, object>(), idNderViti, idPeriudha, konfMag.IdKonfigAmbjente > 0 ? konfMag.IdNivel : 0);
             if (!m.Status || mag.IdNjesiAdministrative <= 0)
                 throw new GabimPerhershem($"Magazina \"{kodi}\" nuk u krijua: {m.PershkrimMesazhi}");
             log.Info($"U krijua magazina {kodi} ({mag.Pershkrimi}) ne ndermarrjen {ndermarrja} nga shitjet e POS (model {model})");
