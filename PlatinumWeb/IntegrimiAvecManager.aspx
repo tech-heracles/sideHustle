@@ -78,6 +78,12 @@
         .shpjegimi .shembull { margin-top: 14px; background: var(--avec-surface, #171717); border: 1px dashed #4a4a4a; border-radius: 14px; padding: 16px 18px; color: var(--avec-text-secondary, #a3a3a0); line-height: 1.6; }
         .shpjegimi .shembull b { color: var(--avec-text, #f2f2f0); }
         @media (max-width: 760px) { .shpjegimi .rrjedha { grid-template-columns: 1fr; } .shpjegimi .shigjeta { justify-content: center; transform: rotate(90deg); } }
+        .integrimi .pos-kompanite:empty { display: none; }
+        .integrimi .pos-kompanite { margin: -8px 0 16px; }
+        .integrimi .pos-zgjedhja { display: inline-flex; align-items: center; gap: 8px; color: var(--avec-text-secondary, #a3a3a0); }
+        .integrimi .pos-zgjedhja select { background: var(--avec-surface-high, #232323); color: var(--avec-text, #f2f2f0); border: 1px solid var(--avec-border, #383838);
+            border-radius: 6px; padding: 5px 8px; font-size: 13px; }
+        .integrimi .shenim a { color: var(--avec-orange, #e8683a); }
     </style>
 </head>
 <body id="trupi" runat="server">
@@ -95,6 +101,7 @@
         <div class="integrimi">
             <h1>Sinkronizimi i të dhënave</h1>
             <p class="nentitull">Artikujt, klientët, magazinat, kategoritë dhe grupet e kësaj ndërmarrjeje dërgohen në AVEC POS pas çdo ndryshimi.</p>
+            <div class="pos-kompanite"><asp:Literal ID="litKompanite" runat="server" /></div>
 
             <div class="karta">
                 <span id="lblGjendja" runat="server" class="gjendja g-jo">Jo aktiv</span>

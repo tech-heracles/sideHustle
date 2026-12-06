@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Web;
 using DbCore.IMBUtils.DataBase;
 using DbCore.IMBUtils.Licencimi;
@@ -35,7 +36,9 @@ namespace PlatinumWeb
             }
             try
             {
-                global::DbCore.IMBUtils.Licencimi.IntegrimiManager.KerkoSyncPlote(EmriLidhjes, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
+                decimal idNderm = DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session);
+                KompaniPos k = AvecManager.KompaniaEZgjedhur(this, IntegrimiManager.KompaniteENdermarrjes(EmriLidhjes, idNderm));
+                global::DbCore.IMBUtils.Licencimi.IntegrimiManager.KerkoSyncPlote(EmriLidhjes, idNderm, k?.IdKompanie);
                 lblVeprimi.InnerText = "Sinkronizimi i plotë u kërkua dhe nis brenda pak sekondash.";
             }
             catch (Exception ex)
@@ -59,7 +62,32 @@ namespace PlatinumWeb
                 lblPaQasje.InnerText = paQasje.Value.Arsyeja;
                 return;
             }
-            GjendjaIntegrimit gj = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.MerrGjendjen(EmriLidhjes, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
+            // ndermarrja mund te jete e lidhur me disa kompani POS (te dhena baze dhe/ose shitje): zgjidhet njera
+            decimal idNderm = DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session);
+            KompaniPos zgjedhur = null;
+            try
+            {
+                List<KompaniPos> kompanite = IntegrimiManager.KompaniteENdermarrjes(EmriLidhjes, idNderm);
+                zgjedhur = AvecManager.KompaniaEZgjedhur(this, kompanite);
+                litKompanite.Text = AvecManager.Nderruesi(kompanite, zgjedhur, "IntegrimiAvecManager.aspx?pos=");
+            }
+            catch (Exception ex)
+            {
+                NLog.LogManager.GetCurrentClassLogger().Warn(ex, "Integrimi: kompanite POS te ndermarrjes nuk u lexuan");
+            }
+            if (zgjedhur != null && zgjedhur.TeDhenat == null)
+            {
+                // kjo ndermarrje vetem merr shitjet e kompanise; te dhenat baze i jep nje ndermarrje/databaze tjeter
+                phAktiv.Visible = false;
+                phVeprime.Visible = false;
+                phJoAktiv.Visible = true;
+                Gjendja("Vetëm shitjet", "g-jo");
+                lblJoAktiv.InnerHtml = "Kompania \"" + HttpUtility.HtmlEncode(zgjedhur.Emri ?? zgjedhur.IdKompanie)
+                    + "\" e POS-it i merr artikujt, klientët dhe çmimet nga një ndërmarrje tjetër. Kjo ndërmarrje merr vetëm shitjet e saj: "
+                    + "<a href=\"ShitjetPos.aspx\">Shitjet nga POS</a>.";
+                return;
+            }
+            GjendjaIntegrimit gj = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.MerrGjendjen(EmriLidhjes, idNderm, zgjedhur?.IdKompanie);
             phAktiv.Visible = gj.Aktiv;
             phJoAktiv.Visible = !gj.Aktiv || gj.MungonInfrastruktura;
             phVeprime.Visible = gj.Aktiv && !gj.MungonInfrastruktura;

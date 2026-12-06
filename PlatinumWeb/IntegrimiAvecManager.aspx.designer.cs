@@ -11,6 +11,7 @@ namespace PlatinumWeb
         protected global::System.Web.UI.HtmlControls.HtmlHead Head1;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl trupi;
         protected global::System.Web.UI.HtmlControls.HtmlForm form1;
+        protected global::System.Web.UI.WebControls.Literal litKompanite;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblGjendja;
         protected global::System.Web.UI.WebControls.PlaceHolder phJoAktiv;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblJoAktiv;

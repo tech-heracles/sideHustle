@@ -55,6 +55,19 @@ namespace DbCore.IMBUtils.Licencimi
     }
 
     /// <summary>
+    /// Nje kompani e AVEC OPERATIONS e lidhur me nje ndermarrje te kesaj databaze: ndermarrja i jep te dhenat baze
+    /// (<see cref="TeDhenat"/>) dhe/ose merr shitjet e saj. Disa ndermarrje mund te lidhen me disa kompani.
+    /// </summary>
+    public sealed class KompaniPos
+    {
+        public string IdKompanie { get; set; }
+        public string Emri { get; set; }
+        /// <summary>Lidhja e te dhenave baze; null kur kjo ndermarrje vetem merr shitjet e kompanise.</summary>
+        public LidhjaPos TeDhenat { get; set; }
+        public bool Shitjet { get; set; }
+    }
+
+    /// <summary>
     /// Integrimi i te dhenave baze me Avec Manager (Firebase): artikuj, kliente, magazina, kategori dhe grupe shkojne ne
     /// companies/{id}/ITEM | CUSTOMER | LOCATION | ITEM_CATEGORY | ITEM_GROUP, ne formatin e INTEGRIM-F5, permes funksionit
     /// avecMasterData te manager-backend (i njejti celes instalimi si licencat).
@@ -736,30 +749,78 @@ WHERE x.HASH IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.T_INTEGRIM_FIREBASE_D
         /// Lidhja e te dhenave baze per ndermarrjen e dhene te kesaj databaze (kodi i saj = masterData.companyCode e nje
         /// kompanie POS). Kur s'ka, kthen null dhe ne <paramref name="teLidhjes"/> lidhjet e databazes (per mesazhin).
         /// </summary>
-        public static LidhjaPos LidhjaPerNdermarrjen(string emriLidhjes, decimal idNdermarrje, out List<LidhjaPos> teLidhjes)
+        public static LidhjaPos LidhjaPerNdermarrjen(string emriLidhjes, decimal idNdermarrje, out List<LidhjaPos> teLidhjes, string idKompanie = null)
         {
             teLidhjes = LicencatAvec.LidhjetSipasLidhjes(emriLidhjes);
             if (teLidhjes.Count == 0)
                 return null;
+            string kodi = KodiNdermarrjes(emriLidhjes, idNdermarrje);
+            if (kodi == null)
+                return null;
+            // nje ndermarrje mund t'u jape te dhenat baze disa kompanive POS: idKompanie zgjedh njeren
+            var teKesaj = teLidhjes.Where(l => string.Equals(l.KodiNdermarrjes, kodi, StringComparison.OrdinalIgnoreCase)).ToList();
+            return idKompanie == null ? teKesaj.FirstOrDefault() : teKesaj.FirstOrDefault(l => string.Equals(l.IdKompanie, idKompanie, StringComparison.Ordinal));
+        }
+
+        private static string KodiNdermarrjes(string emriLidhjes, decimal idNdermarrje)
+        {
             using (var db = new SqlConnection(ConnectionStringsManager.Instance.GetConnectionString(emriLidhjes)))
             {
                 db.Open();
                 var nderm = Lexo(db, "SELECT KODI = LTRIM(RTRIM(NDERMARJEKODI)) FROM dbo.T_NDERMARJE WHERE IDNDERMARJE = @nd", null, P(idNdermarrje));
-                string kodi = nderm.Count == 1 ? Convert.ToString(nderm[0]["KODI"]) : null;
-                return kodi == null ? null : teLidhjes.FirstOrDefault(l => string.Equals(l.KodiNdermarrjes, kodi, StringComparison.OrdinalIgnoreCase));
+                return nderm.Count == 1 ? Convert.ToString(nderm[0]["KODI"]) : null;
             }
         }
+
+        /// <summary>Integrimet aktive me shitje qe i dergojne te kjo databaze (licenca e emrit te lidhjes).</summary>
+        private static IEnumerable<IntegrimPos> IntegrimetEShitjeve(string emriLidhjes) =>
+            LicencatAvec.Integrimet().Where(i => i.Aktiv && i.Shitjet != null && i.Shitjet.Aktiv
+                && string.Equals(LicencaAvec.PrefiksiLidhjes + i.IdLicence, emriLidhjes, StringComparison.Ordinal));
+
+        private static IEnumerable<string> KodetEShitjeve(IntegrimPos i) =>
+            (i.Shitjet.Targetet ?? new List<IntegrimPos.Target>()).Select(t => (t.KodiNdermarrjes ?? "").Trim()).Where(k => k.Length > 0);
+
+        /// <summary>
+        /// Kompanite e AVEC OPERATIONS te lidhura me ndermarrjen (te dhena baze dhe/ose shitje), te dhenat baze te parat.
+        /// Bosh kur ndermarrja s'ka asnje lidhje.
+        /// </summary>
+        public static List<KompaniPos> KompaniteENdermarrjes(string emriLidhjes, decimal idNdermarrje)
+        {
+            var rez = new List<KompaniPos>();
+            if (LicencatAvec.GjejSipasLidhjes(emriLidhjes) == null)
+                return rez;
+            string kodi = KodiNdermarrjes(emriLidhjes, idNdermarrje);
+            if (string.IsNullOrEmpty(kodi))
+                return rez;
+            foreach (LidhjaPos l in LicencatAvec.LidhjetSipasLidhjes(emriLidhjes))
+                if (string.Equals(l.KodiNdermarrjes, kodi, StringComparison.OrdinalIgnoreCase) && !rez.Any(x => x.IdKompanie == l.IdKompanie))
+                    rez.Add(new KompaniPos { IdKompanie = l.IdKompanie, Emri = l.Emri, TeDhenat = l });
+            foreach (IntegrimPos i in IntegrimetEShitjeve(emriLidhjes))
+            {
+                if (!KodetEShitjeve(i).Any(k => string.Equals(k, kodi, StringComparison.OrdinalIgnoreCase)))
+                    continue;
+                KompaniPos k = rez.FirstOrDefault(x => x.IdKompanie == i.IdKompanie);
+                if (k == null)
+                    rez.Add(k = new KompaniPos { IdKompanie = i.IdKompanie, Emri = i.Emri });
+                k.Shitjet = true;
+            }
+            return rez.OrderBy(x => x.TeDhenat == null ? 1 : 0).ThenBy(x => x.Emri ?? x.IdKompanie, StringComparer.CurrentCultureIgnoreCase).ToList();
+        }
+
+        /// <summary>Kompania e kerkuar nese eshte ne liste, perndryshe e para (ajo me te dhena baze kur ka).</summary>
+        public static KompaniPos ZgjidhKompanine(List<KompaniPos> lista, string idKerkuar) =>
+            lista.FirstOrDefault(k => string.Equals(k.IdKompanie, idKerkuar, StringComparison.Ordinal)) ?? lista.FirstOrDefault();
 
         /// <summary>
         /// Gjendja e integrimit per ndermarrjen ku ka hyre perdoruesi. Aktiv = kjo ndermarrje u jep te dhenat baze nje
         /// kompanie POS. Nuk hedh gabime (perdoret edhe ne krye te faqes).
         /// </summary>
-        public static GjendjaIntegrimit MerrGjendjen(string emriLidhjes, decimal idNdermarrje)
+        public static GjendjaIntegrimit MerrGjendjen(string emriLidhjes, decimal idNdermarrje, string idKompanie = null)
         {
             var gj = new GjendjaIntegrimit();
             try
             {
-                LidhjaPos lidhja = LidhjaPerNdermarrjen(emriLidhjes, idNdermarrje, out List<LidhjaPos> teLidhjes);
+                LidhjaPos lidhja = LidhjaPerNdermarrjen(emriLidhjes, idNdermarrje, out List<LidhjaPos> teLidhjes, idKompanie);
                 if (teLidhjes.Count == 0)
                     return gj;
                 if (lidhja == null)
@@ -854,9 +915,22 @@ ORDER BY e.R", null, P(idNdermarrje), new SqlParameter("@k", lidhja.IdKompanie))
             if (licenca == null)
                 return ("AVEC OPERATIONS nuk është aktiv për këtë kompani",
                     "Faqet e AVEC OPERATIONS (POS-i) hapen vetëm kur databaza e kompanisë është e lidhur me AVEC POS. Kjo kompani nuk ka ende këtë lidhje." + kontakt);
-            if (teLidhjes.Count == 0)
+            // ndermarrjet e lidhura: burimet e te dhenave baze dhe destinacionet e shitjeve te kesaj databaze
+            var kodet = new List<string>();
+            try
+            {
+                kodet.AddRange(teLidhjes.Select(l => l.KodiNdermarrjes));
+                foreach (IntegrimPos i in IntegrimetEShitjeve(emriLidhjes))
+                    kodet.AddRange(KodetEShitjeve(i));
+            }
+            catch (Exception ex)
+            {
+                log.Warn(ex, "Integrimet e shitjeve per AVEC OPERATIONS nuk u lexuan");
+            }
+            kodet = kodet.Where(k => !string.IsNullOrWhiteSpace(k)).Select(k => k.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            if (kodet.Count == 0)
                 return ("Nuk është zgjedhur ndërmarrja për POS-in",
-                    $"Kompania \"{licenca.Emri}\" është e lidhur me AVEC POS, por ende nuk është zgjedhur se cila ndërmarrje i dërgon artikujt, klientët dhe çmimet në arka. Faqet e AVEC OPERATIONS hapen vetëm për atë ndërmarrje." + kontakt);
+                    $"Kompania \"{licenca.Emri}\" është e lidhur me AVEC POS, por ende nuk është zgjedhur se cila ndërmarrje i dërgon artikujt, klientët dhe çmimet në arka. Faqet e AVEC OPERATIONS hapen vetëm për ndërmarrjet e lidhura me POS-in." + kontakt);
             try
             {
                 using (var db = new SqlConnection(ConnectionStringsManager.Instance.GetConnectionString(emriLidhjes)))
@@ -865,10 +939,10 @@ ORDER BY e.R", null, P(idNdermarrje), new SqlParameter("@k", lidhja.IdKompanie))
                     var r = Lexo(db, @"SELECT KODI = LTRIM(RTRIM(n.NDERMARJEKODI)), EMRI = n.NDERMARJEPERSHK
 FROM dbo.T_NDERMARJE n WHERE n.IDNDERMARJE = @nd", null, P(idNdermarrje));
                     string kjo = r.Count == 1 ? Convert.ToString(r[0]["KODI"]) : null;
-                    if (teLidhjes.Any(l => string.Equals(kjo, l.KodiNdermarrjes, StringComparison.OrdinalIgnoreCase)))
+                    if (kodet.Any(k => string.Equals(kjo, k, StringComparison.OrdinalIgnoreCase)))
                         return null;
                     var emrat = new List<string>();
-                    foreach (string kodi in teLidhjes.Select(l => l.KodiNdermarrjes).Distinct(StringComparer.OrdinalIgnoreCase))
+                    foreach (string kodi in kodet)
                     {
                         var p = Lexo(db, "SELECT TOP (1) EMRI = NDERMARJEPERSHK FROM dbo.T_NDERMARJE WHERE IDSTATUSDOK <> 2 AND LTRIM(RTRIM(NDERMARJEKODI)) = @k",
                             null, new SqlParameter("@k", kodi));
@@ -878,7 +952,7 @@ FROM dbo.T_NDERMARJE n WHERE n.IDNDERMARJE = @nd", null, P(idNdermarrje));
                     string ePos = string.Join(", ", emrat);
                     string kjoEmri = r.Count == 1 ? $"\"{Convert.ToString(r[0]["EMRI"])?.Trim()}\" (kodi {kjo})" : "aktuale";
                     return ("Kjo ndërmarrje nuk është e lidhur me POS-in",
-                        $"AVEC OPERATIONS punon vetëm me {(emrat.Count == 1 ? "ndërmarrjen" : "ndërmarrjet")} {ePos}, sepse artikujt, çmimet, klientët dhe magazinat e tyre janë ato që shfaqen në arkat e AVEC POS. "
+                        $"AVEC OPERATIONS punon vetëm me {(emrat.Count == 1 ? "ndërmarrjen" : "ndërmarrjet")} {ePos}, sepse vetëm ato janë të lidhura me AVEC POS (të dhënat bazë ose shitjet). "
                         + $"Ju jeni në ndërmarrjen {kjoEmri}. Për t'i hapur këto faqe, ndërroni ndërmarrjen.");
                 }
             }
@@ -890,9 +964,9 @@ FROM dbo.T_NDERMARJE n WHERE n.IDNDERMARJE = @nd", null, P(idNdermarrje));
         }
 
         /// <summary>Kerkon nje sync te plote per ndermarrjen (behet ne sfond brenda pak sekondash).</summary>
-        public static void KerkoSyncPlote(string emriLidhjes, decimal idNdermarrje)
+        public static void KerkoSyncPlote(string emriLidhjes, decimal idNdermarrje, string idKompanie = null)
         {
-            LidhjaPos lidhja = LidhjaPerNdermarrjen(emriLidhjes, idNdermarrje, out _);
+            LidhjaPos lidhja = LidhjaPerNdermarrjen(emriLidhjes, idNdermarrje, out _, idKompanie);
             if (lidhja == null)
                 throw new InvalidOperationException("Kjo ndërmarrje nuk sinkronizohet me AVEC POS.");
             using (var db = new SqlConnection(ConnectionStringsManager.Instance.GetConnectionString(emriLidhjes)))
@@ -950,10 +1024,10 @@ ELSE
         /// Hyrja automatike ne faqet e POS-it (AvecManager.aspx): avecManagerSession kthen nje custom token Firebase per
         /// perdoruesin teknik te kompanise. Tokeni nuk ruhet dhe nuk logohet.
         /// </summary>
-        public static string MerrTokeninPos(string emriLidhjes, decimal idNdermarrje)
+        public static string MerrTokeninPos(string emriLidhjes, decimal idNdermarrje, string idKompanie = null)
         {
-            // kompania POS e lidhur me ndermarrjen aktuale (disa kompani POS mund te kene te njejten databaze)
-            LidhjaPos lidhja = LidhjaPerNdermarrjen(emriLidhjes, idNdermarrje, out _);
+            // kompania POS e zgjedhur nga kompanite e lidhura me ndermarrjen aktuale (te dhena baze ose shitje)
+            KompaniPos lidhja = ZgjidhKompanine(KompaniteENdermarrjes(emriLidhjes, idNdermarrje), idKompanie);
             if (lidhja == null)
                 throw new InvalidOperationException("Kjo ndërmarrje nuk është e lidhur me AVEC POS.");
             int statusi = Posto("AvecManagerSessionUrl", "avecManagerSession", lidhja.IdKompanie, new JObject(), TimeSpan.FromSeconds(20), out string teksti);

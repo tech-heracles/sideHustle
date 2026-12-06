@@ -18,6 +18,9 @@
         .gabim .fa { color: var(--avec-orange, #e8683a); font-size: 28px; }
         .gabim h2 { margin: 6px 0 0; font-size: 18px; font-weight: 600; color: var(--avec-text, #f2f2f0); }
         .gabim p { max-width: 620px; line-height: 1.6; margin: 0; }
+        .pos-zgjedhja { display: inline-flex; align-items: center; gap: 8px; color: var(--avec-text-secondary, #a3a3a0); }
+        .pos-zgjedhja select { background: var(--avec-surface-high, #232323); color: var(--avec-text, #f2f2f0); border: 1px solid var(--avec-border, #383838);
+            border-radius: 6px; padding: 4px 8px; font-size: 13px; }
         .manager iframe { flex: 1; width: 100%; border: 0; background: #121212; }
     </style>
 </head>
@@ -26,6 +29,7 @@
         <div class="manager">
             <div class="manager-krye">
                 <div class="titulli">AVEC OPERATIONS<span id="lblFaqja" runat="server"></span></div>
+                <asp:Literal ID="litKompanite" runat="server" />
             </div>
             <div id="divGabim" runat="server" visible="false" class="gabim">
                 <i class="fa fa-exclamation-triangle"></i>

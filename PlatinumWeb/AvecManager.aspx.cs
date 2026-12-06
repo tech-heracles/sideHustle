@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text;
+using System.Web;
 using System.Web.Configuration;
+using DbCore.IMBUtils.Licencimi;
 
 namespace PlatinumWeb
 {
@@ -46,9 +49,10 @@ namespace PlatinumWeb
             if (adresa.Length == 0)
                 adresa = AdresaParazgjedhur;
 
-            // vetem ndermarrja e lidhur me POS-in (Data Source); per te tjerat shpjegohet pse faqja nuk hapet
+            // vetem ndermarrjet e lidhura me POS-in (te dhena baze ose shitje); per te tjerat shpjegohet pse faqja nuk hapet
             string lidhja = global::DbCore.IMBUtils.DataBase.MyConnectionsManager.GetSelectedConNameServer(Session.SessionID);
-            var paQasje = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.ArsyejaPaQasje(lidhja, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
+            decimal idNderm = DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session);
+            var paQasje = IntegrimiManager.ArsyejaPaQasje(lidhja, idNderm);
             if (paQasje != null)
             {
                 frmManager.Visible = false;
@@ -58,10 +62,24 @@ namespace PlatinumWeb
                 return;
             }
 
+            // ndermarrja mund te jete e lidhur me disa kompani POS: zgjedhja ne krye te faqes
+            string idKompanie = null;
+            try
+            {
+                List<KompaniPos> kompanite = IntegrimiManager.KompaniteENdermarrjes(lidhja, idNderm);
+                KompaniPos zgjedhur = KompaniaEZgjedhur(this, kompanite);
+                idKompanie = zgjedhur?.IdKompanie;
+                litKompanite.Text = Nderruesi(kompanite, zgjedhur, "AvecManager.aspx?faqe=" + Uri.EscapeDataString(faqe) + "&pos=");
+            }
+            catch (Exception ex)
+            {
+                NLog.LogManager.GetCurrentClassLogger().Warn(ex, "AVEC OPERATIONS: kompanite POS te ndermarrjes nuk u lexuan");
+            }
+
             string tokeni;
             try
             {
-                tokeni = global::DbCore.IMBUtils.Licencimi.IntegrimiManager.MerrTokeninPos(lidhja, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
+                tokeni = IntegrimiManager.MerrTokeninPos(lidhja, idNderm, idKompanie);
             }
             catch (Exception ex)
             {
@@ -74,6 +92,38 @@ namespace PlatinumWeb
                 return;
             }
             frmManager.Attributes["src"] = adresa + "/#/" + faqe.ToLowerInvariant() + "?avecToken=" + Uri.EscapeDataString(tokeni);
+        }
+
+        private const string CelesiKompanise = "AvecPosKompania";
+
+        /// <summary>Kompania POS e zgjedhur: ?pos=, pastaj ajo e fundit e sesionit, perndryshe e para e listes.</summary>
+        internal static KompaniPos KompaniaEZgjedhur(System.Web.UI.Page faqja, List<KompaniPos> lista)
+        {
+            string kerkuar = faqja.Request.QueryString["pos"];
+            if (string.IsNullOrEmpty(kerkuar))
+                kerkuar = faqja.Session[CelesiKompanise] as string;
+            KompaniPos k = IntegrimiManager.ZgjidhKompanine(lista, kerkuar);
+            if (k != null)
+                faqja.Session[CelesiKompanise] = k.IdKompanie;
+            return k;
+        }
+
+        /// <summary>Zgjedhja e kompanise POS kur ndermarrja eshte e lidhur me me shume se nje (bosh per nje kompani).</summary>
+        internal static string Nderruesi(List<KompaniPos> lista, KompaniPos zgjedhur, string urlPerKompani)
+        {
+            if (lista.Count < 2)
+                return "";
+            var sb = new StringBuilder("<label class=\"pos-zgjedhja\">Kompania POS <select onchange=\"location.href=")
+                .Append(HttpUtility.HtmlAttributeEncode(HttpUtility.JavaScriptStringEncode(urlPerKompani, true)))
+                .Append("+encodeURIComponent(this.value)\">");
+            foreach (KompaniPos k in lista)
+            {
+                string shenim = k.TeDhenat == null ? " (merr vetëm shitjet)" : !k.Shitjet ? "" : " (të dhëna bazë + shitje)";
+                sb.Append("<option value=\"").Append(HttpUtility.HtmlAttributeEncode(k.IdKompanie)).Append('"')
+                  .Append(k == zgjedhur ? " selected" : "").Append('>')
+                  .Append(HttpUtility.HtmlEncode((k.Emri ?? k.IdKompanie) + shenim)).Append("</option>");
+            }
+            return sb.Append("</select></label>").ToString();
         }
     }
 }
