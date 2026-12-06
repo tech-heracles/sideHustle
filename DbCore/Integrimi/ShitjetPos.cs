@@ -813,10 +813,12 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
             }
             if (kodi != "")
             {
-                var kf = new clsKlientFurnitor(kodi, nd, dbK);
-                if (kf.IdKlientFurnitor == 0)
-                    throw new GabimPerhershem($"Klienti me kod \"{kodi}\" nuk ekziston në Accounting.");
-                return kf;
+                // kontrolli para konstruktorit: clsKlientFurnitor hedh gabimin e vet kur kodi mungon
+                using (SqlConnection db = Hap(licenca))
+                    if (Skalar(db, "SELECT TOP (1) 1 FROM dbo.T_KLIENTFURNITOR WHERE IDNDERMARJE = @nd AND IDSTATUSDOK <> 2 AND KODKLIENTFURNITOR = @k",
+                            new SqlParameter("@nd", nd), new SqlParameter("@k", kodi)) == null)
+                        throw new GabimPerhershem($"Klienti me kod \"{kodi}\" i POS-it nuk ekziston në këtë ndërmarrje të Accounting.");
+                return new clsKlientFurnitor(kodi, nd, dbK);
             }
             var pakice = new clsKlientFurnitor("PAKICE", nd, dbK);
             if (pakice.IdKlientFurnitor == 0)
