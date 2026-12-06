@@ -596,7 +596,11 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                     object mag = Skalar(db, "SELECT TOP (1) KODI FROM dbo.T_NJESIADMINISTRATIVE WHERE IDNDERMARJE = @nd AND IDSTATUSDOK <> 2 AND LTRIM(RTRIM(KODI)) = @k",
                         new SqlParameter("@nd", nd), new SqlParameter("@k", l.Magazina));
                     if (mag == null)
-                        throw new GabimPerhershem($"Magazina \"{l.Magazina}\" nuk ekziston në ndërmarrjen {i0.Ndermarrja}.");
+                    {
+                        // magazina e POS-it mungon ne Accounting: krijohet nga magazina model (emri nga location i POS-it)
+                        string emriMag = ((string)(i0.Te["location"] as JObject)?["name"] ?? "").Trim();
+                        KrijoMagazine(db, nd, idPerdoruesi, l.Magazina.Trim(), emriMag, ndViti.IdNderViti, per.IdPeriudha, i0.Ndermarrja);
+                    }
                     if (!tvshKodet.TryGetValue(l.Tvsh, out string kodTvsh))
                     {
                         object k = Skalar(db, @"SELECT TOP (1) KODI FROM dbo.T_TAKSAT WHERE IDNDERM = @nd AND IDLLOJTAKSE = 1 AND IDSTATUSDOK <> 2 AND ISNULL(AKTIV, 1) = 1
@@ -901,6 +905,46 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                 throw new GabimPerhershem($"Klienti {pershkrimi} nuk u krijua: {m.PershkrimMesazhi}");
             log.Info($"U krijua klienti {kodi} ({emri}) nga shitjet e POS");
             return new clsKlientFurnitor(kodi, nd, dbK);
+        }
+
+        /// <summary>
+        /// Krijon magazinen e POS-it qe mungon: kodi dhe emri nga POS-i (pa emer = kodi), te tjerat (dega, lloji, ndjekja e
+        /// gjendjes, konfigurimi) nga magazina aktive me e fundit e ndermarrjes.
+        /// </summary>
+        private static void KrijoMagazine(SqlConnection db, int nd, int idPerdoruesi, string kodi, string emri, int idNderViti, int idPeriudha, string ndermarrja)
+        {
+            object model = Skalar(db, @"SELECT TOP (1) LTRIM(RTRIM(KODI)) FROM dbo.T_NJESIADMINISTRATIVE
+WHERE IDNDERMARJE = @nd AND IDSTATUSDOK <> 2 AND ISNULL(AKTIV, 1) = 1 AND LTRIM(RTRIM(ISNULL(KODI, ''))) <> '' ORDER BY IDNJESIADM DESC", new SqlParameter("@nd", nd));
+            if (model == null)
+                throw new GabimPerhershem($"Magazina \"{kodi}\" nuk ekziston në ndërmarrjen {ndermarrja} dhe nuk krijohet dot: ndërmarrja s'ka asnjë magazinë model.");
+            var mag = new clsNjesiAdministrative((string)model, nd);
+            if (mag.IdNjesiAdministrative <= 0)
+                throw new GabimPerhershem($"Magazina model \"{model}\" nuk u lexua.");
+            var konfMag = new clsKonfigurimAmbjenti();
+            konfMag.mbushKonfigAmbjSipasKod("MAG", nd);
+            mag.IdNjesiAdministrative = 0;
+            mag.Kodi = kodi;
+            mag.Pershkrimi = Shkurt(emri == "" ? kodi : emri, 200);
+            mag.Aktiv = true;
+            mag.IdPerdorues = idPerdoruesi;
+            mag.IdMagPrind = 0;
+            mag.Adresa = "";
+            mag.Telefon = "";
+            mag.Email = "";
+            mag.Koordinata = "";
+            mag.Shenime = "Krijuar nga shitjet e AVEC POS";
+            mag.IdElementiPerIntegrim = 0;
+            mag.ColHistorik = new colHistorikStatusMagazine();
+            mag.OColLidhjetAutorizim = new colLidhjetAutorizim();
+            mag.OColVleratFushatShtese = new colVleraFushaShtese();
+            mag.OArkiva = new colArkiva();
+            mag.HfArkiva = null;
+            if (konfMag.IdKonfigAmbjente > 0)
+                mag.IdKonfig = konfMag.IdKonfigAmbjente;
+            clsMesazh m = mag.ruajMagazine(null, idNderViti, idPeriudha, konfMag.IdKonfigAmbjente > 0 ? konfMag.IdNivel : 0);
+            if (!m.Status || mag.IdNjesiAdministrative <= 0)
+                throw new GabimPerhershem($"Magazina \"{kodi}\" nuk u krijua: {m.PershkrimMesazhi}");
+            log.Info($"U krijua magazina {kodi} ({mag.Pershkrimi}) ne ndermarrjen {ndermarrja} nga shitjet e POS (model {model})");
         }
 
         /// <summary>
