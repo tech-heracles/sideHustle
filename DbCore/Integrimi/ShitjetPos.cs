@@ -579,7 +579,16 @@ FROM dbo.T_ARTIKULLI a LEFT JOIN dbo.T_NJESIARTIKULLI nj ON nj.IDNJESIA = a.NJES
 WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTIKULLI))) = @k ORDER BY ISNULL(a.AKTIV, 1) DESC, a.IDARTIKULLI DESC",
                         new SqlParameter("@nd", nd), new SqlParameter("@k", l.Kodi));
                     if (art.Count == 0)
-                        throw new GabimPerhershem($"Artikulli \"{l.Kodi}\" nuk ekziston në ndërmarrjen {i0.Ndermarrja}.");
+                    {
+                        // artikulli i POS-it mungon ne Accounting (kompania POS ka artikujt e vet): krijohet nga artikulli model
+                        KrijoArtikull(db, nd, idPerdoruesi, l, i0.Ndermarrja);
+                        art = Lexo(db, @"SELECT TOP (1) a.KODARTIKULLI, a.PERSHKRIMARTIKULLI, NJ = nj.KODNJESIA
+FROM dbo.T_ARTIKULLI a LEFT JOIN dbo.T_NJESIARTIKULLI nj ON nj.IDNJESIA = a.NJESI1ARTIKULLI
+WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTIKULLI))) = @k ORDER BY ISNULL(a.AKTIV, 1) DESC, a.IDARTIKULLI DESC",
+                            new SqlParameter("@nd", nd), new SqlParameter("@k", l.Kodi));
+                        if (art.Count == 0)
+                            throw new GabimPerhershem($"Artikulli \"{l.Kodi}\" nuk ekziston në ndërmarrjen {i0.Ndermarrja} dhe nuk u krijua.");
+                    }
                     if (string.IsNullOrEmpty(art[0]["NJ"] as string))
                         throw new GabimPerhershem($"Artikulli \"{l.Kodi}\" nuk ka njësi matëse.");
                     if (string.IsNullOrWhiteSpace(l.Magazina))
@@ -892,6 +901,130 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
                 throw new GabimPerhershem($"Klienti {pershkrimi} nuk u krijua: {m.PershkrimMesazhi}");
             log.Info($"U krijua klienti {kodi} ({emri}) nga shitjet e POS");
             return new clsKlientFurnitor(kodi, nd, dbK);
+        }
+
+        /// <summary>
+        /// Krijon artikullin e POS-it qe mungon: kodi, pershkrimi dhe TVSH-ja nga rreshti i shitjes; klasa, njesia, skema
+        /// kontabel, llogarite dhe metoda e kostos nga artikulli model (i fundit aktiv i klases me te perdorur, jo recete).
+        /// </summary>
+        private static void KrijoArtikull(SqlConnection db, int nd, int idPerdoruesi, Linja l, string ndermarrja)
+        {
+            object model = Skalar(db, @"SELECT TOP (1) a.KODARTIKULLI FROM dbo.T_ARTIKULLI a
+JOIN (SELECT TOP (1) KLASA FROM dbo.T_ARTIKULLI WHERE IDNDERMARJE = @nd AND IDSTATUSDOK <> 2 AND ISNULL(AKTIV, 1) = 1 AND ISNULL(KLASA, 0) <> 4
+      GROUP BY KLASA ORDER BY COUNT(*) DESC) k ON k.KLASA = a.KLASA
+WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND ISNULL(a.AKTIV, 1) = 1 AND a.NJESI1ARTIKULLI IS NOT NULL
+ORDER BY a.IDARTIKULLI DESC", new SqlParameter("@nd", nd));
+            if (model == null)
+                throw new GabimPerhershem($"Artikulli \"{l.Kodi}\" nuk ekziston në ndërmarrjen {ndermarrja} dhe nuk krijohet dot: ndërmarrja s'ka asnjë artikull model.");
+            object t = Skalar(db, @"SELECT TOP (1) KODI FROM dbo.T_TAKSAT WHERE IDNDERM = @nd AND IDLLOJTAKSE = 1 AND IDSTATUSDOK <> 2 AND ISNULL(AKTIV, 1) = 1
+  AND ABS(NORMAPERQINDJE - @p) < 0.0001 ORDER BY IDTAKSA", new SqlParameter("@nd", nd), new SqlParameter("@p", Math.Abs(l.Tvsh)));
+            string kodTvsh = t != null ? (string)t : l.Tvsh == 0 ? clsTaksa.kodTaksaPaTVSH : null;
+            if (kodTvsh == null)
+                throw new GabimPerhershem($"Ndërmarrja {ndermarrja} nuk ka TVSH {l.Tvsh.ToString(CultureInfo.InvariantCulture)}%.");
+
+            var modeli = new clsArtikulli(((string)model).Trim(), nd, new clsDatabaseInventari());
+            modeli.IdArtikulli = 0;   // vetem si model: asnje lidhje (detajime, gjendje, autorizime) me artikullin ekzistues
+            string kodi = l.Kodi;
+            string emri = Shkurt(string.IsNullOrWhiteSpace(l.Pershkrimi) ? l.Kodi : l.Pershkrimi.Trim(), 200);
+            var rm = new System.Resources.ResourceManager("Resources.Strings", System.Reflection.Assembly.Load("App_GlobalResources"));
+            var ci = CultureInfo.GetCultureInfo("sq-AL");
+            clsArtikulli art = new clsArtikulli().krijoArtikullPerImport(
+                artEkzistues: modeli,
+                kodArtikulli: kodi,
+                pershkrimArtikulli: emri,
+                pershkrimiAngArtikulli: emri,
+                kodiDoganorArtikulli: null,
+                vendodhjeArtikulli: null,
+                kodkodifikimi1: null,
+                kodkodifikimi2: null,
+                origjineArtikulli: null,
+                kodnjesi1: null,
+                kodnjesi2: null,
+                koeficientArtikulli: null,
+                kodfurntori: null,
+                peshaBrutoArtikulli: null,
+                peshaNetoArtikulli: null,
+                detajimArtikulli: false,
+                pershkrimklasa: null,
+                kodiskema: null,
+                nrLlogInv: null,
+                nrLlogBlerje: null,
+                nrLlogShitje: null,
+                nrLlogTeTrete: null,
+                nrLlogShpe: null,
+                nrLlogAmort: null,
+                nrLlogPak: null,
+                nrLlogRez: null,
+                nrLlogPakRez: null,
+                minimumArtikulli: null,
+                maximumArtikulli: null,
+                pershkrimmetodekostoje: null,
+                llogaritjaKMSHArtikulli: null,
+                zevendesimAutomatikArtikulli: null,
+                idPerdoruesi: idPerdoruesi,
+                aktiv: true,
+                kontrollGjendje: null,
+                kontrollCmimi: null,
+                kontrollGjendjeArtikulli: null,
+                colArtikujPerberes: new colArtikulliPerberes(),
+                oColFurnitoreArtikujsh: new colFurnitoreArtikujsh(),
+                oColArtikujtZevendesues: new colArtikujtZevendesues(),
+                oColVleratFushaShtese: new colVleraFushaShtese(),
+                oColBuxhetet: new colBuxhetet(),
+                detajim1: null,
+                llojiArt: null,
+                idNdermarje: nd,
+                Tvsh: kodTvsh,
+                idKonfgAmbienti: null,
+                autorizimet: "",
+                shtim: true,
+                sasinjesi: null,
+                scrap: null,
+                prodhimmeporosi: false,
+                kategoridetajimi: null,
+                kontrolloekzistence: true,
+                kategoridetajimi2: null,
+                kontrollGjendjeDetajim2: null,
+                objektiva: null,
+                detajim2: null,
+                magazina: null,
+                rezervueshem: null,
+                llojgarancie: null,
+                garancia: null,
+                iShitshem: null,
+                meserial: false,
+                mbetjeshitshme: null,
+                rm: rm,
+                ci: ci,
+                oColKodbare: new colKodbare(),
+                perPeshore: null,
+                pershkrimFurnitori: null,
+                siperfaqjam2: null,
+                nrKontrate: null,
+                nrPasurie: null,
+                zonaKadastrale: null,
+                shasi: null,
+                marka: null,
+                modeli: null,
+                vitProdhimi: null,
+                tedhenateknike: null,
+                meBarkodLogjik: null,
+                skemaBarkodit: null,
+                kodkodifikimi3: null,
+                artikullIVjeter: null,
+                colArtikujVfone: new colArtikullVfone(),
+                formatSeriali: null,
+                merezerveriv: null,
+                KaraktereTAC: null,
+                llogaritKomision: null,
+                nrLlogariKomisioni: null,
+                stokuMaxVfOne: null,
+                kodiibarit: null,
+                irimbursueshem: null);
+            clsMesazh m = art.ruaj(new Dictionary<string, object>(), new colCmimeArtikujsh(), new clsArtikullPerberesTemplateKoka(), false, "0", "", "IDARTIKULLI", "");
+            if (!m.Status)
+                throw new GabimPerhershem($"Artikulli \"{kodi}\" nuk u krijua: {m.PershkrimMesazhi}");
+            log.Info($"U krijua artikulli {kodi} ({emri}) ne ndermarrjen {ndermarrja} nga shitjet e POS (model {model})");
         }
 
         /// <summary>Perdoruesi qe shfaqet si krijues: i pari aktiv me licence per ndermarrjen (konfig/admin me perparesi).</summary>
