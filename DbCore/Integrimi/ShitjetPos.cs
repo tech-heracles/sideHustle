@@ -279,26 +279,35 @@ IF @@ROWCOUNT = 0 INSERT dbo.T_POS_SHITJE_KURSORI (FBCOMPANYID, DTPULL) VALUES (
             }
         }
 
-        /// <summary>Blerja (ose anulimi i saj) shkon te ndermarrja e blerjeve te integrimit, si nje rresht analitik.</summary>
+        /// <summary>
+        /// Blerja (ose anulimi i saj) shkon te cdo ndermarrje e blerjeve te integrimit, si nje rresht analitik. Si te shitjet:
+        /// ndermarrja me filtrin "fiscal" e merr blerjen jo fiskale si te anashkaluar.
+        /// </summary>
         private static void FutBlerjen(SqlConnection db, SqlTransaction tx, IntegrimPos i, string id, string seq, string lloji, JObject data)
         {
-            string kodi = (i.Blerjet != null && i.Blerjet.Aktiv ? i.Blerjet.KodiNdermarrjes ?? "" : "").Trim();
-            if (kodi == "")
+            if (i.Blerjet == null || !i.Blerjet.Aktiv)
                 return;
+            bool fiskale = data.Value<bool?>("fiscal") != false;
             string nipt = ((string)data["supplierNipt"] ?? "").Trim().ToUpperInvariant();
             string kodF = ((string)data["supplierCode"] ?? "").Trim().ToUpperInvariant();
             string furnitori = nipt != "" ? "NIPT:" + nipt : kodF != "" ? "KOD:" + kodF : "EMER:" + ((string)data["supplierName"] ?? "").Trim();
             decimal totali = Convert.ToDecimal((double?)data["total"] ?? 0, CultureInfo.InvariantCulture);
-            Exec(db, tx, @"IF NOT EXISTS (SELECT 1 FROM dbo.T_POS_SHITJE WHERE FBCOMPANYID = @k AND DOCID = @d AND NDERMARRJEKODI = @n)
-INSERT dbo.T_POS_SHITJE (FBCOMPANYID, DOCID, NDERMARRJEKODI, SEQ, LLOJI, MENYRA, DTSHITJES, DITA, KLIENTI, OPERATORI, TOTALI, FISKALE, NRFISKAL, TEDHENAT, STATUSI, GABIMI)
-VALUES (@k, @d, @n, @s, @l, 'analytic', @dt, CAST(@dt AS date), @kl, @op, @t, @f, @nf, @j, @st, NULL);",
-                new SqlParameter("@k", i.IdKompanie), new SqlParameter("@d", id), new SqlParameter("@n", kodi),
-                new SqlParameter("@s", (object)seq ?? DBNull.Value), new SqlParameter("@l", lloji),
-                new SqlParameter("@dt", OraShqiperise(data["date"])), new SqlParameter("@kl", Shkurt(furnitori, 200)),
-                new SqlParameter("@op", Shkurt(((string)data["operatorName"] ?? "").Trim(), 200)),
-                new SqlParameter("@t", Math.Abs(totali)), new SqlParameter("@f", data.Value<bool?>("fiscal") == true),
-                new SqlParameter("@nf", (object)(string)data["number"] ?? DBNull.Value),
-                new SqlParameter("@j", data.ToString(Formatting.None)), new SqlParameter("@st", NePritje));
+            foreach (IntegrimPos.Target t in i.Blerjet.Destinacionet)
+            {
+                // anulimi nuk filtrohet: blerja e anashkaluar mbetet e anashkaluar
+                bool anashkalo = lloji == Blerje && t.Filtri == "fiscal" && !fiskale;
+                Exec(db, tx, @"IF NOT EXISTS (SELECT 1 FROM dbo.T_POS_SHITJE WHERE FBCOMPANYID = @k AND DOCID = @d AND NDERMARRJEKODI = @n)
+    INSERT dbo.T_POS_SHITJE (FBCOMPANYID, DOCID, NDERMARRJEKODI, SEQ, LLOJI, MENYRA, DTSHITJES, DITA, KLIENTI, OPERATORI, TOTALI, FISKALE, NRFISKAL, TEDHENAT, STATUSI, GABIMI)
+    VALUES (@k, @d, @n, @s, @l, 'analytic', @dt, CAST(@dt AS date), @kl, @op, @t, @f, @nf, @j, @st, @g);",
+                    new SqlParameter("@k", i.IdKompanie), new SqlParameter("@d", id), new SqlParameter("@n", t.KodiNdermarrjes.Trim()),
+                    new SqlParameter("@s", (object)seq ?? DBNull.Value), new SqlParameter("@l", lloji),
+                    new SqlParameter("@dt", OraShqiperise(data["date"])), new SqlParameter("@kl", Shkurt(furnitori, 200)),
+                    new SqlParameter("@op", Shkurt(((string)data["operatorName"] ?? "").Trim(), 200)),
+                    new SqlParameter("@t", Math.Abs(totali)), new SqlParameter("@f", fiskale),
+                    new SqlParameter("@nf", (object)(string)data["number"] ?? DBNull.Value),
+                    new SqlParameter("@j", data.ToString(Formatting.None)), new SqlParameter("@st", anashkalo ? Anashkaluar : NePritje),
+                    new SqlParameter("@g", anashkalo ? (object)"Blerje jo fiskale: kjo ndërmarrje merr vetëm blerjet fiskale." : DBNull.Value));
+            }
         }
 
         /// <summary>Per testim: fut ne radhe dokumente ne formatin e avecSales ({ id, seq, data }) pa thirrur serverin e POS-it.</summary>

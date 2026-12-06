@@ -84,13 +84,22 @@ namespace DbCore.IMBUtils.Licencimi
         /// <summary>A terhiqet outbox-i i kesaj kompanie (shitje me destinacion ose blerje aktive)?</summary>
         [JsonIgnore] public bool KaShitjeOseBlerje =>
             Aktiv && ((Shitjet != null && Shitjet.Aktiv && Shitjet.Targetet != null && Shitjet.Targetet.Count > 0)
-                || (Blerjet != null && Blerjet.Aktiv && !string.IsNullOrWhiteSpace(Blerjet.KodiNdermarrjes)));
+                || (Blerjet != null && Blerjet.Aktiv && Blerjet.Destinacionet.Count > 0));
 
         public sealed class BlerjetPos
         {
             [JsonProperty("enabled")] public bool Aktiv { get; set; }
+            /// <summary>Destinacioni i pare (serverat e vjeter dergojne vetem kete).</summary>
             [JsonProperty("companyCode")] public string KodiNdermarrjes { get; set; }
             [JsonProperty("startDate")] public DateTime? Fillimi { get; set; }
+            /// <summary>Si te shitjet: ndermarrjet e kesaj licence, secila me filtrin all/fiscal.</summary>
+            [JsonProperty("targets")] public List<Target> Targetet { get; set; }
+
+            /// <summary>Destinacionet me kod; pa "targets" (server i vjeter) = companyCode me filtrin all.</summary>
+            [JsonIgnore] public List<Target> Destinacionet =>
+                (Targetet != null && Targetet.Count > 0 ? Targetet
+                    : new List<Target> { new Target { KodiNdermarrjes = KodiNdermarrjes, Filtri = "all" } })
+                .Where(t => !string.IsNullOrWhiteSpace(t.KodiNdermarrjes)).ToList();
         }
 
         public sealed class TeDhenatBaze
@@ -116,7 +125,7 @@ namespace DbCore.IMBUtils.Licencimi
         public sealed class Target
         {
             [JsonProperty("companyCode")] public string KodiNdermarrjes { get; set; }
-            /// <summary>all ose fiscal (vetem shitjet e fiskalizuara).</summary>
+            /// <summary>all ose fiscal (vetem dokumentet e fiskalizuara).</summary>
             [JsonProperty("filter")] public string Filtri { get; set; } = "all";
         }
     }

@@ -781,7 +781,7 @@ WHERE x.HASH IS NOT NULL AND NOT EXISTS (SELECT 1 FROM dbo.T_INTEGRIM_FIREBASE_D
         private static IEnumerable<string> KodetEShitjeve(IntegrimPos i) =>
             (i.Shitjet != null && i.Shitjet.Aktiv ? i.Shitjet.Targetet ?? new List<IntegrimPos.Target>() : new List<IntegrimPos.Target>())
                 .Select(t => (t.KodiNdermarrjes ?? "").Trim())
-                .Concat(i.Blerjet != null && i.Blerjet.Aktiv ? new[] { (i.Blerjet.KodiNdermarrjes ?? "").Trim() } : new string[0])
+                .Concat(i.Blerjet != null && i.Blerjet.Aktiv ? i.Blerjet.Destinacionet.Select(t => t.KodiNdermarrjes.Trim()) : new string[0])
                 .Where(k => k.Length > 0);
 
         /// <summary>
