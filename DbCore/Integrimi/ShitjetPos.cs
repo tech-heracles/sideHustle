@@ -44,7 +44,7 @@ namespace DbCore.Integrimi
         private const int Faqja = 200;
         private const int MaxFaqe = 50;
         private const int MaxPerCikel = 500;
-        private static readonly Logger log = LogManager.GetLogger("ShitjetPos");
+        private static readonly Logger log = LogManager.GetLogger("PosSales");
         private static readonly ConcurrentDictionary<string, GjendjaKompanise> gjendjet = new ConcurrentDictionary<string, GjendjaKompanise>();
         private static Timer kohematesi;
         private static int neEkzekutim;
@@ -53,7 +53,7 @@ namespace DbCore.Integrimi
 
         private sealed class GjendjaKompanise
         {
-            public DateTime TjetraTerheqje = DateTime.MinValue;
+            public DateTime TerhequrMe = DateTime.MinValue;   // UTC; tjetra = kjo + intervali aktual i integrimit
             public DateTime? TerheqjaFundit, RegjistrimiFundit;
             public int NePritje, Gabime;
             public string GabimiFundit;
@@ -137,9 +137,10 @@ namespace DbCore.Integrimi
                     databazat[l.Id] = l;
                     // nje kompani POS mund te dergoje shitje te disa licenca (databaza) te ketij serveri: secila ka kursorin e vet
                     GjendjaKompanise g = gjendjet.GetOrAdd(Celesi(i.IdKompanie, l.Id), _ => new GjendjaKompanise());
-                    if (DateTime.UtcNow < g.TjetraTerheqje)
+                    // intervali lexohet ne cdo cikel: kur ndryshohet nga app-i i licencave vlen menjehere
+                    if (DateTime.UtcNow < g.TerhequrMe.AddMinutes(Math.Max(1, i.Shitjet.IntervaliMin)))
                         continue;
-                    g.TjetraTerheqje = DateTime.UtcNow.AddMinutes(Math.Max(1, i.Shitjet.IntervaliMin));
+                    g.TerhequrMe = DateTime.UtcNow;
                     try
                     {
                         Terhiq(i, l, g);
