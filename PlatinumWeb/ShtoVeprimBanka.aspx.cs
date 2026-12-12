@@ -873,7 +873,9 @@ namespace PlatinumWeb
 			txtShoqeria.Text = koka.Shoqeria;
 			txtCustomerNr.Text = koka.CustomerNumber;
 			menyrePagese_ComboBox.Text = "Mirebesim";
-			cmbDegeAdministrative.Value = koka.IdDegeAdministrative.ToString();
+			// pa dege (0) combo mbetet bosh; me "0" ruajtja deshtonte me "Kjo dege administrative nuk ekziston!"
+			if (koka.IdDegeAdministrative > 0)
+				cmbDegeAdministrative.Value = koka.IdDegeAdministrative.ToString();
 			vlera_TextBox.Value = koka.Vlera.ToString();
 			txtTotaliPaguar.Value = koka.Vlera.ToString();
 			var shumaFjale = ChangeToWords(vlera_TextBox.Value.ToString());
