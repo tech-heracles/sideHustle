@@ -417,10 +417,10 @@ namespace PlatinumWeb
                 if (tePaFshire.Count > 1)
                 mesazhInfoGabim = String.Format("{0} {1} {2}", rm.GetString("msgRoletMeKod", ci), String.Join(";", tePaFshire), rm.GetString("msgJaneDefaultDheNukMundTeFshihen", ci));
             if (teLidhur.Count == 1)
-                mesazhInfoGabim += " " + String.Format("{0} {1} {2}", rm.GetString("msgRoliMeKod", ci), String.Join(";", teLidhur), rm.GetString("msgEshteDefaultDheNukMundTeFshihet", ci));
+                mesazhInfoGabim += " " + String.Format("{0} {1} {2}", rm.GetString("msgRoliMeKod", ci), String.Join(";", teLidhur), "është i lidhur me përdorues dhe nuk mund të fshihet.");
             else
                 if (teLidhur.Count > 1)
-                mesazhInfoGabim += " " + String.Format("{0} {1} {2}", rm.GetString("msgRoletMeKod", ci), String.Join(";", teLidhur), rm.GetString("msgJaneDefaultDheNukMundTeFshihen", ci));
+                mesazhInfoGabim += " " + String.Format("{0} {1} {2}", rm.GetString("msgRoletMeKod", ci), String.Join(";", teLidhur), "janë të lidhura me përdorues dhe nuk mund të fshihen.");
             if (teFshire.Count == 1)
                 mesazhInfoSukses = String.Format("{0} {1} {2}", rm.GetString("msgRoliMeKod", ci), String.Join(";", teFshire), rm.GetString("msgStrukturaAdministrativeSuffixNjejesSuksesi", ci));
             else

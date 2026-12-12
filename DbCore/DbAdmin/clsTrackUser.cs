@@ -276,6 +276,14 @@ namespace DbCore.DbAdmin
 
         #region Metoda Internal
 
+        // 1900-01-01 = sesioni nuk eshte mbyllur me Dalje (ende aktiv ose skadoi): shfaqet bosh
+        private static string ktheLogout(object vlera)
+        {
+            if (vlera == null || vlera == DBNull.Value) return "";
+            if (vlera is DateTime dt && dt.Year <= 1900) return "";
+            return vlera.ToString();
+        }
+
         internal bool mbushTrackUser(DataRow dbDataRowTrackUser)
         {
             if (dbDataRowTrackUser != null)
@@ -285,7 +293,7 @@ namespace DbCore.DbAdmin
                     Session = dbDataRowTrackUser["SESSION_ID"].ToString();
                     idPerdorues = Convert.ToInt32(dbDataRowTrackUser["IDPERDORUES"]);
                     Login = dbDataRowTrackUser["LOGINTIME"].ToString();
-                    Logout = dbDataRowTrackUser["LOGOUTTIME"].ToString();
+                    Logout = ktheLogout(dbDataRowTrackUser["LOGOUTTIME"]);
                     aktiv = Boolean.Parse(dbDataRowTrackUser["AKTIV"].ToString());
                     emri = dbDataRowTrackUser["PERDORUESEMRI"].ToString() + " " + dbDataRowTrackUser["PERDORUESMBIEMRI"].ToString();
                     username = dbDataRowTrackUser["PERDORUESUSERNAME"] != null ? dbDataRowTrackUser["PERDORUESUSERNAME"].ToString() : null;
@@ -312,7 +320,7 @@ namespace DbCore.DbAdmin
                     Session = dbDataRowTrackUser["SESSION_ID"].ToString();
                     idPerdorues = Convert.ToInt32(dbDataRowTrackUser["IDPERDORUES"]);
                     Login = dbDataRowTrackUser["LOGINTIME"].ToString();
-                    Logout = dbDataRowTrackUser["LOGOUTTIME"].ToString();
+                    Logout = ktheLogout(dbDataRowTrackUser["LOGOUTTIME"]);
                     aktiv = Boolean.Parse(dbDataRowTrackUser["AKTIV"].ToString());
                     ip = dbDataRowTrackUser["IP"].ToString();
                     emriUserLogin = dbDataRowTrackUser["Username"] != null ? dbDataRowTrackUser["Username"].ToString() : null;
