@@ -562,6 +562,8 @@
                                                         </dx:MenuItem>
                                                         <dx:MenuItem Text="Hyrjet/daljet në program" Name="AuditimUser.aspx" Visible="false">
                                                         </dx:MenuItem>
+                                                        <dx:MenuItem Text="Konfigurime Email" Name="KonfigurimeEmail.aspx" Visible="false">
+                                                        </dx:MenuItem>
                                                         <dx:MenuItem Text="Konfigurime Ftp" Name="KonfigurimeFtp.aspx" Visible="false">
                                                         </dx:MenuItem>
                                                         <dx:MenuItem Text="Loge Sistemi" Name="LogeSistemi.aspx" Visible="false">

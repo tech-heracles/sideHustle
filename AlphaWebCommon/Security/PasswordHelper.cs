@@ -149,12 +149,6 @@ namespace DbCore.IMBUtils.Security
         /// <returns> te dhenat e hashuara</returns>
 
 
-        public static byte[] HashValidData(string data)
-        {
-            SHA1 hasher = SHA1.Create();
-            return hasher.ComputeHash(Encoding.ASCII.GetBytes(data));//Encoding.Unicode.GetBytes(data));
-        }
-
         public static string GjeneroPassword(int gjatesiPw, int nrSpecialChars, int nrUppercaseLetters, int nrNumberChars)
         {
             return clsStrongPassword.GjeneroPasswordTeVlefshem(gjatesiPw, nrSpecialChars, nrUppercaseLetters, nrNumberChars);

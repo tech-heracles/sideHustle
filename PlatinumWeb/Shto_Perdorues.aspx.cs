@@ -850,11 +850,6 @@ namespace PlatinumWeb
                 rp.mbushRolePerdoruesSipasPerdoruesi(idPerdoruesi);
                 clsRoli ro = new clsRoli(rp[0].IdRoli);
                 clsLicenca licenca = new clsLicenca(ro.IdLicenca);
-                if (!licenca.isValid())
-                {
-                    clsMenuInfo.ShtoMesazhGabimi(MenuInfo, rm.GetString("msgLicencaJoValid", ci), pnlMesazhi);
-                    return;
-                }
                 int nrPerdoruesishPerLicence = DbCore.DbAdmin.colPerdoruesit.merrNrPerdoruesishSipasLicences(idPerdoruesi, licenca.IdLicenca);
                 string roletOLD = "";
                 if (hfShtimModifikim.Value == "shtim" || hfShtimModifikim.Value == "klonim")

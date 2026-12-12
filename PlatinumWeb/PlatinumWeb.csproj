@@ -776,6 +776,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="js\aspx.js\GjendjeArkeDitore.aspx-IMB.6.5.js" />
+    <Content Include="js\aspx.js\KonfigurimeEmail.aspx-IMB.2.1.js" />
     <Content Include="js\aspx.js\Webhooks.aspx-IMB.6.5.js" />
     <Content Include="js\components\Popup.js" />
     <Content Include="js\ucPopUpEinvoice.js" />
@@ -1148,6 +1149,7 @@
     <Content Include="images\avec-pos\porosia.jpg" />
     <Content Include="images\avec-pos\tavolinat.jpg" />
     <Content Include="images\avec-pos\tavolinat-detaj.jpg" />
+    <Content Include="KonfigurimeEmail.aspx" />
     <Content Include="Webhooks.aspx" />
     <Content Include="ViewerJS\compatibility.js" />
     <Content Include="ViewerJS\example.local.css" />
@@ -5631,6 +5633,13 @@
     </Compile>
     <Compile Include="ShitjetPos.aspx.designer.cs">
       <DependentUpon>ShitjetPos.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="KonfigurimeEmail.aspx.cs">
+      <DependentUpon>KonfigurimeEmail.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="KonfigurimeEmail.aspx.designer.cs">
+      <DependentUpon>KonfigurimeEmail.aspx</DependentUpon>
     </Compile>
     <Compile Include="Webhooks.aspx.cs">
       <DependentUpon>Webhooks.aspx</DependentUpon>

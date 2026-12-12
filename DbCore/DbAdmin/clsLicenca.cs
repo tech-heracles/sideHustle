@@ -237,11 +237,6 @@ namespace DbCore.DbAdmin
         #region Metoda Publike
 
 
-        public bool isValid()
-        {
-
-            return this.code.SequenceEqual(PasswordHelper.HashValidData(this.kodLicenca + this.dateRegjistrimi.ToShortDateString() + this.nrNdermarjesh + this.nrPerdoruesish + this.IdLlojLicenca + this.dateSkadimi.ToShortDateString() + this.diteTolerance + (this.blockMultipleLogin ? "1" : "0") + "ImbKycje"));
-        }
         /// <summary>
         /// Merr nje objekt llogarie duke filtruar sipas ID-se. Therret funksionin
         /// <see cref="DbCore.DbKontabiliteti.clsDatabaseKontabilitet.merrLlogari"/>
@@ -334,6 +329,10 @@ namespace DbCore.DbAdmin
         /// </summary>
         private void VendosLimitetNgaFirebase()
         {
+            // licenca e vetme eshte ajo e app-it AVEC Licencat: numrat e T_LICENCA nuk perdoren me;
+            // pa limit ne Firebase = pa limit (hyrja ne program kerkon gjithsesi licencen e Firebase)
+            nrPerdoruesish = int.MaxValue;
+            nrNdermarjesh = int.MaxValue;
             LicencaAvec firebase = LicencatAvec.AktualeOseNull();
             if (firebase == null)
                 return;
