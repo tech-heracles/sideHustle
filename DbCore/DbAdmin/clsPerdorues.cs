@@ -1206,19 +1206,6 @@ namespace DbCore.DbAdmin
         }
 
         /// <summary>
-        /// merr te dhena per perdoruesin qe ka vleren myQueryRF te kolona KerkeseResetPass
-        /// </summary>
-        /// <param name="queryStringHashuarKerkeseResetPass"></param>
-        /// <returns></returns>
-        public static DataRow merrQueryStringHashuar(string queryStringHashuarKerkeseResetPass)
-        {
-            using (clsDatabaseAdmin db = new clsDatabaseAdmin())
-            {
-                return db.merrQueryStringHashuar(queryStringHashuarKerkeseResetPass);
-            }
-        }
-
-        /// <summary>
         /// ruan stilin e raportit per perdoruesin(idstili-n ne baze te stylename dhe zoom-in)
         /// </summary>
         /// <param name="idPerdoruesi"></param>

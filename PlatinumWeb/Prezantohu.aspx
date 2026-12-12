@@ -33,29 +33,6 @@
             s.SetVisible(true);
         }
 
-        function merrUsername(s, e) {
-            var username = txtUserName.GetText();
-            if (username == null || username == "") {
-                LabelInfo.SetText('Ju lutem vendosni perdoruesin!');
-                txtUserName.SetIsValid(false);
-                return;
-            }
-            var url = window.location.href;
-            url = replaceQueryString(url, "harroPw", 1);
-            url = replaceQueryString(url, "user", username);
-            window.location.href = url;
-        }
-        function replaceQueryString(url, param, value) {
-            var re = new RegExp("([?|&])" + param + "=.*?(&|$)", "i");
-            if (url.match(re))
-                return url.replace(re, '$1' + param + "=" + value + '$2');
-            else {
-                var isQuestionMarkPresent = url && url.indexOf('?') !== -1,
-                    separator = '';
-                separator = isQuestionMarkPresent ? '&' : '?';
-                return url + separator + param + "=" + value;
-            }
-        }
         function IsOldIE() {
             return ASPxClientUtils.ie && (ASPxClientUtils.browserMajorVersion < 9);
         }
@@ -150,7 +127,6 @@
                             TitleText="Hyrje ne Sistem"
                             UserNameLabelText="Perdoruesi:" UserNameRequiredErrorMessage="Duhet te jepet perdoruesi."
                             DestinationPageUrl="FaqeKryesore.aspx" EnableTheming="True" TextLayout="TextOnLeft"
-                            PasswordRecoveryText="Harruar Fjalekalimin?" PasswordRecoveryUrl="LoginFail.aspx?harroPw=1&user='<%# Eval(Login1.UserName) %>'"
                             InstructionText="Nuk eshte aktivizuar" LoginButtonImageUrl="~/images/FaqjaPare/loginbutton.png">
                             <LayoutTemplate>
                                 <section runat="server" id="login_div">
@@ -204,14 +180,6 @@
                                         <dx:ASPxHyperLink ID="NdryshoOrganizate" CssClass="mylink" ClientVisible="false" Font-Underline="false" runat="server" Text="Nderroni organizate" Font-Size="11pt" Cursor="pointer" name="NdryshoOrganizate"
                                             NavigateUrl="~/Prezantohu.aspx?clearOrg=true" onClick="clickSwitchOrganisation()">
                                         </dx:ASPxHyperLink>
-                                    </div>
-                                    <div class="input" style="height: auto; display: none;">
-                                        <dx:ASPxLabel ID="PasswordRecoveryLabel" CssClass="keniHarruarLabel" runat="server" Text="Keni harruar fjalekalimin?" AssociatedControlID="UserName">
-                                        </dx:ASPxLabel>
-                                    </div>
-                                    <div class="input" style="height: auto">
-                                        <dx:ASPxLabel ID="PasswordRecoveryLink" CssClass="keniHarruar" runat="server" Cursor="pointer" Text="Keni harruar fjalëkalimin?" AssociatedControlID="UserName" ClientSideEvents-Click="function(s,e){merrUsername(s,e)}">
-                                        </dx:ASPxLabel>
                                     </div>
                                     <section class="gjuhet">
                                         <div id="Div3" class="gjuha" runat="server">

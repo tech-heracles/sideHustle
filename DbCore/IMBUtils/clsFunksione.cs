@@ -2219,41 +2219,6 @@ namespace DbCore
 			}
 		}
 
-		public static int validoUserNgaResetimPass(HttpSessionState Session, HttpResponse response, string username, CultureInfo ci, ResourceManager rm, string ndermarrjaWS = "", string ipKasaWS = "", string emerPrinteriWS = "", string dyqaniWS = "")
-		{
-			clsPerdorues user = new clsPerdorues(username);
-			clsMesazh msgSkadimLicence = clsLicenca.KontrolloSkadiminLicences(user.IdPerdorues, rm, ci);
-			if (!msgSkadimLicence.Status)
-				if (msgSkadimLicence.PershkrimMesazhi == "Problem ne validimin e licences!")
-					logout(Session, true, "problemLicenca");
-				else logout(Session, true, "perfundoiLicenca");
-			clsTrackUser trackUser = new clsTrackUser(user.IdPerdorues, MyConnectionsManager.GetSelectedConNameServer(Session.SessionID));
-
-			if (trackUser.aktiv)
-			{
-				clsLicenca licence = new clsLicenca();
-				licence.mbushLicencen(user.IdPerdorues);
-				clsKonfigurimeFjalekalimi konfig = new clsKonfigurimeFjalekalimi(user.IdPerdorues);
-				if (licence.BlockMultipleLogin || konfig.BllokoLogin)
-					HttpContext.Current.Application[trackUser.SessionID] = "yes";
-			}
-			trackUser = new clsTrackUser(MyConnectionsManager.GetSelectedConNameServer(Session.SessionID));
-			trackUser.SessionID = Session.SessionID;
-			trackUser.aktiv = true;
-			trackUser.LoginDatetime = DateTime.Now.ToString();
-			trackUser.LogoutDatetime = DateTime.Now.ToString();
-			trackUser.idPerdorues = user.IdPerdorues;
-			trackUser.IpAdress = HttpContext.Current.Request.UserHostAddress;
-			if (trackUser.ruaj())
-			{
-				konfiguroNLog();
-				return ruajTedhenatPasValidimitTeLoginUserit(HttpContext.Current.Session, username, user, false, ndermarrjaWS, ipKasaWS, emerPrinteriWS, dyqaniWS);
-
-			}
-			return user.IdPerdorues;
-		}
-
-
 		public static int ruajTedhenatPasValidimitTeLoginUserit(HttpSessionState Session, string username, clsPerdorues user = null, bool punonjes = false, string ndermarrjaWS = "", string ipKasaWS = "", string emerPrinteriWS = "", string dyqaniWS = "")
 		{
 			mySessionObjects.ruajIsLoggedIn(Session, "Yes");
@@ -2523,42 +2488,6 @@ namespace DbCore
 		/// <param name="username"></param>
 		/// <param name="loginCount"></param>
 		private static void ruajNrLoginFailAttempt(HttpSessionState session, Dictionary<string, Dictionary<int, int>> loginAttempts, string username, int loginCount) => ruajNrLoginFailAttempt(session, null, loginAttempts, username, loginCount);
-
-		/// <summary>
-		/// kontrollon nese perdoruesi qe po ben kerkesen ka te drejte te resetoje passwordin
-		/// </summary>
-		/// <param name="username">emri i perdoruesit qe kerkon resetimin e fjalekalimit</param>
-		/// <param name="harroPw">eshte 1 vetem ne rastin kur perdoruesi ka harruar pass dhe klikon linkun perkates ne faqen e login</param>
-		/// <param name="shfaqLinkResetPass"></param>
-		public static clsMesazh dergoVerificationLink(string username, bool punonjes, int idgjuha)
-		{
-			clsPunonjes pun = null;
-			clsPerdorues user = null;
-			CultureInfo ci = MessagesResource.KtheCultureInfo(idgjuha);
-			ResourceManager rm = MessagesResource.CurrentResourceManager;
-			if (punonjes)
-			{
-				pun = new clsPunonjes(username);
-				if (pun.IdPunonjes == 0)
-					return new clsMesazh(false, rm.GetString("lblPerdoruesiEmerNukEkziston", ci));
-
-			}
-			else
-			{
-				user = new clsPerdorues(username);
-				if (user.IdPerdoruesi == 0)
-					return new clsMesazh(false, rm.GetString("lblPerdoruesiEmerNukEkziston", ci));
-
-				clsKonfigurimeFjalekalimi konfigPass = new clsKonfigurimeFjalekalimi(user.IdPerdorues);
-				if (!konfigPass.ResetPassword)
-				{
-					return new clsMesazh(1, false, rm.GetString("perdoruesiSmundTeResetojeFjalekalimin", ci));
-				}
-			}
-
-			return EmailComposer.DergoEmailVerificationLink(user, HttpContext.Current.Request, pun, idgjuha);
-
-		}
 
 		#region logout Perdorues
 

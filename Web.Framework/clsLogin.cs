@@ -110,63 +110,6 @@ namespace PlatinumWeb
             return true;
         }
 
-        public static void resetPass(ASPxLabel PasswordRecoveryLink, bool shfaqLinkResetPass, System.Web.UI.WebControls.Login Login1, HttpSessionState Session, ASPxLabel LabelInfo, HttpRequest Request, System.Globalization.CultureInfo ci, String user, String harroPw, bool punonjes, string username, int idgjuha)
-        {
-
-            System.Resources.ResourceManager rm = new System.Resources.ResourceManager("Resources.Strings", System.Reflection.Assembly.Load("App_GlobalResources"));
-            if (shfaqLinkResetPass)
-            {
-                PasswordRecoveryLink.Visible = shfaqLinkResetPass;
-                if (Request.QueryString["user"] != null) //tregon qe eshte klikuar linku i resetimit te passwordit
-                {
-                    if (!username.Equals(""))
-
-                    {
-
-                        if (punonjes)
-                        {
-                            clsMesazh resetPassMesazh = clsFunksione.dergoVerificationLink(username, true, idgjuha);
-                            LabelInfo.Text = resetPassMesazh.PershkrimMesazhi;
-                            return;
-
-                        }
-                        else
-                        {
-                            clsMesazh resetPassMesazh = clsFunksione.dergoVerificationLink(username, false, idgjuha);
-
-
-                            if (resetPassMesazh.KodMesazhi == 1) //kodmesazhi 1 ne rastin kur licenca e perdoruesit nuk lejon resetimin e passwordit per perdoruesit e saj te percaktuar te konfigurimet e fjalekalimit.
-                            {
-                                PasswordRecoveryLink.Enabled = false;
-                                PasswordRecoveryLink.Visible = false;
-                            }
-                            LabelInfo.Text = resetPassMesazh.PershkrimMesazhi;
-                            return;
-                        }
-
-                    }
-                    else
-                    {
-                        LabelInfo.Text = rm.GetString("msgLoginPlotesoPerodruesin", ci);
-                        return;
-                    }
-
-                }
-
-            }
-            else
-            {
-
-                if (user == null || harroPw != null)
-                {
-                    string sulm = rm.GetString("msgLoginResetimFjalekalimiIPaautorizuar", ci);
-                    DbCore.DbAdmin.clsTrackUser.shtoUserLoginFail(sulm, Login1.UserName, Session.SessionID, HttpContext.Current.Request.UserHostAddress); //Rasti kur po sulmohet per resetim pass dhe linku I resetimin te pass eshte I fshehur
-                    LabelInfo.Text = sulm;
-                    return;
-                }
-            }
-
-        }
         public static void ArsyeLogin(ResourceManager rm, String arsye, ASPxLabel labelInfo, HttpSessionState Session, CultureInfo ci)
         {
             if (arsye != null)

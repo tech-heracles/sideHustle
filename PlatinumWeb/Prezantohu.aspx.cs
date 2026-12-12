@@ -76,42 +76,15 @@ namespace PlatinumWeb
 					form.DefaultButton = LoginButton.UniqueID;
 				}
 
-				ASPxLabel PasswordRecoveryLink = Login1.FindControl("PasswordRecoveryLink") as ASPxLabel;
-
-				emertoKontrolletSipasGjuhes(rm, ci, PasswordRecoveryLink, LoginButton);
-				//ruhet ne web config nese do shfaqet linku per resetim passowrdi ose jo, pasi ne politikat e fjalekalimit nuk mund te vendoset per sa kohe nuk kemi asnje te dhene per ndermarrjen ose licencen ne momentin qe hapet faqja e login
-				bool shfaqLinkResetPass = Convert.ToBoolean(WebConfigurationManager.AppSettings["shfaqLinkResetPass"]);
-				if (shfaqLinkResetPass)
+				emertoKontrolletSipasGjuhes(rm, ci, LoginButton);
+				// resetimi i fjalekalimit me email u hoq (2026-12-12): fjalekalimin e harruar e ndryshon administratori te Perdoruesit.
+				// Kerkesat e vjetra ?harroPw/?user regjistrohen si tentative e paautorizuar.
+				if (Request.QueryString["user"] != null || Request.QueryString["harroPw"] != null)
 				{
-					PasswordRecoveryLink.Visible = shfaqLinkResetPass;
-					if (Request.QueryString["user"] != null) //tregon qe eshte klikuar linku i resetimit te passwordit
-					{
-						ASPxTextBox txtUsername = Login1.FindControl("UserName") as ASPxTextBox;
-						string username = Request.QueryString["user"].ToString();
-						if (!username.Equals(""))
-						{
-							clsMesazh resetPassMesazh = clsFunksione.dergoVerificationLink(username, false, idGjuha);
-							if (resetPassMesazh.KodMesazhi == 1) //kodmesazhi 1 ne rastin kur licenca e perdoruesit nuk lejon resetimin e passwordit per perdoruesit e saj te percaktuar te konfigurimet e fjalekalimit.
-							{
-								PasswordRecoveryLink.Enabled = false;
-								PasswordRecoveryLink.Visible = false;
-							}
-							LabelInfo.Text = resetPassMesazh.PershkrimMesazhi;
-							return;
-						}
-						LabelInfo.Text = MessagesResource.Messages["msgLoginPlotesoPerodruesin"];
-						return;
-					}
-				}
-				else
-				{
-					if (Request.QueryString["user"] != null || Request.QueryString["harroPw"] != null)
-					{
-						string sulm = MessagesResource.Messages["msgLoginResetimFjalekalimiIPaautorizuar"];
-						clsTrackUser.shtoUserLoginFail(sulm, Login1.UserName, Session.SessionID, Request.UserHostAddress); //Rasti kur po sulmohet per resetim pass dhe linku I resetimin te pass eshte I fshehur
-						LabelInfo.Text = sulm;
-						return;
-					}
+					string sulm = MessagesResource.Messages["msgLoginResetimFjalekalimiIPaautorizuar"];
+					clsTrackUser.shtoUserLoginFail(sulm, Login1.UserName, Session.SessionID, Request.UserHostAddress);
+					LabelInfo.Text = sulm;
+					return;
 				}
 				string arsye = Request.QueryString["arsye"];
 				if (string.IsNullOrEmpty(arsye))
@@ -238,11 +211,8 @@ namespace PlatinumWeb
 				mesazh = clsFunksione.avancoPerpara(Response, Session, mySessionObjects.ktheIdPerdoruesi(Session), rm, ci, (bool)Application["validInstall"]);
 			return mesazh.Status;
 		}
-		private void emertoKontrolletSipasGjuhes(ResourceManager rm, CultureInfo ci, ASPxLabel PasswordRecoveryLink, ASPxButton LoginButton)
+		private void emertoKontrolletSipasGjuhes(ResourceManager rm, CultureInfo ci, ASPxButton LoginButton)
 		{
-
-
-			PasswordRecoveryLink.Text = MessagesResource.Messages["msgLoginKeniHaruuarFjalekalimin"];
 			ASPxHyperLink lblGjuhaAL = Login1.FindControl("lblGjuhaAL") as ASPxHyperLink;
 			ASPxHyperLink lblGjuhaEN = Login1.FindControl("lblGjuhaEN") as ASPxHyperLink;
 			lblGjuhaAL.NavigateUrl = $"{Paths.defaultLoginPath}?gjuha=AL";
@@ -266,9 +236,7 @@ namespace PlatinumWeb
 		protected void Login1_Authenticate(object sender, AuthenticateEventArgs e)
 		{
 			ASPxButton LoginButton = (ASPxButton)Login1.FindControl("LoginButton2");
-			ASPxLabel PasswordRecoveryLink = Login1.FindControl("PasswordRecoveryLink") as ASPxLabel;
-
-			emertoKontrolletSipasGjuhes(rm, ci, PasswordRecoveryLink, LoginButton);
+			emertoKontrolletSipasGjuhes(rm, ci, LoginButton);
 			// kompania (dhe databaza e saj) vjen nga licencat ne Firebase; pa licence te vlefshme sot nuk ka hyrje
 			var combo = Login1.FindControl("cmbServerat") as ASPxComboBox;
 			clsMesazh mesazhServeri = clsLogin.setServer(Session.SessionID, combo?.Value as string);

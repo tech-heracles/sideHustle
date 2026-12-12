@@ -1221,24 +1221,6 @@ namespace DbCore.DbAdmin
         }
 
         /// <summary>
-        /// vendos nje querystring te hashuar te kolona KerkeseResetPass qe do ti kalohet linkut per verifikimin e kerkeses per resetimin e password-it
-        /// </summary>
-        /// <param name="emriPerdoruesit">emri i perdoruesit qe ka bere kerkesen per resetim passwordi</param>
-        /// <param name="queryStringHashuar">querystringu i linkut qe do sherbeje per verifikimin </param>
-        /// <returns></returns>
-        public bool shtoKerkeseResetPass(string emriPerdoruesit, string queryStringHashuar)
-        {
-
-            dbManager.Open();
-            dbManager.CreateParameters(2);
-            dbManager.AddParameters(0, "@Perdoruesi", emriPerdoruesit, ParameterDirection.Input);
-            dbManager.AddParameters(1, "@queryStringHashuar", queryStringHashuar, ParameterDirection.Input);
-            dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_PERDORUESI_shtoKerkeseResetPass");
-            return true;
-
-        }
-
-        /// <summary>
         /// ruan stilin e raportit per perdoruesin(idstili ne baze te stylename dhe zoom-in)
         /// </summary>
         /// <param name="idPerdoruesi"></param>
@@ -1300,26 +1282,6 @@ namespace DbCore.DbAdmin
             return new clsMesazh(true, "Fjalekalimi u modifikua me sukses!");
 
         }
-        /// <summary>
-        /// merr te dhena per perdoruesin qe ka vleren myQueryRF te kolona KerkeseResetPass, null nqs nuk ka
-        /// </summary>
-        /// <param name="myQueryRF">string i hashuar qe do i kalohet ne linkun per verifikimin e resetimit te passwordit me email</param>
-        /// <returns>kthen te dhenat e perdoruesit qe ka kete querystring te hashuar</returns>
-        internal DataRow merrQueryStringHashuar(string myQueryRF)
-        {
-
-            dbManager.Open();
-            dbManager.CreateParameters(1);
-            dbManager.AddParameters(0, "@queryStringHashuar", myQueryRF, ParameterDirection.Input);
-            DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "[prc_T_PERDORUESI_merrKerkeseResetPass]");
-            if (ds == null)
-                return null;
-            if (ds.Tables[0].Rows.Count == 0 || ds.Tables[0].Rows.Count > 1)
-                return null;
-            return ds.Tables[0].Rows[0];
-
-        }
-
         /// <summary>
         /// kyc perdoruesin te tabela T_PERDORUESI
         /// </summary>

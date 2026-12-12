@@ -212,8 +212,6 @@
         </dx:ASPxGlobalEvents>
         <dx:ASPxHiddenField ID="hfPassPerkohshem" runat="server" ClientInstanceName="hfPassPerkohshem">
         </dx:ASPxHiddenField>
-        <dx:ASPxHiddenField ID="hfResetimPass" runat="server" ClientInstanceName="hfResetimPass">
-        </dx:ASPxHiddenField>
         <dx:ASPxHiddenField ID="hfGjatesiMinPassword" runat="server" ClientInstanceName="hfGjatesiMinPassword">
         </dx:ASPxHiddenField>
         <dx:ASPxHiddenField ID="hfSkaduarPassIPerdoruesit" runat="server" ClientInstanceName="hfSkaduarPass"></dx:ASPxHiddenField>

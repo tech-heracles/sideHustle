@@ -82,7 +82,6 @@ namespace PlatinumWeb
 			ScriptPermissionManager.GlobalInstance = new ScriptPermissionManager(ExecutionMode.Unrestricted);
 			Application["validInstall"] = true;
 			Application["loginAttempts"] = new Dictionary<string, Dictionary<int, int>>();
-			Application["maxNrDergimEmailPerUser"] = new Dictionary<string, int>();
 			Application["userAktiv"] = new Dictionary<string, string>();
 			try
 			{
