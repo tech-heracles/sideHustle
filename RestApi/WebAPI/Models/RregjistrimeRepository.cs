@@ -6151,7 +6151,7 @@ namespace RestApi.WebAPI.Models
             result[0] = clsVeprimBankaKoka.kontrolloAnulluar(int.Parse(id[0].ToString())) ? true : false;
             result[1] = idkonfiganullimi == 0 ? false : true;
             result[2] = "ShtoVeprimBanka.aspx?lloji=pagese&shtim_modifikim=anullim&id=0&idkonfigurimi=" + idkonfiganullimi + "&idanullimi=" + id[0];
-            result[3] = "Jeni i sigurte per te vazhduar anullimin e arketimit me vlere " + id[2] + " lek, ekzekutuar ne daten " + ((DateTime)id[3]).ToLocalTime().ToShortDateString() + " per MSISDN " + id[4] + "!";
+            result[3] = "Jeni i sigurte qe doni te anulloni dokumentin me vlere " + id[2] + ", te dates " + ((DateTime)id[3]).ToLocalTime().ToShortDateString() + "?";
 
             return result;
         }

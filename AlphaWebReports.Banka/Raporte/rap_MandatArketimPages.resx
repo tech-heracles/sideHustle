@@ -173,16 +173,22 @@ var parametraRaporti = AlphaWebReports.raporteUtil.DeserializoParametraPerKonstr
 		}
  	}
 
-   
+
+// Dhenesi/Marresi i dokumentit (procedura e mbush me emrin e klientit/furnitorit kur fusha eshte bosh)
+private string EmriSubjektit() {
+    string emri = Convert.ToString(GetCurrentColumnValue("DHENESI_MARRESI"));
+    return string.IsNullOrWhiteSpace(emri) ? "" : ": " + emri.Trim();
+}
+
 private void xrTableCell9_BeforePrint(object sender, System.Drawing.Printing.PrintEventArgs e) {  
  	var parametraRaporti = AlphaWebReports.raporteUtil.DeserializoParametraPerKonstruktorRaporti(this.Extensions["parametraRaporti"]); 
 
  if (GetCurrentColumnValue("LLOJIVEPRIMIT") != null)
             {
                 if (GetCurrentColumnValue("LLOJIVEPRIMIT").ToString() == "Arketim")
-                    xrTableCell9.Text = rm.GetString("labelRaportArketoniNga", parametraRaporti.Ci);
+                    xrTableCell9.Text = rm.GetString("labelRaportArketoniNga", parametraRaporti.Ci) + EmriSubjektit();
                 if (GetCurrentColumnValue("LLOJIVEPRIMIT").ToString() == "Pagese")
-                    xrTableCell9.Text = rm.GetString("labelRAportUPaguaPer", parametraRaporti.Ci);
+                    xrTableCell9.Text = rm.GetString("labelRAportUPaguaPer", parametraRaporti.Ci) + EmriSubjektit();
                 if (GetCurrentColumnValue("LLOJIVEPRIMIT").ToString() == "Derdhje")
                     xrTableCell9.Text = rm.GetString("labelRaportUrdherXhirimKlienti", parametraRaporti.Ci);
                 if (GetCurrentColumnValue("LLOJIVEPRIMIT").ToString() == "Terheqje")
