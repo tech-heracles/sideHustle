@@ -1,0 +1,12 @@
+/* Rollback i 31: rikthen VLERA e numeruesve te ndryshuar nga 31 (vetem nese nuk jane levizur me pas). */
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+IF OBJECT_ID('hequr.NRAUTOMATIKFUNDIT_31') IS NULL BEGIN PRINT '31-rollback: asgje per te rikthyer'; RETURN; END
+BEGIN TRAN;
+UPDATE f SET VLERA = h.VLERA_VJETER, DTMODIFIKIMI = GETDATE()
+FROM dbo.T_NRAUTOMATIKFUNDIT f
+JOIN hequr.NRAUTOMATIKFUNDIT_31 h ON h.IDNRAUTOFUNDIT = f.IDNRAUTOFUNDIT
+WHERE f.VLERA = h.VLERA_RE;
+PRINT CONCAT('31-rollback: numerues te rikthyer: ', @@ROWCOUNT);
+DROP TABLE hequr.NRAUTOMATIKFUNDIT_31;
+COMMIT;

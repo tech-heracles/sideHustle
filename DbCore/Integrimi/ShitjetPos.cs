@@ -787,8 +787,10 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
             var rm = new System.Resources.ResourceManager("Resources.Strings", System.Reflection.Assembly.Load("App_GlobalResources"));
             var ci = CultureInfo.GetCultureInfo("sq-AL");
 
-            bool paLimitMeParë = clsKokaShitje.PaKontrollLimiti;
+            bool paLimitMeParë = clsKokaShitje.PaKontrollLimiti, arkNrAutoMeParë = clsKokaShitje.ArketimMeNrAutomatik;
             clsKokaShitje.PaKontrollLimiti = true;
+            // arketimi automatik (cash) merr numrin nga numeruesi i arkes dhe e rrit, qe te mos dyfishohet me arketimet e app-it
+            clsKokaShitje.ArketimMeNrAutomatik = true;
             try
             {
             var koka = new clsKokaShitje();
@@ -827,6 +829,7 @@ WHERE a.IDNDERMARJE = @nd AND a.IDSTATUSDOK <> 2 AND UPPER(LTRIM(RTRIM(a.KODARTI
             finally
             {
                 clsKokaShitje.PaKontrollLimiti = paLimitMeParë;
+                clsKokaShitje.ArketimMeNrAutomatik = arkNrAutoMeParë;
             }
         }
 

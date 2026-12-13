@@ -35,6 +35,16 @@ namespace DbCore.DbRegjistrim
         /// </summary>
         [ThreadStatic] public static bool PaKontrollLimiti;
 
+        /// <summary>
+        /// Vetem per shitjet e AVEC POS: arketimi/pagesa automatike merr numrin nga numeruesi automatik i konfigurimit te arkes/bankes
+        /// (nrDokumenti_TextBox, komponenti 301) dhe e rrit ate, ne vend qe te marre numrin e fatures. Pa kete, arketimet e POS-it
+        /// nuk e levizin numeruesin dhe arketimet e mevonshme ne app dyfishojne numrat. Dokumentet e perdoruesve mbeten si me pare.
+        /// </summary>
+        [ThreadStatic] public static bool ArketimMeNrAutomatik;
+
+        /// <summary>Numri automatik i arketimit automatik (vendoset nga krijoVeprimBanka kur ArketimMeNrAutomatik), per banka.ruaj.</summary>
+        private IDictionary<string, object> hfNrAutoArketimi;
+
         #region Atribute
 
         private int idShitjeKoka;
@@ -3593,7 +3603,7 @@ namespace DbCore.DbRegjistrim
                     ImbLogger.LogTraceShitje($"Mbaroi clsMesazh krijoDokArkeBanke me parametra faturashitjengaurdhershitjamekupontatimor:{JsonConvert.SerializeObject(faturashitjengaurdhershitjamekupontatimor)}, isShitje:{isShitje}, int idPeriudha:{idPeriudha}");
                     return new clsMesazh(false, MessagesResource.Messages["msgNdodhi1GabimGjateKrijimitTeVeprimitTeBankes"]);
                 }
-                u_ruajt = banka.ruaj(null, db, 0, StatusAprovimi.Undefined, 0, string.Empty);
+                u_ruajt = banka.ruaj(hfNrAutoArketimi, db, 0, StatusAprovimi.Undefined, 0, string.Empty);
                 if (!u_ruajt.Status)
                 {
                     ImbLogger.LogTraceShitje($"Mbaroi clsMesazh krijoDokArkeBanke me parametra faturashitjengaurdhershitjamekupontatimor:{JsonConvert.SerializeObject(faturashitjengaurdhershitjamekupontatimor)}, isShitje:{isShitje}, int idPeriudha:{idPeriudha}");
@@ -3624,7 +3634,7 @@ namespace DbCore.DbRegjistrim
 
 
                 }
-                u_ruajt = banka.ruaj(null, db, 0, StatusAprovimi.Undefined, 0, string.Empty);
+                u_ruajt = banka.ruaj(hfNrAutoArketimi, db, 0, StatusAprovimi.Undefined, 0, string.Empty);
                 if (!u_ruajt.Status)
                 {
                     ImbLogger.LogTraceShitje($"Mbaroi clsMesazh krijoDokArkeBanke me parametra faturashitjengaurdhershitjamekupontatimor:{JsonConvert.SerializeObject(faturashitjengaurdhershitjamekupontatimor)}, isShitje:{isShitje}, int idPeriudha:{idPeriudha}");
@@ -4639,6 +4649,26 @@ namespace DbCore.DbRegjistrim
                 konf = colKonfig[0];
             clsKonfigurimAmbjenti konflidhes = new clsKonfigurimAmbjenti(konf.IdKonfigurimi, dbshare);
 
+            // AVEC POS: numri i arketimit nga numeruesi automatik i arkes (rritet nga banka.ruaj), jo numri i fatures
+            string nrDokArketimi = kokeShitje.NrDok;
+            hfNrAutoArketimi = null;
+            if (ArketimMeNrAutomatik && konf.IdKonfigAmbjente > 0)
+            {
+                int idNrAutoArketimi = clsAtributeTrupi.merrNrAutomatikSipasKontrollitDheKonfigurimit(konf.IdKonfigAmbjente, "nrDokumenti_TextBox", 301, dbshare);
+                if (idNrAutoArketimi != 0)
+                {
+                    string nrNgaNumeruesi = clsNrAutom.merrVlerenNrAutomatik(idNrAutoArketimi, kokeShitje.DtDok, dbadmin);
+                    if (!string.IsNullOrEmpty(nrNgaNumeruesi))
+                    {
+                        nrDokArketimi = nrNgaNumeruesi;
+                        hfNrAutoArketimi = new Dictionary<string, object>
+                        {
+                            { "NrDokumenti", JsonConvert.SerializeObject(new NrAuto { kodKontrolli = "NrDokumenti", idNrAuto = idNrAutoArketimi, vlereNrAuto = nrNgaNumeruesi }) }
+                        };
+                    }
+                }
+            }
+
             clsVeprimBankaTrupi trup = new clsVeprimBankaTrupi
             {
                 IdFatura = kokeShitje.idShitjeKoka,
@@ -4694,7 +4724,7 @@ namespace DbCore.DbRegjistrim
             string idRaportDesArkaBanka = clsAtributeTrupi.merrVleredefaultSipasKontrollitDheKonfigurimit(konf.IdKonfigAmbjente, "cmbFormatiPrintimit", 301);
             bool meKontabilizimVeprimBanke = clsAlternativaKushti.getAlternativa(konf.IdKonfigAmbjente, "GJK") != "Jo";
 
-            mesazh = veprimebanka.krijoVeprimeBanke(arka.IdBanka, arka.KodiBanka, kursi, kokeShitje.DtDok, kokeShitje.DtRegjistrimi, kokeShitje.NrDok, int.Parse(clsKokaFleteKontabel.GjeneroNrReference(kokeShitje.idNdermarjeVit, dbKontab).ToString()), string.Empty, kokeShitje.Pershkrimi, kokeShitje.IdMenyrePagese, kokeShitje.kodMenyrePagese, shuma, shuma * kursi, 0, 0, llojveprimi, kokeShitje.idPerdoruesi, idllojdokumenti, statusDokumenti, kokeShitje.idNdermarjeVit, konf.IdKonfigAmbjente, 0, 0, 0, konf.IdNivel, 0, idDegeAdm, kodiDegeAdm, kokeShitje.idNdermarje, 0, colTrupi, meKontabilizimVeprimBanke, idperiudha, arka.IdMonedhaBanka, string.Empty, 0, 0, 0, konflidhes, nivele, db, kokeShitje, out shfaqmesazhapolupe, out shfaqmesazhapolupeVDK, new DbQendraKosto.colTrupiQendraKosto(), 0, kokeShitje.EmerKlienti, string.Empty, kokeShitje.idAutomjet, kokeShitje.targa, !string.IsNullOrEmpty(idRaportDesArkaBanka) ? Convert.ToInt32(idRaportDesArkaBanka) : 0, string.Empty, string.Empty, string.Empty, false, StatusAprovimi.Undefined, "", 0, "", null, konf.IdKategori, kokeShitje.idPerdoruesi, kokeShitje.idKrijuesi);
+            mesazh = veprimebanka.krijoVeprimeBanke(arka.IdBanka, arka.KodiBanka, kursi, kokeShitje.DtDok, kokeShitje.DtRegjistrimi, nrDokArketimi, int.Parse(clsKokaFleteKontabel.GjeneroNrReference(kokeShitje.idNdermarjeVit, dbKontab).ToString()), string.Empty, kokeShitje.Pershkrimi, kokeShitje.IdMenyrePagese, kokeShitje.kodMenyrePagese, shuma, shuma * kursi, 0, 0, llojveprimi, kokeShitje.idPerdoruesi, idllojdokumenti, statusDokumenti, kokeShitje.idNdermarjeVit, konf.IdKonfigAmbjente, 0, 0, 0, konf.IdNivel, 0, idDegeAdm, kodiDegeAdm, kokeShitje.idNdermarje, 0, colTrupi, meKontabilizimVeprimBanke, idperiudha, arka.IdMonedhaBanka, string.Empty, 0, 0, 0, konflidhes, nivele, db, kokeShitje, out shfaqmesazhapolupe, out shfaqmesazhapolupeVDK, new DbQendraKosto.colTrupiQendraKosto(), 0, kokeShitje.EmerKlienti, string.Empty, kokeShitje.idAutomjet, kokeShitje.targa, !string.IsNullOrEmpty(idRaportDesArkaBanka) ? Convert.ToInt32(idRaportDesArkaBanka) : 0, string.Empty, string.Empty, string.Empty, false, StatusAprovimi.Undefined, "", 0, "", null, konf.IdKategori, kokeShitje.idPerdoruesi, kokeShitje.idKrijuesi);
             if (!mesazh.Status)
             {
                 ImbLogger.LogErrorShitje("Mbaroi metoda ktheTotalinArtikullit");
