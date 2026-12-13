@@ -215,6 +215,8 @@ function hapRaport() {
     var ngaCRM = Utils.getUrlVar("vjenNga");
     if (ngaCRM != "undefined")
         myParams.push("vjenNga=" + ngaCRM);
+    // pa scopeID faqja e re rihap gjithe aplikacionin ne vend te raportit
+    myParams.push("scopeID=" + Utils.getUrlVar("scopeID"));
 
     window.open("Raporti.aspx?" + myParams.join('&'), "_blank");
 }

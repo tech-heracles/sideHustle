@@ -2965,6 +2965,9 @@ function fshiFleteKontabel() {
     uEkzekutuaFshiRaportNgaSesioni = true;
     window.parent.$.ajax({
         pritPergjigje: false,
+        // pa type eksplicit kerkesa dilte GET dhe API (HttpPost) kthente 405
+        type: "POST",
+        contentType: "application/json",
         url: Utils.getServerApiUrl("ListPagesa", "fshiRaportNgaSessioni"),
         data: JSON.stringify({})
     }).done(function () { });
