@@ -473,7 +473,8 @@ function onTaskDone() {
 
 function SucceededCallbackTotali(result) {
     txtVlefta.SetText(result.totali);
-    if (result.mesazhi != "")
+    // mesazhi vjen null kur sesioni nuk ka mesazh: pa kete kontroll dilte nje njoftim bosh ":"
+    if (result.mesazhi)
         myMesazh.ShtoMesazhInformues(result.mesazhi);
 }
 

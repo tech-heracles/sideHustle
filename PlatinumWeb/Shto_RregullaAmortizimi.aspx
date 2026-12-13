@@ -147,7 +147,7 @@
                                 <dx:ASPxGridView ID="gvRregullat" ClientInstanceName="gvRregullat" runat="server"
                                     Width="100%" OnDataBound="gvRregullat_DataBound" OnAfterPerformCallback="gvRregullat_AfterPerformCallback"
                                     OnHeaderFilterFillItems="gvRregullat_HeaderFilterFillItems" OnProcessColumnAutoFilter="gvRregullat_ProcessColumnAutoFilter"
-                                    OnCustomJSProperties="gvRregullat_CustomJSProperties" OnCustomCallback="gvRregullat_CustomCallback"
+                                    OnCustomJSProperties="gvRregullat_CustomJSProperties" OnCustomColumnDisplayText="gvRregullat_CustomColumnDisplayText" OnCustomCallback="gvRregullat_CustomCallback"
                                     OnAutoFilterCellEditorInitialize="gvRregullat_AutoFilterCellEditorInitialize">
                                     <Styles>
                                         <Header ImageSpacing="5px" SortingImageSpacing="5px">

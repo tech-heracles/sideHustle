@@ -418,6 +418,12 @@ namespace PlatinumWeb
                 (e.Editor as ASPxComboBox).Items.Add(rm.GetString("cmbFilterJo",cultinf), false);
             }
         }
+        // rregulla pa grup (IdKodifikimArtikulli = 0) vlen per te gjithe artikujt: kombo i grides nuk e ka vleren 0 dhe shfaqte "0"
+        protected void gvRregullat_CustomColumnDisplayText(object sender, ASPxGridViewColumnDisplayTextEventArgs e)
+        {
+            if (e.Column.FieldName == "IdKodifikimArtikulli" && Converter.ConvertToInt(e.Value) == 0)
+                e.DisplayText = cmbGrupi.Items.Count > 0 && Converter.ConvertToInt(cmbGrupi.Items[0].Value) == 0 ? cmbGrupi.Items[0].Text : "Te gjitha";
+        }
         protected void gvRregullat_CustomJSProperties(object sender, DevExpress.Web.ASPxGridViewClientJSPropertiesEventArgs e)
         {
             e.Properties["cpPageIndex"] = gvRregullat.PageIndex;
