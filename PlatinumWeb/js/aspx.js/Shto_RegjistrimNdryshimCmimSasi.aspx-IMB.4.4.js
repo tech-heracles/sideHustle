@@ -420,9 +420,6 @@ function vendosArt(result) {
 
             }
             comboMag.replaceWith(myelemComboMagazina(mag, null, idRreshti).children()[0]);
-            if (merrgjendje) {
-                changeMagMerrGjendje(idRreshti);
-            }
             if (pershk == 1) {
                 grida.setTekstQelize('txtEmertimi', idRreshti, artikulli.PershkrimArtikulli)
                 $(emerArt).attr('title', artikulli.PershkrimArtikulli);
@@ -438,6 +435,8 @@ function vendosArt(result) {
             grida.setTekstQelize('txtSasiaRe', idRreshti, gjendja);
             grida.setTekstQelize('txtVleftaRe', idRreshti, vleftat);
             grida.setTekstQelize('txtCmimiRi', idRreshti, gjendja != 0 ? vleftat / gjendja : 0);
+            // gjendja e magazines se rreshtit merret gjithmone (serveri e kthen 0 kur faqja nuk dergon magazinat e kokes)
+            changeMagMerrGjendje(idRreshti);
             var comboNjesia = $('#' + arrayIdKolonaGrides[5] + idRreshti);
             if (njesiDef == 1)
                 comboNjesia.replaceWith(myelemComboNjesiaSup(artikulli.KodNjesia1, null, idRreshti).children()[0]);
@@ -489,7 +488,6 @@ function vendosArt(result) {
         }
         if (magazinadefiperketgrupit && mag != "") {
             grida.setTekstQelize('txtMagazina', idRreshti, mag);
-            if (merrgjendje) changeMagMerrGjendje(idRreshti);
         }
         else grida.setTekstQelize('txtMagazina', idRreshti, magazinaepare);
 
@@ -500,6 +498,8 @@ function vendosArt(result) {
         grida.setTekstQelize('txtSasiaRe', idRreshti, gjendja);
         grida.setTekstQelize('txtVleftaRe', idRreshti, vleftat);
         grida.setTekstQelize('txtCmimiRi', idRreshti, gjendja != 0 ? vleftat / gjendja : 0);
+        // gjendja e magazines se rreshtit merret gjithmone (serveri e kthen 0 kur faqja nuk dergon magazinat e kokes)
+        changeMagMerrGjendje(idRreshti);
         if (pershk == 1)
             grida.setTekstQelize('txtEmertimi', idRreshti, artikulli.PershkrimArtikulli);
         else

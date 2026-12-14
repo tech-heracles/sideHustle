@@ -1029,6 +1029,9 @@ function vendosArt(result) {
     if (!kontrolloRow(idRreshti))
         return;
     artikulli['txtMagazina'] = magazinaArt;
+    // transferte: magazina destinacion e paracaktuar nuk lihet e njejte me burimin (perdoruesi zgjedh nje tjeter)
+    if (hfState.Get("kushtTransferim") === "Po" && magazinaDest && magazinaArt && magazinaDest.Kodi == magazinaArt.Kodi)
+        magazinaDest = { Kodi: '' };
     artikulli['txtMagazina2'] = magazinaDest;
     memoryArt.Set(artikulli);
     HfArt.Set(artikulli.IdArtikulli, artikulli);

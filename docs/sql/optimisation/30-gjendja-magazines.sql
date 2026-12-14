@@ -281,12 +281,11 @@ set @SQTQUERY3 = '
 		FROM T_NJESIADMINISTRATIVE
 		WHERE T_NJESIADMINISTRATIVE.IDSTATUSDOK = 1 AND T_NJESIADMINISTRATIVE.IDNDERMARJE = '+ @idndermarje +' AND '+ @filterMagazina +' 1 = 1
 
-		CREATE TABLE #cifte (idart INT, idmag INT)
+		CREATE TABLE #cifte (idart INT NOT NULL, idmag INT NOT NULL, PRIMARY KEY CLUSTERED (idart, idmag))
 		INSERT INTO #cifte (idart, idmag)
 		SELECT idart, idmag FROM #tani WHERE idart IS NOT NULL AND idmag IS NOT NULL
 		UNION
 		SELECT idart, idmag FROM #para WHERE idart IS NOT NULL AND idmag IS NOT NULL
-		CREATE UNIQUE CLUSTERED INDEX IX_cifte ON #cifte (idart, idmag)
 '
 if(@filterGrupoSipasArt = '')
 	BEGIN
