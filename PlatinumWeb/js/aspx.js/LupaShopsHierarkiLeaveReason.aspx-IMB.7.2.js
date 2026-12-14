@@ -160,10 +160,10 @@ function BeginCallback(s, e) {
 
 function EndCallbackGrida(s, e) {
     if ( $('#hfRuaj').val() == 'Modifiko') {
-        PershkrimLeaveReason.SetEnabled(false);
+        if (window.PershkrimLeaveReason) PershkrimLeaveReason.SetEnabled(false);
     }
     else if ($('#hfRuaj').val() == 'Ruaj') {
-        PershkrimLeaveReason.SetEnabled(true);
+        if (window.PershkrimLeaveReason) PershkrimLeaveReason.SetEnabled(true);
     }
     $.ajax({
         url: Utils.getServerApiUrl("Rregjistrime", "merrMesazhNgaSesioni"),

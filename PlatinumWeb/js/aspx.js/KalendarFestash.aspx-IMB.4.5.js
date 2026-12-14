@@ -145,10 +145,10 @@ function BeginCallback(s, e) {
 ///perdoret per te marre mesazhin nga sessioni kur behet callback
 function EndCallbackGrida(s, e) {
     if (gvKalendar.IsEditing() &&$('#hfRuaj').val() == 'Modifiko') {
-        Data.SetEnabled(false);
+        if (window.Data) Data.SetEnabled(false);
     }
     else if ($('#hfRuaj').val() == 'Ruaj') {
-        Data.SetEnabled(true);
+        if (window.Data) Data.SetEnabled(true);
     }
     $.ajax({      
         url: Utils.getServerApiUrl("Rregjistrime", "merrMesazhNgaSesioni"),

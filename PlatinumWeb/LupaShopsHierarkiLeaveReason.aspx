@@ -21,7 +21,7 @@
 <head id="Head1" runat="server">
     <title>AVEC Accounting</title>
 	<meta name="viewport" content="width=device-width,initial-scale=1.0" />
-     <script src="DX.ashx?jsfileset=~/js/jquery-1.11.3.min.js;~/js/noty/jquery.noty.packaged.imb.js;~/js/noty/bootstrap.js;~/js/noty/relax.js;~/js/noty.defaults.js;~/js/myFaqeCelje-IMB.2.1.js;~/js/jquery.blockUI.js;~/js/Utils-IMB.2.1.js;~/js/aspx.js/LupaShopsHierarkiLeaveReason.aspx-IMB.7.2.js&v76""
+     <script src="DX.ashx?jsfileset=~/js/jquery-1.11.3.min.js;~/js/noty/jquery.noty.packaged.imb.js;~/js/noty/bootstrap.js;~/js/noty/relax.js;~/js/noty.defaults.js;~/js/myFaqeCelje-IMB.2.1.js;~/js/jquery.blockUI.js;~/js/Utils-IMB.2.1.js;~/js/aspx.js/LupaShopsHierarkiLeaveReason.aspx-IMB.7.2.js&v77""
         type="text/javascript"></script>
 </head>
 <body>

@@ -157,10 +157,10 @@ function BeginCallback(s, e) {
 }
 function EndCallbackGrida(s, e) {
     if ($('#hfRuaj').val() == 'Modifiko') {
-        PershkrimUniform.SetEnabled(false);
+        if (window.PershkrimUniform) PershkrimUniform.SetEnabled(false);
     }
     else if ($('#hfRuaj').val() == 'Ruaj') {
-        PershkrimUniform.SetEnabled(true);
+        if (window.PershkrimUniform) PershkrimUniform.SetEnabled(true);
     }
     $.ajax({
         url: Utils.getServerApiUrl("Rregjistrime", "merrMesazhNgaSesioni"),

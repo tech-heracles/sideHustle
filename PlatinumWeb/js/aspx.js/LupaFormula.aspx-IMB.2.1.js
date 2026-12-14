@@ -143,10 +143,10 @@ function BeginCallback(s, e) {
 
 function EndCallbackGrida(s, e) {
     if ($('#hfRuaj').val() == 'Modifiko') {
-        KodFormula.SetEnabled(false);
+        if (window.KodFormula) KodFormula.SetEnabled(false);
     }
     else if ($('#hfRuaj').val() == 'Ruaj') {
-        KodFormula.SetEnabled(true);
+        if (window.KodFormula) KodFormula.SetEnabled(true);
     }
     $.ajax({        
         url: Utils.getServerApiUrl("Rregjistrime", "merrMesazhNgaSesioni"),

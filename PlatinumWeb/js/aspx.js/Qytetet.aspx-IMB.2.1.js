@@ -139,10 +139,10 @@ function BeginCallback(s, e) {
 
 function EndCallbackGrida(s, e) {
     if ($('#hfRuaj').val() == 'Modifiko') {
-        KodiQyteti.SetEnabled(false);
+        if (window.KodiQyteti) KodiQyteti.SetEnabled(false);
     }
     else if ($('#hfRuaj').val() == 'Ruaj') {
-        KodiQyteti.SetEnabled(true);        
+        if (window.KodiQyteti) KodiQyteti.SetEnabled(true);        
     }
     $.ajax({
         url: Utils.getServerApiUrl("Rregjistrime", "merrMesazhNgaSesioni"),

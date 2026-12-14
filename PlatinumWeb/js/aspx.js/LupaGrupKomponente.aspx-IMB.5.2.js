@@ -32,7 +32,7 @@ function Init() {
 var modifiko = false;
 // kur kthehet nje veprim postback nga serveri
 function EndRequestHandler(sender, args) {
-    if (modifiko) Kodi.SetEnabled(false); menuSipasTeDrejta(modifiko, hfTeDrejta);
+    if (modifiko) if (window.Kodi) Kodi.SetEnabled(false); menuSipasTeDrejta(modifiko, hfTeDrejta);
 }
 document.onkeydown = ProcessKeyPress;
 

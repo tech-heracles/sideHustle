@@ -140,10 +140,10 @@ function BeginCallback(s, e) {
 
 function EndCallbackGrida(s, e) {
     if ($('#hfRuaj').val() == 'Modifiko') {
-        Emertimi.SetEnabled(false);
+        if (window.Emertimi) Emertimi.SetEnabled(false);
     }
     else if ($('#hfRuaj').val() == 'Ruaj') {
-        Emertimi.SetEnabled(true);
+        if (window.Emertimi) Emertimi.SetEnabled(true);
     }
     $.ajax({
         url: Utils.getServerApiUrl("Rregjistrime", "merrMesazhNgaSesioni"),

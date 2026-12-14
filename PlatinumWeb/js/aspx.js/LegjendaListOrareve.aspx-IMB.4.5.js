@@ -192,10 +192,10 @@ function BeginCallback(s, e) {
 ///perdoret per te marre mesazhin nga sessioni kur behet callback
 function EndCallbackGrida(s, e) {
     if ($('#hfRuaj').val() == 'Modifiko') {
-        Kodi.SetEnabled(false);
+        if (window.Kodi) Kodi.SetEnabled(false);
     }
     else if ($('#hfRuaj').val() == 'Ruaj') {
-        Kodi.SetEnabled(true);
+        if (window.Kodi) Kodi.SetEnabled(true);
     } try{txtOreFillimi.SetText(orefillimi); txtOreMbarimi.SetText(orembarimi);
     } catch (ex) {
 

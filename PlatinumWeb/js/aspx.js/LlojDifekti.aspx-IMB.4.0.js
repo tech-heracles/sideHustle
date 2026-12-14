@@ -136,10 +136,10 @@ function BeginCallback(s, e) {
 
 function EndCallbackGrida(s, e) {
     if ($('#hfRuaj').val() == 'Modifiko') {
-        Kodi.SetEnabled(false);
+        if (window.Kodi) Kodi.SetEnabled(false);
     }
     else if ($('#hfRuaj').val() == 'Ruaj') {
-        Kodi.SetEnabled(true);
+        if (window.Kodi) Kodi.SetEnabled(true);
     }
     $.ajax({
         url: Utils.getServerApiUrl("Rregjistrime", "merrMesazhNgaSesioni"),

@@ -165,10 +165,10 @@ function BeginCallback(s, e) {
 
 function EndCallbackGrida(s, e) {
     if ($('#hfRuaj').val() == 'Modifiko') {
-        PershkrimStatusi.SetEnabled(false);
+        if (window.PershkrimStatusi) PershkrimStatusi.SetEnabled(false);
     }
     else if ($('#hfRuaj').val() == 'Ruaj') {
-        PershkrimStatusi.SetEnabled(true);
+        if (window.PershkrimStatusi) PershkrimStatusi.SetEnabled(true);
     }
     $.ajax({
         url: Utils.getServerApiUrl("Rregjistrime", "merrMesazhNgaSesioni"),

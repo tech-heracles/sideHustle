@@ -128,10 +128,10 @@ function BeginCallback(s, e) {
 
 function EndCallbackGrida(s, e) {
     if ($('#hfRuaj').val() == 'Modifiko') {
-        KodModeli.SetEnabled(false);        
+        if (window.KodModeli) KodModeli.SetEnabled(false);        
     }
     else if ($('#hfRuaj').val() == 'Ruaj') {
-        KodModeli.SetEnabled(true);        
+        if (window.KodModeli) KodModeli.SetEnabled(true);        
     }
     $.ajax({
         url: Utils.getServerApiUrl("Rregjistrime", "merrMesazhNgaSesioni"),

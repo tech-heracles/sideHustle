@@ -143,10 +143,10 @@ function BeginCallback(s, e) {
 
 function EndCallbackGrida(s, e) {
     if ($('#hfRuaj').val() == 'Modifiko') {
-        IdNivel.SetEnabled(false);
+        if (window.IdNivel) IdNivel.SetEnabled(false);
     }
     else if ($('#hfRuaj').val() == 'Ruaj') {
-        IdNivel.SetEnabled(true);
+        if (window.IdNivel) IdNivel.SetEnabled(true);
     }
     $.ajax({      
         url: Utils.getServerApiUrl("Rregjistrime", "merrMesazhNgaSesioni"),
