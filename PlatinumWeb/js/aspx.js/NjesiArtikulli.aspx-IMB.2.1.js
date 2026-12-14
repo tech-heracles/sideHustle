@@ -139,11 +139,13 @@ function BeginCallback(s, e) {
 }
 
 function EndCallbackGrida(s, e) {
-    if ($('#hfRuaj').val() == 'Modifiko') {
-        KodNjesia.SetEnabled(false);
-    }
-    else if ($('#hfRuaj').val() == 'Ruaj') {
-        KodNjesia.SetEnabled(true);
+    // editori i kodit ekziston vetem kur grida eshte ne editim
+    var kodNjesia = s.IsEditing() ? s.GetEditor('KodNjesia') : null;
+    if (kodNjesia) {
+        if ($('#hfRuaj').val() == 'Modifiko')
+            kodNjesia.SetEnabled(false);
+        else if ($('#hfRuaj').val() == 'Ruaj')
+            kodNjesia.SetEnabled(true);
     }
     $.ajax({
         url: Utils.getServerApiUrl("Rregjistrime", "merrMesazhNgaSesioni"),

@@ -233,11 +233,15 @@ function SelectionChangedPeriudha() {
 }
 
 function EndCallbackGrida(s, e) {
-    if ($('#hfRuaj').val() == 'Modifiko') {
-        Kodi.SetEnabled(false); Lloji.SetEnabled(false);
-    }
-    else if ($('#hfRuaj').val() == 'Ruaj') {
-        Kodi.SetEnabled(true); Lloji.SetEnabled(true);
+    // editoret ekzistojne vetem kur grida eshte ne editim
+    var kodi = s.IsEditing() ? s.GetEditor('Kodi') : null, lloji = s.IsEditing() ? s.GetEditor('Lloji') : null;
+    if (kodi && lloji) {
+        if ($('#hfRuaj').val() == 'Modifiko') {
+            kodi.SetEnabled(false); lloji.SetEnabled(false);
+        }
+        else if ($('#hfRuaj').val() == 'Ruaj') {
+            kodi.SetEnabled(true); lloji.SetEnabled(true);
+        }
     }
   
     $.ajax({

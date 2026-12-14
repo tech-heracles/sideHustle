@@ -449,6 +449,11 @@ namespace PlatinumWeb
             DbCore.clsMesazh mesazh = new DbCore.clsMesazh();
             List<object> rreshtat = ASPxGridView_InfoArtikulli.GetSelectedFieldValues("IdInfoKoka");
             List<string> TeFshire = new List<string>(), TePaFshire = new List<string>(), telidhura = new List<string>();
+            if (rreshtat.Count == 0)
+            {
+                clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Zgjidhni te pakten nje model per ta fshire!", pnlMesazhi);
+                return;
+            }
 
             foreach (object id in rreshtat)
             {
