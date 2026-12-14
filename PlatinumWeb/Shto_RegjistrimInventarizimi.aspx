@@ -45,9 +45,6 @@
         <div style="width: 100%; height: 100%">
             <asp:ScriptManager ID="ScriptManager1" runat="server" AsyncPostBackTimeout="360000">
             </asp:ScriptManager>
-            <dx:ASPxGlobalEvents ID="ASPxGlobalEvents1" runat="server">
-                <ClientSideEvents EndCallback="function(s, e) { EndCallbackGlobalEvents(s, e); }" />
-            </dx:ASPxGlobalEvents>
             <dx:ASPxHiddenField ID="hfState" ClientInstanceName="hfState" runat="server" SyncWithServer="true"
                 ViewStateMode="Enabled">
             </dx:ASPxHiddenField>

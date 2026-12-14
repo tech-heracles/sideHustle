@@ -58,15 +58,6 @@ namespace PlatinumWeb {
         protected global::System.Web.UI.ScriptManager ScriptManager1;
         
         /// <summary>
-        /// ASPxGlobalEvents1 control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::DevExpress.Web.ASPxGlobalEvents ASPxGlobalEvents1;
-        
-        /// <summary>
         /// hfState control.
         /// </summary>
         /// <remarks>

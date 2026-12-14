@@ -3037,6 +3037,16 @@ function vendosMagazinen(result, idFushaMag, index) {
     var llojartikulli = kthellojArt(idRow);
     var iPerketGrupit = (llojartikulli == -1 || (llojartikulli == 0 && (result.magazina.IdLlojMagazine == 1 || result.magazina.IdLlojMagazine == 3)) ||
         (llojartikulli == 1 && (result.magazina.IdLlojMagazine == 2 || result.magazina.IdLlojMagazine == 3)));
+    if (iPerketGrupit && hfState.Get("kushtTransferim") === "Po" && (idFushaMag == 'txtMagazina' || idFushaMag == 'txtMagazina2')) {
+        var magTjeter = grida.getTekstQelize(idFushaMag == 'txtMagazina' ? 'txtMagazina2' : 'txtMagazina', idRow);
+        if (!Utils.IsNullOrEmpty(magTjeter) && magTjeter == result.magazina.Kodi) {
+            myMesazh.ShtoMesazhGabimi(hfState.Get("msgNukMundTeBeniTransferimNeTeNjejtenMagazine"));
+            grida.setTekstQelize(idFushaMag, idRow, null);
+            grida.selektoRreshtin(idRow, true);
+            grida.setFocus(idFushaMag, idRow);
+            return;
+        }
+    }
     if (iPerketGrupit) {
         grida.setTekstQelize(idFushaMag, idRow, result.magazina.Kodi);
         if (idFushaMag == 'txtMagazina')
@@ -3362,6 +3372,21 @@ function TextChangedMagazina(s, e) {
     var pershkrimmag = btneMagazina.GetSelectedItem().GetColumnText('Pershkrimi');
     magazina1 = btneMagazina.GetSelectedItem().GetColumnText('Kodi');
 
+    if (btneMagazina2.GetText() === "0")
+        btneMagazina2.SetText('');
+    if (hfState.Get("kushtTransferim") === "Po") {
+        var magDest = btneMagazina2.GetSelectedItem() != null ? btneMagazina2.GetSelectedItem().GetColumnText('Kodi') : btneMagazina2.GetText().split(' ')[0];
+        if (magazina1 == magDest && magazina1 != "") {
+            myMesazh.ShtoMesazhGabimi(hfState.Get("msgNukMundTeBeniTransferimNeTeNjejtenMagazine"));
+            btneMagazina.SetSelectedIndex(-1);
+            btneMagazina.SetText('');
+            txtPershkrimMagazine.SetText('');
+            magazina1 = "";
+            previousMag = btneMagazina.GetSelectedItem();
+            return;
+        }
+    }
+
     txtPershkrimMagazine.SetText(pershkrimmag);
     for (i = 0; i < rreshtaTeGrides.length; i++) {
         var idArt = grida.getTekstQelize('txtIdKodi', rreshtaTeGrides[i]);
@@ -3492,21 +3517,27 @@ function TextChangedMagazina2() {
     if (btneMagazina2.GetSelectedItem() != null) {
         magazina2 = btneMagazina2.GetSelectedItem().GetColumnText('Kodi');
     }
-    
+
     var rreshtaTeGrides = grida.jqGrid('getDataIDs');
+    // Magazina destinacion nuk mund te jete e njejte me magazinen burim: bllokohet para se te mbushet grida
+    if (hfState.Get("kushtTransferim") === "Po" && magazina1 == magazina2 && magazina1 != "") {
+        myMesazh.ShtoMesazhGabimi(hfState.Get("msgNukMundTeBeniTransferimNeTeNjejtenMagazine"));
+        btneMagazina2.SetSelectedIndex(-1);
+        btneMagazina2.SetText('');
+        magazina2 = "";
+        for (i = 0; i < rreshtaTeGrides.length; i++) {
+            if (grida.getTekstQelize('txtMagazina2', rreshtaTeGrides[i]) == magazina1)
+                grida.setTekstQelize('txtMagazina2', rreshtaTeGrides[i], '');
+        }
+        return;
+    }
+
     for (i = 0; i < rreshtaTeGrides.length; i++) {
         grida.setTekstQelize('txtMagazina2', rreshtaTeGrides[i], magazina2);
     }
     var magazinagrides = $('#txtMagazina2' + idRresht)[0];
     if (magazinagrides != undefined) {
         callWebServiceInfoRow(idRresht);
-    }
-    if (hfState.Get("kushtTransferim") === "Po") {
-        if (magazina1 == magazina2 && magazina1 != "") {
-            myMesazh.ShtoMesazhGabimi(hfState.Get("msgNukMundTeBeniTransferimNeTeNjejtenMagazine"));
-            btneMagazina2.SetText('');
-            return;
-        }
     }
 
 }
