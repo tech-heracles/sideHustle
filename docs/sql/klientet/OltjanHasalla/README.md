@@ -26,3 +26,6 @@ Gotcha-t:
 - draft 11 ndalon nëse teksti i procedurave të klientit ndryshon nga ai i DRAFT; varianti i klientit i lë ato për krahaso.py.
 - draft 29 kërkonte vetëm ndërmarrjet ekzistuese (rregulluar në repo).
 - Mirëmbajtja me sqlcmd kërkon `-I` (QUOTED_IDENTIFIER) për indekset e filtruara.
+
+Pas backup-it të parë (Alkid, 2026-12-16): u shtua përdoruesi `konfig` (IDPERDORUES 35334, rol -1, hash-i PBKDF2 i DRAFT),
+sepse databaza e klientit nuk e kishte. Backup-i final u rifut në paketë.
