@@ -218,13 +218,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--server', required=True)
     ap.add_argument('--burim', default='DRAFT')
+    ap.add_argument('--server-burim', default=None, help='serveri i burimit kur ndryshon nga --server (p.sh. DRAFT ne 2025, klienti ne 2017)')
     ap.add_argument('--objektiv', required=True)
     ap.add_argument('--dalja', required=True)
     a = ap.parse_args()
     if a.objektiv.upper() == a.burim.upper():
         sys.exit('burimi dhe objektivi jane e njejta databaze')
 
-    cb, co = lidhu(a.server, a.burim), lidhu(a.server, a.objektiv)
+    cb, co = lidhu(a.server_burim or a.server, a.burim), lidhu(a.server, a.objektiv)
     B, O = Skema(cb), Skema(co)
     # tekstet e tabelave te konfigurimit te objektivit (per te gjetur modulet qe i perdor klienti)
     tekst_ref = []
