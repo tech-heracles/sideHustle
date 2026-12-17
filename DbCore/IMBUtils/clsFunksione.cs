@@ -1076,7 +1076,7 @@ namespace DbCore
 				EmailComposer.DergoEmailStandart(idNdermarje, emails.Split(','), status, header + body + footer, idPerdoruesi, true);
 			}
 		}
-		// T_SERVERSETTINGS.VersioniAvec (draft/36); databazat e vjetra kane ende kolonen me emrin e meparshem
+		// T_SERVERSETTINGS.VersioniAvec (draft/37); databazat e vjetra kane ende kolonen me emrin e meparshem
 		private static string kolonaVersionit(DataRow dr)
 		{
 			if (dr.Table.Columns.Contains("VersioniAvec"))
