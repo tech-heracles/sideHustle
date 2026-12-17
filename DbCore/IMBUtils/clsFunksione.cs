@@ -1076,6 +1076,16 @@ namespace DbCore
 				EmailComposer.DergoEmailStandart(idNdermarje, emails.Split(','), status, header + body + footer, idPerdoruesi, true);
 			}
 		}
+		// T_SERVERSETTINGS.VersioniAvec (draft/36); databazat e vjetra kane ende kolonen me emrin e meparshem
+		private static string kolonaVersionit(DataRow dr)
+		{
+			if (dr.Table.Columns.Contains("VersioniAvec"))
+				return "VersioniAvec";
+			foreach (DataColumn k in dr.Table.Columns)
+				if (k.ColumnName.StartsWith("Versioni", StringComparison.OrdinalIgnoreCase) && k.ColumnName != "VersioniFunditHelp")
+					return k.ColumnName;
+			return "VersioniAvec";
+		}
 		//Kur ktheUrlVersioni eshte true stringu qe kthehet eshte url e versionit
 		public static Tuple<string, string, string> ktheUrlHelpi(String helpUrlSuffixKomponente)
 		{
@@ -1110,7 +1120,7 @@ namespace DbCore
 			versionUrl = "http://" + versionUrl + "#Versione_te_Reja/Versionet e AVEC Accounting/Versioni " + dr["VersioniFunditHelp"].ToString() + ".htm";
 
 
-			return new Tuple<string, string, string>(urlManuali, versionUrl, dr["VersioniAlphaWeb"].ToString());
+			return new Tuple<string, string, string>(urlManuali, versionUrl, dr[kolonaVersionit(dr)].ToString());
 
 		}
 
