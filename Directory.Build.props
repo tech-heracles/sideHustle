@@ -1,0 +1,10 @@
+<Project>
+  <!-- .NET Framework 4.8: nese "targeting pack" v4.8 nuk eshte instaluar ne PC (Reference Assemblies),
+       perdor paketen NuGet Microsoft.NETFramework.ReferenceAssemblies.net48 qe shkarkon tools\merr-referenca-net48.ps1. -->
+  <PropertyGroup>
+    <AvecRef48>$(MSBuildThisFileDirectory)packages\microsoft.netframework.referenceassemblies.net48.1.0.3\build\</AvecRef48>
+  </PropertyGroup>
+  <PropertyGroup Condition="!Exists('$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\mscorlib.dll') And Exists('$(AvecRef48).NETFramework\v4.8\mscorlib.dll')">
+    <TargetFrameworkRootPath>$(AvecRef48)</TargetFrameworkRootPath>
+  </PropertyGroup>
+</Project>

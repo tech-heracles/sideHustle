@@ -41,6 +41,7 @@ $t0 = Get-Date
 $versioni = Get-Date -Format 'yyyy.MM.dd.HHmm'
 
 "1/4 publish (Release)"
+& (Join-Path $PSScriptRoot 'merr-referenca-net48.ps1')
 & $MSBuild (Join-Path $web 'PlatinumWeb.csproj') '-t:Build;_WPPCopyWebApplication' '-p:Configuration=Release' "-p:WebProjectOutputDir=$stage" -m -v:m -nologo
 if ($LASTEXITCODE -ne 0) { throw "MSBuild deshtoi ($LASTEXITCODE)" }
 

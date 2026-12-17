@@ -1,4 +1,5 @@
 # Build first:  MSBuild.exe PlatinumWeb.sln -p:Configuration=Release -m
+# (PC pa targeting pack 4.8: ekzekuto njehere tools\merr-referenca-net48.ps1)
 # Deploys the local build to C:\Sites\AlphaWeb:
 #  - DLL/PDB files in bin that differ from the live site
 #  - pages and scripts (.aspx/.ascx/.master/.asmx/.ashx/.js/.css) that differ and already exist on the site
