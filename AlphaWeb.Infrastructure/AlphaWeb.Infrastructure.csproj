@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net471</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <AssemblyTitle>AlphaWeb.Infrastructure</AssemblyTitle>
     <Company></Company>
     <Product>AlphaWeb.Infrastructure</Product>
