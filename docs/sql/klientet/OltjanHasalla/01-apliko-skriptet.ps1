@@ -4,7 +4,7 @@
 #
 # Rradha (si web_vg1, me skriptet e reja):
 #   0. backup COPY_ONLY para ndryshimeve
-#   1. draft 01, 03-13, 15-20, 22-29, 31-33 (11 me variantin e klientit 11-objekte-te-pavlefshme-klient.sql)
+#   1. draft 01, 03-13, 15-20, 22-29, 31-35 (11 me variantin e klientit 11-objekte-te-pavlefshme-klient.sql)
 #      pa: 02 (celesat e punonjesve), 14 dhe 30 (vetem ndermarrja AVEC e DRAFT), 21 (fshin te dhenat), *-pastrimi-perfundimtar
 #      (24 dhe 26 vete kalojne kur databaza nuk eshte DRAFT*)
 #   2. optimisation 00-48 (te gjitha, pa rollback-et; me 2026-12-16 u ekzekutuan pas 02-fshirja-e-ndermarrjeve.sql)
@@ -35,7 +35,7 @@ function Sql([string] $file) {
 
 $skriptet = @()
 $draft = '01', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '15', '16', '17', '18', '19', '20',
-         '22', '23', '24', '25', '26', '27', '28', '29', '31', '32', '33'
+         '22', '23', '24', '25', '26', '27', '28', '29', '31', '32', '33', '34', '35'
 foreach ($n in $draft) {
     $f = Get-ChildItem (Join-Path $sql 'draft') -Filter "$n-*.sql" | Where-Object { $_.Name -notmatch 'rollback|pastrimi-perfundimtar' }
     if (@($f).Count -ne 1) { throw "draft ${n}: $(@($f).Count) skedare" }

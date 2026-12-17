@@ -29,3 +29,14 @@ Gotcha-t:
 
 Pas backup-it të parë (Alkid, 2026-12-16): u shtua përdoruesi `konfig` (IDPERDORUES 35334, rol -1, hash-i PBKDF2 i DRAFT),
 sepse databaza e klientit nuk e kishte. Backup-i final u rifut në paketë.
+
+## 2026-12-17: licenca vetëm në Firebase + konfig me të drejta të plota
+
+`06-pa-filter-licence-dhe-konfig.sql` (= draft 34 + 35) u ekzekutua mbi AVEC në localhost\SQL2017 (34 dhe 35 edhe mbi DRAFT) dhe duhet ekzekutuar në serverin e klientit:
+
+    sqlcmd -S localhost -E -C -d AVEC -I -b -f 65001 -i 06-pa-filter-licence-dhe-konfig.sql
+
+- 26 procedura (rolet, përdoruesit, ndërmarrjet, grupet e ndërmarrjeve) nuk filtrojnë më sipas IDLICENCA: AVEC kishte rolet/ndërmarrjet e klientit
+  në licencën 88 dhe konfig (rol -1) në licencën 1, prandaj Administrimi > Rolet nuk i shfaqte rolet e klientit. Rollback: draft\34-rollback-pa-filter-licence.sql.
+- Roli -1 kishte në T_ROLDREJTAKOKA `D_KONVERTIMI = 1` ("Faturë shitje vetëm me konvertim") dhe `D_KONVURDHER = 1`: Ruaj / Ruaj si Draft në FST
+  ishin të çaktivizuara. Tani 0, dhe të gjitha të drejtat e tjera të rolit -1 = 1. Rolin -1 e kanë edhe kot, kevi, detion, admira, dorina (aktivë).
