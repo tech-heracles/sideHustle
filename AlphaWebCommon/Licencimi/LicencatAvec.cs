@@ -379,7 +379,7 @@ namespace DbCore.IMBUtils.Licencimi
         {
             string url = WebConfigurationManager.AppSettings["AvecLicenseUrl"];
             string instalimi = WebConfigurationManager.AppSettings["AvecInstallationId"];
-            string celesi = WebConfigurationManager.AppSettings["AvecInstallationKey"];
+            string celesi = SekretetAvec.Lexo("AvecInstallationKey");
             if (string.IsNullOrWhiteSpace(url) || string.IsNullOrWhiteSpace(instalimi) || string.IsNullOrWhiteSpace(celesi))
                 throw new LicencaAvecException("Licencimi nuk eshte konfiguruar ne kete server (avecLicense.config).");
 
@@ -480,6 +480,9 @@ namespace DbCore.IMBUtils.Licencimi
         {
             foreach (LicencaAvec l in reja.Where(l => !string.IsNullOrWhiteSpace(l.Id) && !string.IsNullOrWhiteSpace(l.ConnectionString)))
                 ConnectionStringsManager.Instance.SetConnectionstring(l.EmriLidhjes, l.ConnectionString);
+            LicencaAvec kryesore = Kryesorja(reja);
+            if (kryesore != null)
+                ConnectionStringsManager.Instance.SetConnectionstring(MyConnectionsManager.ConnStringNameDefault, kryesore.ConnectionString);
             licencat = reja;
             rifreskuarMe = koha;
             if (integrimeTeReja != null)
@@ -487,6 +490,25 @@ namespace DbCore.IMBUtils.Licencimi
                 integrimet = integrimeTeReja;
                 integrimeTeReja = null;
             }
+        }
+
+        /// <summary>
+        /// Databaza qe perdoret pa sesion (nisja e aplikacionit, faqja e hyrjes, log-u): nuk ka me connection string ne config.
+        /// appSettings AvecLicencaKryesore (id e licences) nese eshte vendosur, perndryshe licenca e vlefshme e pare sipas emrit
+        /// (nje server = nje klient, zakonisht nje licence).
+        /// </summary>
+        private static LicencaAvec Kryesorja(List<LicencaAvec> lista)
+        {
+            List<LicencaAvec> meLidhje = lista.Where(l => !string.IsNullOrWhiteSpace(l.Id) && !string.IsNullOrWhiteSpace(l.ConnectionString)).ToList();
+            string zgjedhur = WebConfigurationManager.AppSettings["AvecLicencaKryesore"];
+            if (!string.IsNullOrWhiteSpace(zgjedhur))
+            {
+                LicencaAvec l = meLidhje.FirstOrDefault(x => string.Equals(x.Id, zgjedhur.Trim(), StringComparison.Ordinal));
+                if (l != null)
+                    return l;
+            }
+            return meLidhje.Where(l => l.Kontrollo(DateTime.Now) == null).OrderBy(l => l.Emri, StringComparer.OrdinalIgnoreCase).FirstOrDefault()
+                ?? meLidhje.OrderBy(l => l.Emri, StringComparer.OrdinalIgnoreCase).FirstOrDefault();
         }
 
         private static string Skedari =>

@@ -30,8 +30,9 @@ Everything referred to here is in this repository:
 2. **Build the release** from a clean checkout of `main`:
    `MSBuild.exe PlatinumWeb.sln -p:Configuration=Release -m`. It must finish with 0 errors.
 3. **Prepare the site package**: copy `C:\Sites\AlphaWeb` (the local site, already on this build) to a USB drive or
-   share, **without** `log\`, `App_Data\`, `Arkiva\`, `CUSTOMREPORTS\`, `Import\`, `connectionStrings.config`,
-   `avecLicense.config` and `machineKey.config`. Those are server-specific or hold the client's own files (photo
+   share, **without** `log\`, `App_Data\`, `Arkiva\`, `CUSTOMREPORTS\`, `Import\`,
+   `avecLicense.config` and `machineKey.config` (there is no `connectionStrings.config` any more: every database
+   connection comes only from the licence in Firebase). Those are server-specific or hold the client's own files (photo
    archive, reports they designed, uploaded imports) and are kept at the client (step 5).
 4. **Licence.** In the Firebase console, check the client's company: `avecAccounting.active = true` and
    `endDate` well in the future. (Locally "Tona F" had expired and blocked every login.) Note the installation id
@@ -116,12 +117,17 @@ install, later versions can install themselves from the online release bucket (s
 1. Stop the app pool.
 2. Rename the current site folder (e.g. `AlphaWeb` → `AlphaWeb-old-<date>`): it is the backup and the way back.
 3. Extract the zip so that its `AlphaWeb` folder becomes the site folder (same path as before, so IIS needs no change).
-4. From the old folder copy into the new one: `connectionStrings.config` (connection string must keep
-   `Max pool size=200`), `machineKey.config`, `avecLicense.config` (with the production settings from step 4.3),
+4. From the old folder copy into the new one: `machineKey.config`, `avecLicense.config` (with the production settings from step 4.3),
    and the folders `Arkiva`, `CUSTOMREPORTS`, `Import`, `log`, `App_Data`,
    `UploadFiles`, `AlphaWebExport`. If the site has no `avecLicense.config` yet, create it from
    `avecLicense.example.config` with the installation id/key from step 1.4 and the production settings from step 4.3.
    Keep the package's `Web.config`: the server's own settings live in `avecLicense.config` (step 4.3).
+   Do **not** copy `connectionStrings.config`: the database connection comes only from the licence in Firebase
+   (instance + database of the licence, shared `AVEC` SQL user). If the server has several licences, set
+   `AvecLicencaKryesore` (licence id) in `avecLicense.config` for the database used before login.
+   Then, as administrator on the client server, encrypt its secrets for that machine only:
+   `.\tools\enkripto-sekretet.ps1 -Rruga <site>\avecLicense.config` (values become `dpapi:...`; a copy of the file
+   opens nowhere else). Run it again after every key change.
 5. **Delete the old compiled copies** of the site (as administrator, with the app pool stopped): the folder
    `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root\<folder of this site>` (or all of
    `root\*` if this server runs only AVEC). Otherwise ASP.NET can keep serving the old theme (seen in testing: a
@@ -292,7 +298,7 @@ installed by running `perditeso-avec.ps1` by hand after the scripts.
 1. On the development PC: `.\tools\release-online\gcp-setup-release.ps1 -Klienti <Client>` writes
    `Documents\PosiLagur\celesat-release\release-reader-<Client>.json`. Put it into the client's package with the
    `tools\release-online` folder.
-2. The site must already be installed from a package (section 5), so its `connectionStrings.config` etc. exist.
+2. The site must already be installed from a package (section 5), so its `avecLicense.config` and `machineKey.config` exist.
 3. On the client server, PowerShell **as administrator**, in the copied `release-online` folder:
    ```powershell
    .\install-perditesimi.ps1 -KeyFile .\release-reader-<Client>.json -Sajti C:\Sites\AlphaWeb -AppPool AlphaWebPool -UrlKontrolli http://localhost/Prezantohu.aspx
@@ -308,7 +314,8 @@ installed by running `perditeso-avec.ps1` by hand after the scripts.
 1. reads `kanalet/<channel>.json`; same version as `bin\avec-release.json` of the site: nothing to do;
 2. downloads the zip, checks size and SHA256, extracts it next to the site as `AlphaWeb-new-<version>` and checks it
    is a complete precompiled package of that version;
-3. copies `connectionStrings.config`, `machineKey.config`, `avecLicense.config` from the site into it; the package's
+3. copies `machineKey.config`, `avecLicense.config` from the site into it (an old `connectionStrings.config` is no
+   longer carried over); the package's
    `Web.config` is used (the server's own settings live in `avecLicense.config`, section 4.3);
 4. puts `app_offline.htm` in the site, stops the app pool, **moves** (not copies, so it is instant) the client's folders
    `Arkiva`, `CUSTOMREPORTS`, `Import`, `log`, `App_Data`, `UploadFiles`, `AlphaWebExport` into the new folder: a file the

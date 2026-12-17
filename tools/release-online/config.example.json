@@ -6,7 +6,7 @@
   "sajti": "C:\\Sites\\AlphaWeb",
   "appPool": "AlphaWebPool",
   "urlKontrolli": "http://localhost/Prezantohu.aspx",
-  "konfigurimet": ["connectionStrings.config", "machineKey.config", "avecLicense.config"],
+  "konfigurimet": ["machineKey.config", "avecLicense.config"],
   "dosjetEKlientit": ["Arkiva", "CUSTOMREPORTS", "Import", "log", "App_Data", "UploadFiles", "AlphaWebExport"],
   "mbajVersioneTeVjetra": 2,
   "pastroTempAspNet": true,

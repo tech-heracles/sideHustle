@@ -1067,7 +1067,7 @@ ELSE
             using (var anulimi = new CancellationTokenSource(afati ?? klienti.Timeout))
             using (var kerkesa = new HttpRequestMessage(HttpMethod.Post, url))
             {
-                kerkesa.Headers.Add("X-Avec-Key", WebConfigurationManager.AppSettings["AvecInstallationKey"]);
+                kerkesa.Headers.Add("X-Avec-Key", SekretetAvec.Lexo("AvecInstallationKey"));
                 kerkesa.Content = new StringContent(trupi.ToString(Formatting.None), Encoding.UTF8, "application/json");
                 using (HttpResponseMessage pergjigja = klienti.SendAsync(kerkesa, anulimi.Token).GetAwaiter().GetResult())
                 {

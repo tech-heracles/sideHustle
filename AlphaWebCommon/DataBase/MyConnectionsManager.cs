@@ -22,23 +22,6 @@ namespace DbCore.IMBUtils.DataBase
 
 
 
-        public static void SetConnectionStringDefault(ConnectionStringSettingsCollection connStrings)
-        {
-            try
-            {
-                var connectionStringDefault = connStrings[ConnStringNameDefault].ConnectionString;
-
-                ConnectionStringsManager.Instance.SetConnectionStrings(new Dictionary<string, string>
-                {
-                    { ConnStringNameDefault, connectionStringDefault }
-                });
-
-            }
-            catch (Exception ex)
-            {
-                throw new MyException($"Nuk u vendos connectionstring default..Quick Tip:kontrollo nese ekziston nje connectionstring me emrin {ConnStringNameDefault} ne web.config", ex);
-            }
-        }
         private static string GetConnectionNameFromClaims()
         {
             var claims = HttpContext.Current.User.Identity as ClaimsIdentity;

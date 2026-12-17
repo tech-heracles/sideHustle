@@ -89,9 +89,8 @@ namespace PlatinumWeb
 				var webConfig = WebConfigurationManager.OpenWebConfiguration(HostingEnvironment.ApplicationVirtualPath);
 				//lexon seksionin e sesionit
 				var sessionSection = (SessionStateSection)webConfig.GetSection("system.web/sessionState");
-				//vendos ne connectrionString pool gjithe connection stringet 
-				MyConnectionsManager.SetConnectionStringDefault(webConfig.ConnectionStrings.ConnectionStrings);
-				// kompanite dhe lidhjet me databazat e tyre vijne nga licencat ne Firebase (jo me nga T_SERVER_CONNECTIONSTRINGS)
+				// kompanite dhe lidhjet me databazat e tyre vijne VETEM nga licencat ne Firebase: nuk ka connection string ne config.
+				// Lidhja kryesore (pa sesion: nisja, faqja e hyrjes, log-u) = licenca kryesore e ketij serveri (LicencatAvec.Vendos).
 				try
 				{
 					var licencat = LicencatAvec.Merr();
@@ -111,12 +110,20 @@ namespace PlatinumWeb
 
 				//inicializon cache
 				CacheConfiguration.ConfigureCache(sessionSection.Timeout);
-				Configs.SessionCacheExpirationTime = TimeSpan.FromMinutes(clsServerConfiguration.LexoKonfigurimSipasKey<double>(ServerKonfigKey.SESSION_CACHE_TIMEOUT, MyConnectionsManager.ConnStringNameDefault));
+				try
+				{
+					Configs.SessionCacheExpirationTime = TimeSpan.FromMinutes(clsServerConfiguration.LexoKonfigurimSipasKey<double>(ServerKonfigKey.SESSION_CACHE_TIMEOUT, MyConnectionsManager.ConnStringNameDefault));
+				}
+				catch (Exception ex)
+				{
+					// pa licence/databaze ne nisje: koha e sesionit nga Web.config
+					Configs.SessionCacheExpirationTime = TimeSpan.FromMinutes(sessionSection.Timeout.TotalMinutes);
+					ImbLogger.Error(ex, "SESSION_CACHE_TIMEOUT nuk u lexua ne nisje");
+				}
 
 				//regjistron web api
 				WebApiConfig.Register(GlobalConfiguration.Configuration);
-				//regjistron connections per report designerin
-				DefaultReportDesignerContainer.RegisterDataSourceWizardConfigFileConnectionStringsProvider();
+				// Report Designer: wizard-i i burimeve te te dhenave eshte i fikur (Designer.aspx), pa lidhje nga config
 				//regjistron serializuesin qe do perdori raport designeri per datasource-in e raporteve
 				SerializationService.RegisterSerializer(CustomUntypedDataSetSerializer.Name, new CustomUntypedDataSetSerializer());
 				//vendos pathin ku do ruhen layout-et e raporteve qe do krijohen/modifikohen nga raport designeri
@@ -127,11 +134,13 @@ namespace PlatinumWeb
 				ScriptPermissionManager.GlobalInstance = new ScriptPermissionManager(ExecutionMode.Unrestricted);
 				RegisterDevExpressContents();
 				//ruajme ne cache te gjitha komponentet e aplikacionit
-				GlobalCacheManager.MyAppCache.Set("komponentet", colKomponentet.MerriTeGjitha(), TimeSpan.FromDays(30));
+				try { GlobalCacheManager.MyAppCache.Set("komponentet", colKomponentet.MerriTeGjitha(), TimeSpan.FromDays(30)); }
+				catch (Exception ex) { ImbLogger.Error(ex, "Komponentet nuk u lexuan ne nisje (lexohen ne faqen e pare)"); }
 				//meqe aplikacioni po startohet logjikish te gjithe perdoruesit duhet te jene offline
 				GlobalConfiguration.Configuration.EnsureInitialized();
 				Map();
-				clsFunksione.konfiguroNLog(MyConnectionsManager.ConnStringNameDefault);
+				try { clsFunksione.konfiguroNLog(MyConnectionsManager.ConnStringNameDefault); }
+				catch (Exception ex) { ImbLogger.Error(ex, "Nivelet e log-ut nuk u lexuan ne nisje"); }
 			}
 			catch (ConfigurationErrorsException ex)
 			{

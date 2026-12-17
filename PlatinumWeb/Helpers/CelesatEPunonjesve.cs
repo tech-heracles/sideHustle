@@ -23,7 +23,7 @@ namespace PlatinumWeb.Helpers
 
 		public static void RregulloNeSfond(IEnumerable<string> lidhjet)
 		{
-			var fjalekalimi = ConfigurationManager.AppSettings["AvecDbMasterKeyPassword"];
+			var fjalekalimi = DbCore.IMBUtils.Licencimi.SekretetAvec.Lexo("AvecDbMasterKeyPassword");
 			if (string.IsNullOrEmpty(fjalekalimi) || lidhjet == null)
 				return;
 			var lista = new List<string>(lidhjet);

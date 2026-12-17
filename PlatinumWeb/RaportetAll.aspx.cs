@@ -13,6 +13,8 @@ using System.Resources;
 using System.Reflection;
 using System.Configuration;
 using PlatinumWeb.ApplicationUtils.Pages;
+using AlphaWeb.Infrastructure.Data.AdoNet;
+using DbCore.IMBUtils.DataBase;
 
 namespace PlatinumWeb
 {
@@ -127,7 +129,7 @@ namespace PlatinumWeb
 
         private void mbushSqlDataSourceRaportet()
         {
-            SqlDataSourceRaportet.ConnectionString = ConfigurationManager.ConnectionStrings["connStringAlpha"].ConnectionString;
+            SqlDataSourceRaportet.ConnectionString = ConnectionStringsManager.Instance.GetConnectionString(MyConnectionsManager.GetSelectedConNameServer());
             SqlDataSourceRaportet.SelectCommandType = SqlDataSourceCommandType.StoredProcedure;
             SqlDataSourceRaportet.SelectParameters.Clear();
             SqlDataSourceRaportet.SelectCommand = "prc_Titulli_RaportetAll";
@@ -141,7 +143,7 @@ namespace PlatinumWeb
 
         private void mbushSqlDatasource1()
         {
-            SqlDataSource1.ConnectionString = ConfigurationManager.ConnectionStrings["connStringAlpha"].ConnectionString;
+            SqlDataSource1.ConnectionString = ConnectionStringsManager.Instance.GetConnectionString(MyConnectionsManager.GetSelectedConNameServer());
             SqlDataSource1.SelectCommandType = SqlDataSourceCommandType.StoredProcedure;
             SqlDataSource1.SelectParameters.Clear();
             SqlDataSource1.SelectCommand = "prc_RaportetAll_NodeSipasTeDrejtave";
@@ -161,7 +163,7 @@ namespace PlatinumWeb
 
         private void mbushSqlDataSourceModulet()
         {
-            SqlDataSourceModules.ConnectionString = ConfigurationManager.ConnectionStrings["connStringAlpha"].ConnectionString;
+            SqlDataSourceModules.ConnectionString = ConnectionStringsManager.Instance.GetConnectionString(MyConnectionsManager.GetSelectedConNameServer());
             SqlDataSourceModules.SelectCommandType = SqlDataSourceCommandType.StoredProcedure;
             SqlDataSourceModules.SelectParameters.Clear();
             SqlDataSourceModules.SelectCommand = "prc_T_MODULI_merrGjitheModuleteRaporteve";

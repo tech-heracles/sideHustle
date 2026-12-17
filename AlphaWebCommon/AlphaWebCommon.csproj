@@ -89,6 +89,7 @@
     <Compile Include="DataBase\MyConnectionsManager.cs" />
     <Compile Include="Licencimi\IntegrimiManager.cs" />
     <Compile Include="Licencimi\LicencatAvec.cs" />
+    <Compile Include="Licencimi\SekretetAvec.cs" />
     <Compile Include="Exceptions\MyException.cs" />
     <Compile Include="Exceptions\mySessionNewException.cs" />
     <Compile Include="Exceptions\MyWarnException.cs" />

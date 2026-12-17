@@ -6,7 +6,7 @@
     2. krahason me versionin e instaluar (<sajti>\bin\avec-release.json); nese eshte i njejte, del
     3. shkarkon zip-in ne <workDir>\shkarkime, kontrollon madhesine dhe SHA256
     4. e hap ne <prind>\<sajti>-new-<versioni> dhe kontrollon qe eshte pakete e plote e kompiluar
-    5. kopjon aty konfigurimet e serverit (connectionStrings/machineKey/avecLicense.config; Web.config mbetet ai i paketes)
+    5. kopjon aty konfigurimet e serverit (machineKey/avecLicense.config; Web.config mbetet ai i paketes; pa connectionStrings.config)
     6. app_offline.htm ne sajtin aktual, ndal app pool-in
     7. leviz dosjet e klientit (Arkiva, CUSTOMREPORTS, Import, log, App_Data, ...) ne sajtin e ri: skedaret qe i ka
        paketa mbeten te paketes, cdo gje tjeter e klientit kalon (levizje, jo kopje: e menjehershme)
@@ -48,7 +48,7 @@ $sajti     = (Opt 'sajti' 'C:\Sites\AlphaWeb').TrimEnd('\')
 $appPool   = Opt 'appPool' 'AlphaWebPool'
 $urlTest   = Opt 'urlKontrolli' 'http://localhost/Prezantohu.aspx'
 $mbaj      = [int](Opt 'mbajVersioneTeVjetra' 2)
-$konfigs   = @(Opt 'konfigurimet' @('connectionStrings.config', 'machineKey.config', 'avecLicense.config'))
+$konfigs   = @(Opt 'konfigurimet' @('machineKey.config', 'avecLicense.config'))
 $dosjet    = @(Opt 'dosjetEKlientit' @('Arkiva', 'CUSTOMREPORTS', 'Import', 'log', 'App_Data', 'UploadFiles', 'AlphaWebExport'))
 $pastroTmp = [bool](Opt 'pastroTempAspNet' $true)
 $prindi    = Split-Path $sajti -Parent
@@ -270,7 +270,7 @@ try {
         if (@(Get-Refuzuar | Where-Object { $_.versioni -eq $v }).Count) { Write-Log "Versioni $v eshte refuzuar me pare ($refuzuarPath); nuk instalohet (perdor -Detyro)"; return }
         if ($m.automatik -eq $false -and -not [Environment]::UserInteractive) { Write-Log "Versioni $v kerkon instalim me dore (automatik=false): $($m.shenime)"; return }
     }
-    foreach ($k in $konfigs) { if ($k -eq 'connectionStrings.config' -and -not (Test-Path -LiteralPath (Join-Path $sajti $k))) { throw "Mungon $sajti\${k}: sajti aktual nuk duket instalim i plote" } }
+    if (-not (Test-Path -LiteralPath (Join-Path $sajti 'avecLicense.config'))) { throw "Mungon $sajti\avecLicense.config: sajti aktual nuk duket instalim i plote" }
 
     # shkarkimi dhe kontrolli
     $zip = Join-Path $shkDir (Split-Path $m.zip -Leaf)
@@ -298,6 +298,13 @@ try {
     foreach ($k in $konfigs) {
         $s = Join-Path $sajti $k
         if (Test-Path -LiteralPath $s) { Copy-Item -LiteralPath $s -Destination (Join-Path $iRi $k) -Force }
+    }
+    # lidhjet me databazat vijne vetem nga Firebase: connectionStrings.config i vjeter nuk kopjohet ne sajtin e ri
+    # kur Web.config i paketes nuk e lexon me
+    $csRi = Join-Path $iRi 'connectionStrings.config'
+    if ((Test-Path -LiteralPath $csRi) -and -not (Select-String -LiteralPath (Join-Path $iRi 'Web.config') -SimpleMatch 'configSource="connectionStrings.config"' -Quiet)) {
+        Remove-Item -LiteralPath $csRi -Force
+        Write-Log '  connectionStrings.config nuk kopjohet (lidhjet vijne nga Firebase)'
     }
     Write-Log "Paketa $v gati ne $iRi; nderrimi i sajtit"
 
