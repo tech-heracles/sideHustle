@@ -354,7 +354,7 @@ function vendosArt(result) {
             resetRreshtKorent(idRreshti);
             return;
         }
-        // u komnetua sepse u kerkua qe te beheshin veprime edhe me artikuj pa serial, pika ALPHAWEB-2271
+        // u komnetua sepse u kerkua qe te beheshin veprime edhe me artikuj pa serial, pika AVEC-2271
 
 
         if (analitike == 2) {

@@ -7,7 +7,7 @@ using System.Threading;
 using System.Web;
 using System.Web.SessionState;
 using System.Web.UI.WebControls;
-using AlphaWeb.Core.SharedKernel;
+using Avec.Core.SharedKernel;
 using DbCore;
 using DbCore.DbAdmin;
 using DbCore.DbArkaBanka;
@@ -1473,7 +1473,7 @@ namespace PlatinumWeb
 			DataTable dt = null;
 			try
 			{
-				string pathDir = HttpContext.Current.Server.MapPath(null) + @"\AlphaWebExport\";
+				string pathDir = HttpContext.Current.Server.MapPath(null) + @"\AvecExport\";
 				DirectoryExtension.CreateDirIfNotExists(pathDir);
 				filePathToOpen = pathDir + emerFile + "_" + DateTime.Now.ToString("ddMMyyyyHHmm") + ".xlsx";
 				FileStream stream = new FileStream(filePathToOpen, FileMode.OpenOrCreate);

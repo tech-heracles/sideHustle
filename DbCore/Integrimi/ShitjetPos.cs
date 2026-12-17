@@ -9,7 +9,7 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading;
 using System.Web;
-using AlphaWeb.Infrastructure.Data.AdoNet;
+using Avec.Infrastructure.Data.AdoNet;
 using DbCore.DbAdmin;
 using DbCore.DbArkaBanka;
 using DbCore.DbAsete;

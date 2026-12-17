@@ -1,5 +1,5 @@
-﻿using AlphaWeb.Core.Interfaces.Data;
-using AlphaWeb.Infrastructure.Data.AdoNet;
+﻿using Avec.Core.Interfaces.Data;
+using Avec.Infrastructure.Data.AdoNet;
 using System;
 using System.Collections.Generic;
 using System.Linq;

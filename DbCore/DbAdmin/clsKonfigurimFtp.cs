@@ -2,7 +2,7 @@
 using DbCore.IMBUtils.Logging;
 using System;
 using System.Data;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 
 namespace DbCore.DbAdmin
 {
@@ -14,7 +14,7 @@ namespace DbCore.DbAdmin
 
     {
         #region Atributet
-        private static string celesi = "[ImbAlphaWeb876*]";
+        private static string celesi = "[ImbAvec876*]";
         private int idKonfigurimFtp;
         private string kodi;
         private string hostName;

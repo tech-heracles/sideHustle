@@ -5,7 +5,7 @@ using DevExpress.Web;
 using System.Data;
 using System.Globalization;
 using System.Resources;
-using AlphaWebCommon.WebUtils.ASPxControlExtensions;
+using AvecCommon.WebUtils.ASPxControlExtensions;
 using DbCore.DbRegjistrim;
 using DbCore;
 using DbCore.DbShare;

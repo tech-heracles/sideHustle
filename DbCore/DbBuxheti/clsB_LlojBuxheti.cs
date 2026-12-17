@@ -4,8 +4,8 @@ using DbCore.IMBUtils.Messages;
 using DbCore.IMBUtils.Validation;
 using System;
 using System.Data;
-using AlphaWeb.Core.Interfaces.Data;
-using AlphaWeb.Core.Interfaces.Localization;
+using Avec.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Localization;
 
 namespace DbCore.DbBuxheti
 {

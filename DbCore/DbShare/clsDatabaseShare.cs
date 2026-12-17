@@ -6,7 +6,7 @@ using System.IO;
 using System.Data.SqlClient;
 using DbCore.IMBUtils.Logging;
 using System.Linq;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.IMBUtils.Messages;
 using DbCore.IMBUtils.Cache;
 

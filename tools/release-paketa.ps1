@@ -4,7 +4,7 @@
 #   1. publish i PlatinumWeb (Release, _WPPCopyWebApplication) ne <Dalja>\stage\publish
 #   2. shton skedaret qe jane ne git por qe csproj nuk i ka si "Content" (css, imazhe, tema jQuery, ...) dhe
 #      Microsoft.SqlServer.Types.dll (ne PC-ne e zhvillimit vjen nga GAC, ne serverin e klientit jo domosdo)
-#   3. aspnet_compiler -v / -p <publish> <Dalja>\AlphaWeb   (pa -u: edhe markup-i i .aspx kompilohet; .aspx mbeten
+#   3. aspnet_compiler -v / -p <publish> <Dalja>\Avec   (pa -u: edhe markup-i i .aspx kompilohet; .aspx mbeten
 #      vetem si shenja. Pasoje: ne kete sajt nuk mund te ndryshohet/shtohet nje .aspx vec e vec - cdo perditesim behet
 #      me paketen e plote. Me -Perditesueshem perdoret -u: .aspx mbeten te plota dhe kompilohen ne serverin e klientit
 #      ne hapjen e pare te seciles faqe, pra fitimi eshte me i vogel.)
@@ -31,7 +31,7 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 $web = Join-Path $repo 'PlatinumWeb'
 $stage = Join-Path $Dalja 'stage\publish'
-$sajti = Join-Path $Dalja 'AlphaWeb'
+$sajti = Join-Path $Dalja 'Avec'
 $compiler = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\aspnet_compiler.exe'
 foreach ($d in $stage, $sajti) {
     if (Test-Path $d) { throw "$d ekziston: zgjidh nje dosje -Dalja te re (skripti nuk fshin asgje)" }
@@ -95,7 +95,7 @@ if ($LASTEXITCODE -ne 0) { throw "aspnet_compiler deshtoi ($LASTEXITCODE)" }
 ) | Set-Content (Join-Path $Dalja 'VERSION.txt') -Encoding utf8
 if (-not $PaZip) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $zip = Join-Path $Dalja "AlphaWeb-$versioni.zip"
+    $zip = Join-Path $Dalja "Avec-$versioni.zip"
     [IO.Compression.ZipFile]::CreateFromDirectory($sajti, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
     "   $zip ({0:N0} MB)" -f ((Get-Item $zip).Length / 1MB)
 }

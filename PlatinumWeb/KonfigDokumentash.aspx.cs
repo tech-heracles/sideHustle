@@ -173,7 +173,7 @@ namespace PlatinumWeb
         {
             gvKonfigAmbjentesh.KonfiguroComboMeItems("Lloji", () => new ListEditItemCollection()
             {
-                new ListEditItem("AlphaWeb",1),
+                new ListEditItem("Avec",1),
                 new ListEditItem("AlphaMobile", 2),
                 new ListEditItem("Te dyja", 3)
             });

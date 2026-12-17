@@ -1,6 +1,6 @@
 # Enkripton me DPAPI te makines sekretet e avecLicense.config (AvecInstallationKey, AvecDbMasterKeyPassword), qe nje
 # kopje e skedarit (backup, zip, email) te mos i nxjerre. Vlera behet "dpapi:<base64>" dhe hapet vetem ne kete server
-# (AlphaWebCommon/Licencimi/SekretetAvec.cs). Ekzekutohet NE SERVERIN E KLIENTIT (jo ne PC-ne e zhvillimit per paketen
+# (AvecCommon/Licencimi/SekretetAvec.cs). Ekzekutohet NE SERVERIN E KLIENTIT (jo ne PC-ne e zhvillimit per paketen
 # e tij), pas instalimit dhe pas cdo ndryshimi te celesit (rotate-avec-key.ps1). Mund te ekzekutohet disa here.
 #   .\tools\enkripto-sekretet.ps1 -Rruga C:\Sites\AVEC\avecLicense.config
 param(

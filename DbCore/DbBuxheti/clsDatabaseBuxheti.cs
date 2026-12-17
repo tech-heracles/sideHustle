@@ -1,7 +1,7 @@
 ﻿using DbCore.IMBUtils.DataBase;
 using System.Data;
 using System;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.IMBUtils.Messages;
 using DbCore.IMBUtils.Logging;
 using Newtonsoft.Json;

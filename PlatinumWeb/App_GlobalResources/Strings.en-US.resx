@@ -10394,7 +10394,7 @@ Në rastë reklamimi për Artikujt e blerë nga ju, ju lutemi drejtohuni personi
   <data name="lblRaportPrice" xml:space="preserve">
     <value>Price</value>
   </data>
-  <data name="lblRaportPrintuarAlphaWeb" xml:space="preserve">
+  <data name="lblRaportPrintuarAvec" xml:space="preserve">
     <value>Printuar nga AVEC Web_Eng</value>
   </data>
   <data name="lblRaportPurchaseInvoice" xml:space="preserve">

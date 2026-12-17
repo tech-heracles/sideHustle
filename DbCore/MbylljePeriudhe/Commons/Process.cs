@@ -1,10 +1,10 @@
-﻿using AlphaWeb.Core.Messages;
+﻿using Avec.Core.Messages;
 using DbCore.IMBUtils.DataBase;
 using System;
 using System.Collections.Generic;
 using NLog;
-using AlphaWeb.Core.Interfaces;
-using AlphaWeb.Core.Interfaces.Localization;
+using Avec.Core.Interfaces;
+using Avec.Core.Interfaces.Localization;
 using DbCore.MbylljePeriudhe.Interfaces;
 
 namespace DbCore.MbylljePeriudhe

@@ -22,7 +22,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 1; /*z-index: 0; ALPHAWEB-558*/
+  z-index: 1; /*z-index: 0; AVEC-558*/
 }
 
 .mm-menu {

@@ -18,7 +18,7 @@ using DbCore.DbArkaBanka;
 using DbCore.IMBUtils.Extensions;
 using System.Net.Http;
 using System.IO;
-using AlphaWeb.Core.Interfaces.Localization;
+using Avec.Core.Interfaces.Localization;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using DbCore.DbInventari;

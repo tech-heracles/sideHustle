@@ -17,8 +17,8 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using AlphaWeb.Core.Interfaces.Localization;
-using AlphaWebCommon.TreeStructure;
+using Avec.Core.Interfaces.Localization;
+using AvecCommon.TreeStructure;
 namespace DbCore.DbBuxheti
 {
     public class ClsBValidimBuxheti

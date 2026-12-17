@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Data;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.IMBUtils.DataBase;
 using DbCore.IMBUtils.Logging;
 

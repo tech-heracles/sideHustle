@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Data;
 using System.Web.SessionState;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using CacheLayer;
 using DbCore.IMBUtils.Cache;
 

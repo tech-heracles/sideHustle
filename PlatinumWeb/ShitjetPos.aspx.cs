@@ -5,7 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Web;
-using AlphaWeb.Infrastructure.Data.AdoNet;
+using Avec.Infrastructure.Data.AdoNet;
 using DbCore.IMBUtils.DataBase;
 using DbCore.IMBUtils.Licencimi;
 

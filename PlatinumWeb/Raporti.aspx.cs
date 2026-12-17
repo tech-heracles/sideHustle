@@ -517,7 +517,7 @@ namespace PlatinumWeb
 
 		private void exportVeprimtariaDitore()
 		{
-			string pathDir = HttpContext.Current.Server.MapPath(null) + @"\AlphaWebExport\";
+			string pathDir = HttpContext.Current.Server.MapPath(null) + @"\AvecExport\";
 			VeprimtariaDitoreExporter exporter = new VeprimtariaDitoreExporter(((DataSet)GetReport().DataSource).Tables[0], pathDir, mySessionObjects.merrIdNdermarrjeSesioni(Session), rm, ci);
 			clsMesazh mesazh = exporter.Eksporto();
 			clsMenuInfo.ShtoMesazh(MenuInfo, mesazh, pnlMesazhi);
@@ -527,7 +527,7 @@ namespace PlatinumWeb
 		{
 			try
 			{
-				string pathDir = HttpContext.Current.Server.MapPath(null) + @"\AlphaWebExport\";
+				string pathDir = HttpContext.Current.Server.MapPath(null) + @"\AvecExport\";
 				DirectoryExtension.CreateDirIfNotExists(pathDir);
 				string username = DbCore.mySessionObjects.ktheEmerPerdorues(Session);
 				string filePathToWrite = pathDir + "QK" + "_" + username + "_" + DateTime.Now.ToString("ddMMyyyyHHmm");
@@ -8098,9 +8098,9 @@ namespace PlatinumWeb
 					break;
 				default:
 					if (Convert.ToBoolean(hfState.Get("oldViewer")))
-						AlphaWebReports.raporteUtil.HapRaportDetails(source, e, (XtraReport)GetReport(), reportViewer2);
+						AvecReports.raporteUtil.HapRaportDetails(source, e, (XtraReport)GetReport(), reportViewer2);
 					else
-						AlphaWebReports.raporteUtil.HapRaportDetails(source, e, (XtraReport)GetReport(), reportViewer);
+						AvecReports.raporteUtil.HapRaportDetails(source, e, (XtraReport)GetReport(), reportViewer);
 					break;
 			}
 		}

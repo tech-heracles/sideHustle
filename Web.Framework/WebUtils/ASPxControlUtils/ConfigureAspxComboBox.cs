@@ -918,7 +918,7 @@ namespace PlatinumWeb.ApplicationUtils.ASPxControlUtils
 
         public static void mbushLlojiCombo(ASPxComboBox combo)
         {
-            combo.Items.Add("AlphaWeb", 1);
+            combo.Items.Add("Avec", 1);
             combo.Items.Add("AlphaMobile", 2);
             combo.Items.Add("Te dyja", 3);
         }

@@ -8,7 +8,7 @@ namespace PlatinumWeb
 {
     /// <summary>
     /// Gjendja e integrimit me Avec Manager (te dhenat baze ne Firebase) per ndermarrjen ku ka hyre perdoruesi, dhe sync i plote me
-    /// kerkese. Lidhja konfigurohet ne Manager (Data Source); kjo faqe vetem e tregon. Shiko IntegrimiManager ne AlphaWebCommon.
+    /// kerkese. Lidhja konfigurohet ne Manager (Data Source); kjo faqe vetem e tregon. Shiko IntegrimiManager ne AvecCommon.
     /// </summary>
     public partial class IntegrimiAvecManager : System.Web.UI.Page
     {

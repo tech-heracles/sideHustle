@@ -1,5 +1,5 @@
 /*
-  DRAFT 23 (2026-12-05): shitjet e AVEC POS ne AVEC Accounting (docs/shitjet-pos.md, agjenti AlphaWebCommon/Integrimi/ShitjetPos.cs).
+  DRAFT 23 (2026-12-05): shitjet e AVEC POS ne AVEC Accounting (docs/shitjet-pos.md, agjenti AvecCommon/Integrimi/ShitjetPos.cs).
   - T_POS_SHITJE: radha, nje rresht per (kompani POS, dokument, ndermarrje target). Statuset: 0 ne pritje, 1 regjistruar,
     2 me gabim, 3 e anashkaluar, 4 pret mbylljen e dites (permbledhese ditore).
   - T_POS_SHITJE_KURSORI: kursori i terheqjes nga avecSales per kompani POS (ruhet ne te njejtin transaksion me radhen).

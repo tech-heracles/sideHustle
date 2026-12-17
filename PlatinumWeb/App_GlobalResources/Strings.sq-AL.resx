@@ -6787,7 +6787,7 @@ financa@albmail.com</value>
   <data name="lblRaportPrice" xml:space="preserve">
     <value>Price</value>
   </data>
-  <data name="lblRaportPrintuarAlphaWeb" xml:space="preserve">
+  <data name="lblRaportPrintuarAvec" xml:space="preserve">
     <value>Printuar nga AVEC Accounting</value>
   </data>
   <data name="lblRaportPurchaseInvoice" xml:space="preserve">

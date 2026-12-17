@@ -197,13 +197,13 @@
     <Compile Include="WebUtils\Pages\PageExtensions.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\AlphaWeb.Core\AlphaWeb.Core.csproj">
+    <ProjectReference Include="..\Avec.Core\Avec.Core.csproj">
       <Project>{33651fc1-c3f6-4fc3-8c7a-2b50bd966537}</Project>
-      <Name>AlphaWeb.Core</Name>
+      <Name>Avec.Core</Name>
     </ProjectReference>
-    <ProjectReference Include="..\AlphaWebCommon\AlphaWebCommon.csproj">
+    <ProjectReference Include="..\AvecCommon\AvecCommon.csproj">
       <Project>{1c0b2f20-ca7a-4b26-9cca-bd6a32660988}</Project>
-      <Name>AlphaWebCommon</Name>
+      <Name>AvecCommon</Name>
     </ProjectReference>
     <ProjectReference Include="..\CacheLayer\CacheLayer.csproj">
       <Project>{771f7c02-cc33-4955-b406-9e03dd7bc268}</Project>

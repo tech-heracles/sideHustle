@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Data;
 using System.Linq;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.IMBUtils.DataBase;
 using DbCore.DbAdmin;
 using DbCore.IMBUtils.Logging;

@@ -26,8 +26,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
      <!-- DevExtreme themes -->
     <link rel="stylesheet" type="text/css" href="Content/dx.common.css" />
-    <link rel="stylesheet" type="text/css" href="Content/dx.generic.alphaweb-compact.css" />
-    <link href="AlphaWeb.css" type="text/css" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="Content/dx.generic.avec-compact.css" />
+    <link href="Avec.css" type="text/css" rel="stylesheet" />
 
     <!-- A DevExtreme library -->
     <script src="DX.ashx?jsfileset=~/js/jquery-1.11.3.min.js;~/js/noty/jquery.noty.packaged.imb.js;~/js/noty/bootstrap.js;~/js/noty/relax.js;~/js/noty.defaults.js;~/js/jquery-ui-1.10.2.custom.min.js;~/js/ui.multiselect.js;~/bootstrap-3.3.6-dist/js/bootstrap.min.js;~/js/jqGrid445/grid.locale-en.js;~/js/jqGrid445/jquery.jqGrid.min.js;~/js/jquery.ui.datepicker-sq.js;~/js/myMesazh-IMB.2.1.js;~/js/myButtonClickLupa-IMB.2.1.js;~/js/myFaqeCelje-IMB.2.1.js;~/js/jquery.blockUI.js;~/js/Utils-IMB.2.1.js;~/JsGlobal.js;~/js/myCookies-IMB.2.1.js;~/js/customCombobox.js;~/js/myJQGrid-IMB.2.1.js;~/Scripts/dx.viz-web.js;~/js/myDxTreeList.js;~/js/aspx.js/ShtoModifiko_Grup_Perdoruesish.aspx-IMB.2.1.js&v78"

@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Resources;
 using System.Threading;
 using System.Web.UI;
-using AlphaWeb.Core.Logging;
+using Avec.Core.Logging;
 using CacheLayer;
 using DbCore;
 using DbCore.DbAdmin;
@@ -17,7 +17,7 @@ namespace PlatinumWeb.ApplicationUtils.Pages
 {
     public class MyPageBase : Page, IMyPage
     {
-        public IAlphaWebLogger Logger { get; set; }
+        public IAvecLogger Logger { get; set; }
 
         public const string IdentifikuesFaqjeKeyJS = "CurrentPageId";
         public const string ViewStatePageId = "myPageId";

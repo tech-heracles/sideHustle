@@ -5,7 +5,7 @@ using System.Data;
 using System.IO;
 using System.Web;
 using System.Web.UI.HtmlControls;
-using AlphaWeb.Core.SharedKernel;
+using Avec.Core.SharedKernel;
 using DbCore;
 using DbCore.DbAdmin;
 using DbCore.DbImporte;

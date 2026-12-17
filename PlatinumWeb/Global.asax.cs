@@ -13,14 +13,14 @@ using System.Web.Hosting;
 using System.Web.Http;
 using System.Web.Routing;
 using System.Web.SessionState;
-using AlphaWeb.Core.Common;
-using AlphaWeb.Core.Configuration;
-using AlphaWeb.Core.Infrastructure;
-using AlphaWeb.Core.Interfaces.Infrastructure;
-using AlphaWeb.Core.Logging;
-using AlphaWeb.Infrastructure.Data.AdoNet;
-using AlphaWeb.Infrastructure.Logging;
-using AlphaWebReports;
+using Avec.Core.Common;
+using Avec.Core.Configuration;
+using Avec.Core.Infrastructure;
+using Avec.Core.Interfaces.Infrastructure;
+using Avec.Core.Logging;
+using Avec.Infrastructure.Data.AdoNet;
+using Avec.Infrastructure.Logging;
+using AvecReports;
 using Autofac;
 using Autofac.Integration.Web;
 using AutoMapper;
@@ -73,8 +73,8 @@ namespace PlatinumWeb
 		{
 
 			var engine = EngineContext.Create();
-			var alphaWebConfig = ConfigurationManager.GetSection("AlphaWebConfig") as AlphaWebConfig;
-			engine.Initialize(alphaWebConfig, new RequestLifetimeScopeManager());
+			var avecConfig = ConfigurationManager.GetSection("AvecConfig") as AvecConfig;
+			engine.Initialize(avecConfig, new RequestLifetimeScopeManager());
 			_containerProvider = new ContainerProvider(engine.ContainerManager.Container);
 
 			//TODO GETSON zevendesoje me ApplicationCache
@@ -129,7 +129,7 @@ namespace PlatinumWeb
 				//vendos pathin ku do ruhen layout-et e raporteve qe do krijohen/modifikohen nga raport designeri
 				clsReportDesigner.InitializeCustomReportsPath(Server.MapPath("CUSTOMREPORTS"));
 				//vendos pathin ku do ruhen folderi arkiva per fotot.
-				AlphaWebReports.raporteUtil.InitializeArkivaPath(Server.MapPath("Arkiva"));
+				AvecReports.raporteUtil.InitializeArkivaPath(Server.MapPath("Arkiva"));
 				//Versioni i ri i devexpress ka by default Deny perdorimin e scripteve
 				ScriptPermissionManager.GlobalInstance = new ScriptPermissionManager(ExecutionMode.Unrestricted);
 				RegisterDevExpressContents();

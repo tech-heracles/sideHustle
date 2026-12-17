@@ -4,7 +4,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
 using System.Resources;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.DbAdmin;
 using DbCore.IMBUtils.DataBase;
 using DbCore.IMBUtils.Logging;

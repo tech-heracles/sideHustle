@@ -243,6 +243,6 @@ function MbylljePeriudhe() {
 $(window).on("load", function () {
     DevExpress.localization.locale(Utils.getApplicationLanguageId() == 0 ? "al" : "en");
     if (screen.width <= 1366 || screen.width <= 768)
-        DevExpress.ui.themes.current("generic.alphaweb.compact");
+        DevExpress.ui.themes.current("generic.avec.compact");
     new MbylljePeriudhe().init();
 });

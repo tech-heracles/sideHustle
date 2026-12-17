@@ -29,7 +29,7 @@ Everything referred to here is in this repository:
    - Check: the old keys show as deleted in the Google Cloud console; login on the local site still works.
 2. **Build the release** from a clean checkout of `main`:
    `MSBuild.exe PlatinumWeb.sln -p:Configuration=Release -m`. It must finish with 0 errors.
-3. **Prepare the site package**: copy `C:\Sites\AlphaWeb` (the local site, already on this build) to a USB drive or
+3. **Prepare the site package**: copy `C:\Sites\Avec` (the local site, already on this build) to a USB drive or
    share, **without** `log\`, `App_Data\`, `Arkiva\`, `CUSTOMREPORTS\`, `Import\`,
    `avecLicense.config` and `machineKey.config` (there is no `connectionStrings.config` any more: every database
    connection comes only from the licence in Firebase). Those are server-specific or hold the client's own files (photo
@@ -105,7 +105,7 @@ Do this on a test server or a second database on their server, **not** on the li
 
 ## 5. Deploy the site
 
-The package (`AlphaWeb-release-<date>.zip`, built with `tools\release-paketa.ps1`) is **precompiled**: every page,
+The package (`Avec-release-<date>.zip`, built with `tools\release-paketa.ps1`) is **precompiled**: every page,
 control, theme and `Global.asax` is already compiled into `bin\App_*.dll`, the `.aspx` files are only markers
 (`PrecompiledApp.config`, `updatable="false"`). The server compiles nothing: the first request after the start only
 loads the DLLs (~30 s once on a new server, ~8 s after later restarts), then each page opens in 1–5 s the first time.
@@ -115,11 +115,11 @@ Consequences: (a) the package must be installed **whole** into an empty folder, 
 install, later versions can install themselves from the online release bucket (section 10).
 
 1. Stop the app pool.
-2. Rename the current site folder (e.g. `AlphaWeb` → `AlphaWeb-old-<date>`): it is the backup and the way back.
-3. Extract the zip so that its `AlphaWeb` folder becomes the site folder (same path as before, so IIS needs no change).
+2. Rename the current site folder (e.g. `Avec` → `Avec-old-<date>`): it is the backup and the way back.
+3. Extract the zip so that its `Avec` folder becomes the site folder (same path as before, so IIS needs no change).
 4. From the old folder copy into the new one: `machineKey.config`, `avecLicense.config` (with the production settings from step 4.3),
    and the folders `Arkiva`, `CUSTOMREPORTS`, `Import`, `log`, `App_Data`,
-   `UploadFiles`, `AlphaWebExport`. If the site has no `avecLicense.config` yet, create it from
+   `UploadFiles`, `AvecExport`. If the site has no `avecLicense.config` yet, create it from
    `avecLicense.example.config` with the installation id/key from step 1.4 and the production settings from step 4.3.
    Keep the package's `Web.config`: the server's own settings live in `avecLicense.config` (step 4.3).
    Do **not** copy `connectionStrings.config`: the database connection comes only from the licence in Firebase
@@ -133,9 +133,13 @@ install, later versions can install themselves from the online release bucket (s
    `root\*` if this server runs only AVEC). Otherwise ASP.NET can keep serving the old theme (seen in testing: a
    stylesheet of the old version was still linked and gave 404).
 6. App pool: 64-bit (32-bit applications **off**). Run `tools\iis-keep-warm.ps1` as administrator (pool name in
-   the script is `AlphaWebPool`; change it if theirs differs): idle timeout 0, AlwaysRunning, recycle at 03:00.
+   the script is `AvecPool`; change it if theirs differs): idle timeout 0, AlwaysRunning, recycle at 03:00.
 7. Start the app pool and open the login page once (~30 s the very first time). Way back if anything is wrong:
    stop the pool, rename the folders back, start the pool.
+8. A server installed before 2026-12-17 still has the old site folder / IIS site / app pool names. Once it runs this
+   version, run as administrator `tools\iis-riemerto-sajtin.ps1 -DosjaVjeter <old folder> -PoolVjeter <old pool>`
+   (moves it to `C:\Sites\Avec`, site `Avec`, pool `AvecPool` and grants the new pool identity the folder rights),
+   then update `sajti`/`appPool` in the online updater's `config.json`.
 
 For a site installed from source instead of the package (the development server), run
 `tools\precompile-sajtin.ps1 -Rruga <site folder>` after every update of `bin` or `Web.config`
@@ -267,7 +271,7 @@ Cloud Storage bucket and a small scheduled script on each client server download
 | What | Where / when |
 |---|---|
 | Bucket | `gs://avec-release-poss-66570` (europe-west1, Standard, private; separate from the backup bucket) |
-| Packages | `releases/<version>/AlphaWeb-<version>.zip` + `release.json` (version, commit, SHA256, size, notes); never overwritten |
+| Packages | `releases/<version>/Avec-<version>.zip` + `release.json` (version, commit, SHA256, size, notes); never overwritten |
 | Current version per channel | `kanalet/stable.json` (all clients), `kanalet/test.json` (only servers set to `"kanali": "test"`) |
 | Version | `yyyy.MM.dd.HHmm-<commit>`, written into the package as `bin\avec-release.json` |
 | Client access | service account `avec-release-reader` (Storage Object Viewer on that bucket only), **one key per client** |
@@ -301,7 +305,7 @@ installed by running `perditeso-avec.ps1` by hand after the scripts.
 2. The site must already be installed from a package (section 5), so its `avecLicense.config` and `machineKey.config` exist.
 3. On the client server, PowerShell **as administrator**, in the copied `release-online` folder:
    ```powershell
-   .\install-perditesimi.ps1 -KeyFile .\release-reader-<Client>.json -Sajti C:\Sites\AlphaWeb -AppPool AlphaWebPool -UrlKontrolli http://localhost/Prezantohu.aspx
+   .\install-perditesimi.ps1 -KeyFile .\release-reader-<Client>.json -Sajti C:\Sites\Avec -AppPool AvecPool -UrlKontrolli http://localhost/Prezantohu.aspx
    ```
    It ends by printing the installed and the available version; it fails if the key or bucket is wrong.
    `-UrlKontrolli` must open the login page on the server itself (use the site's real port/host name).
@@ -312,15 +316,15 @@ installed by running `perditeso-avec.ps1` by hand after the scripts.
 
 `perditeso-avec.ps1` (nightly, or by hand as administrator):
 1. reads `kanalet/<channel>.json`; same version as `bin\avec-release.json` of the site: nothing to do;
-2. downloads the zip, checks size and SHA256, extracts it next to the site as `AlphaWeb-new-<version>` and checks it
+2. downloads the zip, checks size and SHA256, extracts it next to the site as `Avec-new-<version>` and checks it
    is a complete precompiled package of that version;
 3. copies `machineKey.config`, `avecLicense.config` from the site into it (an old `connectionStrings.config` is no
    longer carried over); the package's
    `Web.config` is used (the server's own settings live in `avecLicense.config`, section 4.3);
 4. puts `app_offline.htm` in the site, stops the app pool, **moves** (not copies, so it is instant) the client's folders
-   `Arkiva`, `CUSTOMREPORTS`, `Import`, `log`, `App_Data`, `UploadFiles`, `AlphaWebExport` into the new folder: a file the
+   `Arkiva`, `CUSTOMREPORTS`, `Import`, `log`, `App_Data`, `UploadFiles`, `AvecExport` into the new folder: a file the
    package also has stays the package's (e.g. `App_Data\MenuItems.xml`), everything else of the client moves;
-5. renames `AlphaWeb` → `AlphaWeb-old-<old version>-<time>` and the new folder → `AlphaWeb` (IIS keeps the same path),
+5. renames `Avec` → `Avec-old-<old version>-<time>` and the new folder → `Avec` (IIS keeps the same path),
    deletes `Temporary ASP.NET Files\root\*`, starts the pool and opens `urlKontrolli` (up to 3 minutes);
 6. if the page does not open with 200: stops the pool, puts the old folder and the client's folders back, starts the
    pool, writes event 2001 and adds the version to `versione-te-refuzuara.json` so it is not tried again every night
@@ -328,7 +332,7 @@ installed by running `perditeso-avec.ps1` by hand after the scripts.
 7. keeps the last 2 old folders (`mbajVersioneTeVjetra`), they hold no client data any more.
 
 Users see the "po perditesohet" page for about a minute. Other switches: `-VetemKontrollo` (only shows the versions),
-`-Detyro` (installs even a refused or `-Manual` version), `-Rikthe` (back to the newest `AlphaWeb-old-*` folder now;
+`-Detyro` (installs even a refused or `-Manual` version), `-Rikthe` (back to the newest `Avec-old-*` folder now;
 the current version is marked refused). `"versioniFiks": "<version>"` in `config.json` keeps a client on one version
 (it installs that version, even if older, and ignores the channel) until it is emptied again.
 

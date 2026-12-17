@@ -13,8 +13,8 @@
         <meta name="viewport" content="width=device-width,initial-scale=1.0" />
     <!-- DevExtreme themes -->
     <link rel="stylesheet" type="text/css" href="Content/dx.common.css" />
-    <link rel="stylesheet" type="text/css" href="Content/dx.generic.alphaweb-compact.css" />
-    <link href="AlphaWeb.css" type="text/css" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="Content/dx.generic.avec-compact.css" />
+    <link href="Avec.css" type="text/css" rel="stylesheet" />
 
     <!-- A DevExtreme library -->
 

@@ -2,7 +2,7 @@
 using DevExpress.Web;
 using Newtonsoft.Json;
 
-namespace AlphaWebCommon.WebUtils.ASPxControlExtensions
+namespace AvecCommon.WebUtils.ASPxControlExtensions
 {
     public static class ASPxHiddenFieldExtensions
     {

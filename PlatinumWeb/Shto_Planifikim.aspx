@@ -29,13 +29,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head id="Head1" runat="server">
     <title>AVEC Accounting</title>
-     <link href="AlphaWeb.css" type="text/css" rel="stylesheet" />
+     <link href="Avec.css" type="text/css" rel="stylesheet" />
      <link href="bootstrap-3.3.6-dist/css/bootstrap-iso.css" rel="stylesheet" />
      <!-- DevExtreme themes -->
 	 <meta name="viewport" content="width=device-width,initial-scale=1.0" />
      <link rel="stylesheet" type="text/css" href="Content/dx.common.css" />
-     <link rel="stylesheet" type="text/css" href="Content/dx.generic.alphaweb-compact.css" />
-     <link href="AlphaWeb.css" type="text/css" rel="stylesheet" />  
+     <link rel="stylesheet" type="text/css" href="Content/dx.generic.avec-compact.css" />
+     <link href="Avec.css" type="text/css" rel="stylesheet" />  
     
      <link href="js/css/le-frog/jquery-ui.css" rel="stylesheet" type="text/css" runat="server" id="themeJQuery" />
     

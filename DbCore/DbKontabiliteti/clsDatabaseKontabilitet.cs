@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.Resources;
-using AlphaWeb.Core.SharedKernel;
+using Avec.Core.SharedKernel;
 using DbCore.IMBUtils.DataBase;
 using DbCore.IMBUtils.Logging;
 using DbCore.IMBUtils.Messages;

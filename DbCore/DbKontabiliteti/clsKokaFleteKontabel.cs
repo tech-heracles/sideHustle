@@ -2378,7 +2378,7 @@ namespace DbCore.DbKontabiliteti
                                         clsKokaQendraKosto.TrupaFkPerShperndarjeQK objekti = new clsKokaQendraKosto.TrupaFkPerShperndarjeQK { TrupatFK = colTrupatPerQK2, IdDegeAdministrative = iddegeadm, IdDepartamenti = 0, IdNendepartamenti = 0, IdMagazina = idMagKoka, Objektivat = objektivat, IdLlogariObjektiv = idllogobj, VleraObjektiva = vleratobjektiva, VleraMonBazeObjektiva = vleratobjektivamonbaze };
                                         objektetQK.Add(objekti);
 
-                                        ////TODO PATI: ALPHAWEB-11629 - Te vendoset id e magazines nqs te gjithe rreshtat e trupit kane te njejten magazine
+                                        ////TODO PATI: AVEC-11629 - Te vendoset id e magazines nqs te gjithe rreshtat e trupit kane te njejten magazine
                                     }
                                 }
                             if (idllogari != 0)

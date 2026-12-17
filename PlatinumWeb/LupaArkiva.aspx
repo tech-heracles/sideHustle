@@ -16,7 +16,7 @@
     <link rel="stylesheet" type="text/css" media="screen" href="js/jqGrid445/css/ui.jqgrid.css"/>
     <link href="bootstrap-3.3.6-dist/css/bootstrap.min.css" rel="stylesheet" />
 	<meta name="viewport" content="width=device-width,initial-scale=1.0" />
-     <link href="AlphaWeb.css" type="text/css" rel="stylesheet"/>
+     <link href="Avec.css" type="text/css" rel="stylesheet"/>
     <script src="DX.ashx?jsfileset=~/js/jquery-1.11.3.min.js;~/bootstrap-3.3.6-dist/js/bootstrap.min.js;~/js/noty/jquery.noty.packaged.imb.js;~/js/noty/bootstrap.js;~/js/noty/relax.js;~/js/noty.defaults.js;~/js/jquery-ui-1.10.2.custom.min.js;~/js/myMesazh-IMB.2.1.js;~/js/myFaqeCelje-IMB.2.1.js;~/js/jquery.blockUI.js;~/js/Utils-IMB.2.1.js;~/js/myNrAuto-IMB.2.1.js;~/JsGlobal.js;~/js/myCookies-IMB.2.1.js;~/js/json2.js;~/js/arkiva.js;~/js/aspx.js/LupaArkiva.aspx-IMB.3.3.js&v58"
             type="text/javascript"></script>
 </head>

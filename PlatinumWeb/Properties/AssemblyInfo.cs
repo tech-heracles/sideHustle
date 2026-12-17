@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 [assembly: AssemblyTitle("PlatinumWeb")]
-[assembly: AssemblyDescription("AlphaWeb UI")]
+[assembly: AssemblyDescription("Avec UI")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("AVEC")]
 [assembly: AssemblyProduct("PlatinumWeb")]

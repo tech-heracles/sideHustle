@@ -7,8 +7,8 @@ using System.Data.Linq.Mapping;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Reflection;
-using AlphaWeb.Core.Interfaces.Data;
-using AlphaWeb.Infrastructure.Data.AdoNet;
+using Avec.Core.Interfaces.Data;
+using Avec.Infrastructure.Data.AdoNet;
 using DbCore.IMBUtils.DataBase;
 using DevExpress.Data.Linq;
 

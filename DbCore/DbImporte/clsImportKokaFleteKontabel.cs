@@ -125,7 +125,7 @@ namespace DbCore.DbImporte
 
         /// <summary>
         /// MODULI ASETE:
-        /// (int) Merr ose jep vlere dates se kur perdoruesi e ka kryer suksesshme importin ne alpha web.
+        /// (int) Merr ose jep vlere dates se kur perdoruesi e ka kryer suksesshme importin ne AVEC.
         /// </summary>
         public DateTime DateImporti
         {

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Data;
 using System.Threading;
-using AlphaWeb.Core.SharedKernel;
+using Avec.Core.SharedKernel;
 
 namespace DbCore.DbAdmin
 {

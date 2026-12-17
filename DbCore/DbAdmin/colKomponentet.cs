@@ -5,7 +5,7 @@ using System.Text;
 using System.Collections;
 using System.Data.SqlClient;
 using System.Data;
-using AlphaWeb.Infrastructure.Data.AdoNet;
+using Avec.Infrastructure.Data.AdoNet;
 
 namespace DbCore.DbAdmin
 {

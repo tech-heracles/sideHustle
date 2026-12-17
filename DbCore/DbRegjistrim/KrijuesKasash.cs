@@ -51,7 +51,7 @@ namespace DbCore.DbRegjistrim
                 ip = kasa.OColVlerat.ktheVlereOpsioni("IPKASE");
 
             if (alternativa == "WebService")
-                printimKase = new clsKasaKokaDLL(kasa.Kodi, "AlphaWEB", per.PerdoruesUsername + "_" + DateTime.Now.ToString("yyyyMMddhhmmss"),
+                printimKase = new clsKasaKokaDLL(kasa.Kodi, "AVEC", per.PerdoruesUsername + "_" + DateTime.Now.ToString("yyyyMMddhhmmss"),
                      shitje.IdDegeAdministrative, "www.vodafone.al", shitje.NrSerial, MenyrePagese.Pagese.ToString(), shitje.Kupon, perqindje, "admin", "admin", ip, 80, 1, 1,
                      ndermarrja.NdermarrjeKodi, kasa.OColVlerat.ktheVlereOpsioni("URL"), idPerdoruesi, kasa.OColVlerat.ktheVlereOpsioniKasaBOOL("printoKodArtikulli"),
                      false, kasa.OColVlerat.ktheVlereOpsioniKasaBOOL("PRINTBARKOD"), kasa.OColVlerat.ktheVlereOpsioniKasaBOOL("MESHIFRADHJETORE"), meTVSH, shitje.Kursi);
@@ -74,7 +74,7 @@ namespace DbCore.DbRegjistrim
                 //per momentin po behet me switch per te mos prishur kasen e vjeter tek ambjenti konfigurim kase
                 llojkase = ktheLlojKase(llojkase);                
 
-                printimKase = new clsKasaKokaFile(llojkase, "AlphaWEB", per.PerdoruesUsername + "_" + DateTime.Now.ToString("yyyyMMddhhmmss"), false,
+                printimKase = new clsKasaKokaFile(llojkase, "AVEC", per.PerdoruesUsername + "_" + DateTime.Now.ToString("yyyyMMddhhmmss"), false,
                 "", shitje.NrSerial, ((MenyrePagese)shitje.IdMenyrePagese).ToString(), shitje.Kupon, perqindje, pathi, true,
                 ndermarrja.NdermarrjeKodi, kasa.OColVlerat.ktheVlereOpsioni("URL"), idPerdoruesi, printoKodArtikulli,
                PRINTBARKOD, false, kasa.OColVlerat.ktheVlereOpsioniKasaBOOL("MESHIFRADHJETORE"), meTVSH, shitje.Kursi, kopjeFature, printimManual, eshtePrinteFiskal, fshiPLU, shitje.IdDegeAdministrative);
@@ -114,7 +114,7 @@ namespace DbCore.DbRegjistrim
             if (!double.TryParse(perqindjeText, out perqindje))
                 perqindje = 0;
             string llojkase = _kasa.Pershkrimi.Substring(0, _kasa.Pershkrimi.Length - ndermarrja.IdNdermarrje.ToString().Length);
-            printimKase = new clsKasaKokaDLL("DITRONZIP", "AlphaWEB", per.PerdoruesUsername + "_" + DateTime.Now.ToString("yyyyMMddhhmmss"),
+            printimKase = new clsKasaKokaDLL("DITRONZIP", "AVEC", per.PerdoruesUsername + "_" + DateTime.Now.ToString("yyyyMMddhhmmss"),
                     arkaBanka.IdDegeAdministrative, "www.vodafone.al", arkaBanka.NrSerial, MenyrePagese.Pagese.ToString(), false, perqindje, "admin", "admin", ip, 80, 1, 1,
                     ndermarrja.NdermarrjeKodi, _kasa.OColVlerat.ktheVlereOpsioni("URL"), idPerdoruesi, false,
                     false, false, _kasa.OColVlerat.ktheVlereOpsioniKasaBOOL("MESHIFRADHJETORE"), false, arkaBanka.Kursi);

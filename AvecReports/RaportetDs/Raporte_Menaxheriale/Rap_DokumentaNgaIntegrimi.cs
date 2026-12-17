@@ -1,0 +1,63 @@
+using System.Globalization;
+using System.Resources;
+using DevExpress.XtraReports.UI;
+
+namespace AvecReports.RaportetDs.Raporte_Menaxheriale
+{
+    public partial class Rap_DokumentaNgaIntegrimi : DevExpress.XtraReports.UI.XtraReport
+    {
+		public Rap_DokumentaNgaIntegrimi(){InitializeComponent();} 
+      
+        public Rap_DokumentaNgaIntegrimi(AvecReports.Common.ParametraRaporti param, XtraReport report):
+            this(param.Ci, param.IdNdermarrje, param.IdViti, report)
+        {
+
+        }
+
+        public Rap_DokumentaNgaIntegrimi(CultureInfo ci, int idNdermarrje, int idViti, DevExpress.XtraReports.UI.XtraReport raport)
+        {
+
+           
+            InitializeComponent();
+            EmrateLabelave(ci);
+
+            xrLabel39.Text = raport.Parameters["filterDtDok"].Description;
+            xrLabel21.Text = raport.Parameters["filterDtDok"].Value.ToString();
+            xrLabel20.Text = raport.Parameters["filterDtRegj"].Description;
+            xrLabel22.Text = raport.Parameters["filterDtRegj"].Value.ToString();
+            xrLabel27.Text = raport.Parameters["filterStatusDokIntegrimi"].Description;
+            if (raport.Parameters["filterStatusDokIntegrimi"].Value.ToString() == "0")
+                xrLabel24.Text = "Te gjitha";
+            else if (raport.Parameters["filterStatusDokIntegrimi"].Value.ToString() == "1")
+                xrLabel24.Text = "Te patransferuara";
+            else if (raport.Parameters["filterStatusDokIntegrimi"].Value.ToString() == "2")
+                xrLabel24.Text = "Te transferuara";
+            xrLabel26.Text = raport.Parameters["filterNrSerial"].Description;
+            xrLabel25.Text = raport.Parameters["filterNrSerial"].Value.ToString();
+            
+        }
+           /// <summary>
+        /// Vendos emrat e labelave ne baze te gjuhes se perdoruesit
+        /// </summary>
+        /// <param name="ci"> kthen CultureInfo nga sesioni ne baze te gjuhes se perdoruesit</param>
+        private void EmrateLabelave(CultureInfo ci)
+        {
+            ResourceManager rm = new ResourceManager("Resources.Strings",
+                   System.Reflection.Assembly.Load("App_GlobalResources"));
+
+            DtDokLabel.Text =rm.GetString("filterRaportIdNdermarje", ci);
+        }
+
+        private void xrLabel14_BeforePrint(object sender, System.Drawing.Printing.PrintEventArgs e)
+        {
+           
+        }
+
+    
+        private void Rap_DokumentaNgaIntegrimi_BeforePrint(object sender, System.Drawing.Printing.PrintEventArgs e)
+        {
+            var parametraRaporti = AvecReports.raporteUtil.DeserializoParametraPerKonstruktorRaporti(this.Extensions["parametraRaporti"]);
+            DtDokVlere.Text = parametraRaporti.NdermarrjeKodi;
+        }
+    }
+}

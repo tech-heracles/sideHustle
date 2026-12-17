@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Web.Configuration;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.DbRegjistrim;
 using DbCore.IMBUtils;
 using DbCore.IMBUtils.DataBase;

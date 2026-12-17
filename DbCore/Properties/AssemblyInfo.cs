@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 [assembly: AssemblyTitle("DbCore")]
-[assembly: AssemblyDescription("Core i Alphawebit")]
+[assembly: AssemblyDescription("Core i Avecit")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("AVEC")]
 [assembly: AssemblyProduct("DbCore")]

@@ -58,7 +58,7 @@ namespace DbCore
         }
 
         /// <summary>
-        /// konstruktori qe sherben per dergimin e email-eve nga nje account gmail i alpha web 
+        /// konstruktori qe sherben per dergimin e email-eve nga nje account gmail i AVEC 
         /// </summary>
         /// <param name="emerEmali"></param>
         public clsMailSender(string emerEmali)

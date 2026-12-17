@@ -8,7 +8,7 @@ using DbCore.IMBUtils.Messages;
 namespace DbCore.DbAdmin
 {
     /// <summary>
-    ///  Kjo eshte klasa qe sherben per te ruajtur veprimet e perdoruesve(klikimet ne ambjentet e ndryshme te alpha web) ne nje tabele ne db
+    ///  Kjo eshte klasa qe sherben per te ruajtur veprimet e perdoruesve(klikimet ne ambjentet e ndryshme te AVEC) ne nje tabele ne db
     ///  ruhen klikimet ne ambjente, id e dokumentave te regjistrimet si dhe dhe raportet dhe faturat, kjo nqs kushti i logut te ndermarrja eshte true
     /// </summary> 
     public class clsLogu

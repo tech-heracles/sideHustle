@@ -5,7 +5,7 @@ using System.Web.SessionState;
 using Microsoft.AspNet.WebApi.Extensions.Compression.Server;
 using System.Net.Http.Extensions.Compression.Core.Compressors;
 using Microsoft.Owin.Security.OAuth;
-using AlphaWeb.Core.Infrastructure;
+using Avec.Core.Infrastructure;
 using Autofac.Integration.WebApi;
 
 namespace RestApi.WebAPI
@@ -14,7 +14,7 @@ namespace RestApi.WebAPI
     {
         public static void Register(HttpConfiguration config)
         {
-            //Ky route eshte per te kapur API nga brenda alphaweb,nese je i loguar me forms auth
+            //Ky route eshte per te kapur API nga brenda avec,nese je i loguar me forms auth
             config.Routes.MapHttpRoute(
                 name: "DefaultApi",
                 routeTemplate: "api/{controller}/{action}/{id}",

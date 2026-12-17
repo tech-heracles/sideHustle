@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using DbCore.IMBUtils.DataBase;
 using DbCore.IMBUtils.Logging;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.IMBUtils.Messages;
 using System.Data.SqlClient;
 using DbCore.IMBUtils.Cache;
@@ -9647,7 +9647,7 @@ namespace DbCore.DbInventari
         /// <param name="idKasa">Id e regjistrimit ne tabelen qe ruan statuset e printimeve ne kase</param>
         /// <param name="idShitje">Id e dokumentit te shitjes</param>
         /// <param name="printimi">True nese eshte kryer printimi ne kase dhe anasjelltas</param>
-        /// <param name="dergimi">True nese eshte kryer dergimi per ne kase nga AlphaWEB-i</param>
+        /// <param name="dergimi">True nese eshte kryer dergimi per ne kase nga AVEC-i</param>
         /// <param name="ip">Ip e pajisjes nga do te kryehet printimi</param>
         /// <param name="idShop">Id e dyqanit qe po kryen printimin</param>
         /// <param name="pershkrimi">Pershkrimi i mesazhit te gabimit</param>
@@ -9685,7 +9685,7 @@ namespace DbCore.DbInventari
         /// <param name="idKasa">Id e regjistrimit ne tabelen qe ruan statuset e printimeve ne kase</param>
         /// <param name="idShitje">Id e dokumentit te shitjes</param>
         /// <param name="printimi">True nese eshte kryer printimi ne kase dhe anasjelltas</param>
-        /// <param name="dergimi">True nese eshte kryer dergimi per ne kase nga AlphaWEB-i</param>
+        /// <param name="dergimi">True nese eshte kryer dergimi per ne kase nga AVEC-i</param>
         /// <param name="ip">Ip e pajisjes nga do te kryehet printimi</param>
         /// <param name="idShop">Id e dyqanit qe po kryen printimin</param>
         /// <param name="pershkrimi">Pershkrimi i mesazhit te gabimit</param>

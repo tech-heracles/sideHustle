@@ -2,8 +2,8 @@
 using System.Collections.Concurrent;
 using System.Data;
 using System.Data.SqlClient;
-using AlphaWeb.Core.Interfaces.Data;
-using AlphaWeb.Infrastructure.Data.AdoNet;
+using Avec.Core.Interfaces.Data;
+using Avec.Infrastructure.Data.AdoNet;
 using DbCore.IMBUtils.DataBase;
 
 namespace DbCore.IMBUtils.Fiskalizimi.Controls

@@ -61,7 +61,7 @@
     </DocumentationFile>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
     <PublishDatabases>false</PublishDatabases>
-    <DeployIisAppPath>AlphaWeb</DeployIisAppPath>
+    <DeployIisAppPath>Avec</DeployIisAppPath>
     <DeployEncryptKey>
     </DeployEncryptKey>
     <PackageAsSingleFile>false</PackageAsSingleFile>
@@ -572,8 +572,8 @@
     <Content Include="ABRaporti.aspx" />
     <Content Include="ABShpenzimeKapitale.aspx" />
     <Content Include="ABShpenzimeOperative.aspx" />
-    <Content Include="AktivizoAlphaWeb.aspx" />
-    <Content Include="AlphaWeb.css" />
+    <Content Include="AktivizoAvec.aspx" />
+    <Content Include="Avec.css" />
     <Content Include="App_Data\MenuItems.xml">
       <SubType>Designer</SubType>
     </Content>
@@ -772,7 +772,7 @@
     <Content Include="DynamicData\FieldTemplates\ucPopUpEinvoice.ascx" />
     <Content Include="DynamicData\FieldTemplates\ucPopUpEinvoice_Edit.ascx" />
     <Content Include="GjendjeArkeDitore.aspx" />
-    <Content Include="images\FaqjaPare\AlphaWEB-png.png" />
+    <Content Include="images\FaqjaPare\AVEC-png.png" />
     <Content Include="images\FaqjaPare\GIFWEB_BLUE_1.svg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -785,8 +785,8 @@
     <Content Include="Content\dx.common.css" />
     <Content Include="Content\dx.dark.compact.css" />
     <Content Include="Content\dx.dark.css" />
-    <Content Include="Content\dx.generic.alphaweb-compact.css" />
-    <Content Include="Content\dx.generic.alphaweb.css" />
+    <Content Include="Content\dx.generic.avec-compact.css" />
+    <Content Include="Content\dx.generic.avec.css" />
     <Content Include="Content\font-awesome.min.css" />
     <Content Include="css\animate.min.css" />
     <Content Include="css\awStepper.css" />
@@ -1068,10 +1068,10 @@
     <Content Include="css\fonts\OpenSans-Light.ttf" />
     <Content Include="css\fonts\OpenSans-Regular.ttf" />
     <Content Include="css\fonts\OpenSans-LightItalic.ttf" />
-    <Content Include="AlphaWebExport\liber_blerje.xlsx" />
-    <Content Include="AlphaWebExport\liber_blerje2015.xlsx" />
-    <Content Include="AlphaWebExport\liber_shitje.xlsx" />
-    <Content Include="AlphaWebExport\liber_shitje2015.xlsx" />
+    <Content Include="AvecExport\liber_blerje.xlsx" />
+    <Content Include="AvecExport\liber_blerje2015.xlsx" />
+    <Content Include="AvecExport\liber_shitje.xlsx" />
+    <Content Include="AvecExport\liber_shitje2015.xlsx" />
     <Content Include="bootstrap-3.3.6-dist\css\bootstrap-theme.css.map" />
     <Content Include="bootstrap-3.3.6-dist\css\bootstrap-theme.min.css.map" />
     <Content Include="bootstrap-3.3.6-dist\css\bootstrap.css.map" />
@@ -1084,14 +1084,14 @@
     <Content Include="B_RegjistrimBuxheti.aspx" />
     <Content Include="js\aspx.js\B_Shto_RegjistrimBuxheti.aspx-IMB.7.1.js" />
     <Content Include="js\aspx.js\B_Shto_RegjistrimAlokimBuxheti.aspx-IMB.7.1.js" />
-    <Content Include="AlphaWebExport\LibriBlerjes2019.xlsx">
+    <Content Include="AvecExport\LibriBlerjes2019.xlsx">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="AlphaWebExport\LibriShitjes2019.xlsx">
+    <Content Include="AvecExport\LibriShitjes2019.xlsx">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Content\custom-metadata\dx.generic.alphaweb-compact.json" />
-    <Content Include="Content\custom-metadata\dx.generic.alphaweb.json" />
+    <Content Include="Content\custom-metadata\dx.generic.avec-compact.json" />
+    <Content Include="Content\custom-metadata\dx.generic.avec.json" />
     <Content Include="Content\icons\dxiconsmaterial.woff2" />
     <Content Include="Content\icons\dxiconsmaterial.woff" />
     <Content Include="Content\icons\dxiconsmaterial.ttf" />
@@ -1172,9 +1172,9 @@
     <Content Include="ViewerJS\text_layer_builder.js" />
     <Content Include="ViewerJS\ui_utils.js" />
     <Content Include="ViewerJS\webodf.js" />
-    <Content Include="AlphaWebExport\liber_blerjeks2016.xlsx" />
-    <Content Include="AlphaWebExport\liber_shitjeks2016.xlsx" />
-    <Content Include="AlphaWebExport\libri_blerjes_bankat.xlsx" />
+    <Content Include="AvecExport\liber_blerjeks2016.xlsx" />
+    <Content Include="AvecExport\liber_shitjeks2016.xlsx" />
+    <Content Include="AvecExport\libri_blerjes_bankat.xlsx" />
     <Content Include="fine-uploader\dnd.js.map" />
     <Content Include="js\selectize.min.js" />
     <Content Include="fine-uploader\dnd.min.js.map" />
@@ -1755,7 +1755,7 @@
     <Content Include="LupaProfesioneTitujPune.aspx" />
     <Content Include="ProfesioneTitujPune.aspx" />
     <Content Include="RegjistrimInventarizimi.aspx" />
-    <Content Include="js\aspx.js\AktivizoAlphaWeb.aspx.js" />
+    <Content Include="js\aspx.js\AktivizoAvec.aspx.js" />
     <Content Include="js\aspx.js\GjenerimAutomatik.aspx-IMB.4.6.js" />
     <Content Include="js\aspx.js\GjeneroKodbar.aspx-IMB.2.3.js" />
     <Content Include="js\aspx.js\KalendarFestash.aspx-IMB.4.5.js" />
@@ -2746,7 +2746,7 @@
     <Content Include="images\document_plain.png" />
     <Content Include="images\document_view.png" />
     <Content Include="images\element_next.png" />
-    <Content Include="images\FaqjaPare\AlphawebIcon.png">
+    <Content Include="images\FaqjaPare\AvecIcon.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="images\FaqjaPare\button.png">
@@ -3938,12 +3938,12 @@
     <Compile Include="ucFushatShtese.ascx.designer.cs">
       <DependentUpon>ucFushatShtese.ascx</DependentUpon>
     </Compile>
-    <Compile Include="AktivizoAlphaWeb.aspx.cs">
-      <DependentUpon>AktivizoAlphaWeb.aspx</DependentUpon>
+    <Compile Include="AktivizoAvec.aspx.cs">
+      <DependentUpon>AktivizoAvec.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
-    <Compile Include="AktivizoAlphaWeb.aspx.designer.cs">
-      <DependentUpon>AktivizoAlphaWeb.aspx</DependentUpon>
+    <Compile Include="AktivizoAvec.aspx.designer.cs">
+      <DependentUpon>AktivizoAvec.aspx</DependentUpon>
     </Compile>
     <Compile Include="App_GlobalResources\Strings.en-US.designer.cs">
       <AutoGen>True</AutoGen>
@@ -5806,29 +5806,29 @@
     <Service Include="{3259AA49-8AA1-44D3-9025-A0B520596A8C}" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\AlphaWeb.Core\AlphaWeb.Core.csproj">
+    <ProjectReference Include="..\Avec.Core\Avec.Core.csproj">
       <Project>{33651fc1-c3f6-4fc3-8c7a-2b50bd966537}</Project>
-      <Name>AlphaWeb.Core</Name>
+      <Name>Avec.Core</Name>
     </ProjectReference>
-    <ProjectReference Include="..\AlphaWeb.Data.AdoNet\AlphaWeb.Infrastructure.Data.AdoNet.csproj">
+    <ProjectReference Include="..\Avec.Data.AdoNet\Avec.Infrastructure.Data.AdoNet.csproj">
       <Project>{55de6cc3-b86d-41de-b4ae-f7de678da4cb}</Project>
-      <Name>AlphaWeb.Infrastructure.Data.AdoNet</Name>
+      <Name>Avec.Infrastructure.Data.AdoNet</Name>
     </ProjectReference>
-    <ProjectReference Include="..\AlphaWeb.Infrastructure\AlphaWeb.Infrastructure.csproj">
+    <ProjectReference Include="..\Avec.Infrastructure\Avec.Infrastructure.csproj">
       <Project>{d54a477a-5b5f-4a1a-bf7f-60245dd95e54}</Project>
-      <Name>AlphaWeb.Infrastructure</Name>
+      <Name>Avec.Infrastructure</Name>
     </ProjectReference>
-    <ProjectReference Include="..\AlphaWebCommon\AlphaWebCommon.csproj">
+    <ProjectReference Include="..\AvecCommon\AvecCommon.csproj">
       <Project>{1c0b2f20-ca7a-4b26-9cca-bd6a32660988}</Project>
-      <Name>AlphaWebCommon</Name>
+      <Name>AvecCommon</Name>
     </ProjectReference>
-    <ProjectReference Include="..\AlphaWebReports.Common\AlphaWebReports.Common.csproj">
+    <ProjectReference Include="..\AvecReports.Common\AvecReports.Common.csproj">
       <Project>{982bdef8-564a-4be5-aca9-6915741ea904}</Project>
-      <Name>AlphaWebReports.Common</Name>
+      <Name>AvecReports.Common</Name>
     </ProjectReference>
-    <ProjectReference Include="..\AlphaWebReports\AlphaWebReports.csproj">
+    <ProjectReference Include="..\AvecReports\AvecReports.csproj">
       <Project>{34483c01-47cd-48e5-aeec-009191f9363d}</Project>
-      <Name>AlphaWebReports</Name>
+      <Name>AvecReports</Name>
     </ProjectReference>
     <ProjectReference Include="..\CacheLayer\CacheLayer.csproj">
       <Project>{771f7c02-cc33-4955-b406-9e03dd7bc268}</Project>

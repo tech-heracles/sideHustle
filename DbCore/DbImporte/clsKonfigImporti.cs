@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Text;
-using AlphaWeb.Core.SharedKernel;
+using Avec.Core.SharedKernel;
 using DbCore.DbAdmin;
 using static System.Convert;
 

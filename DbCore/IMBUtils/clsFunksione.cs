@@ -26,8 +26,8 @@ using System.Web.Security;
 using System.Web.SessionState;
 using System.Web.UI.HtmlControls;
 using System.Web.UI.WebControls;
-using AlphaWeb.Core.Interfaces.Localization;
-using AlphaWeb.Core.SharedKernel;
+using Avec.Core.Interfaces.Localization;
+using Avec.Core.SharedKernel;
 using CacheLayer;
 using DbCore.DbAdmin;
 using DbCore.DbArkaBanka;
@@ -1200,7 +1200,7 @@ namespace DbCore
 				LogManager.ReconfigExistingLoggers();
 			}
 			//fshin loget me te vjetra se 15 dite
-			AlphaWebCommon.Logging.LogHelper.DeleteOldLogFiles(System.Web.Hosting.HostingEnvironment.ApplicationPhysicalPath + "log", 15);
+			AvecCommon.Logging.LogHelper.DeleteOldLogFiles(System.Web.Hosting.HostingEnvironment.ApplicationPhysicalPath + "log", 15);
 		}
 
 		/// <summary>
@@ -2566,7 +2566,7 @@ namespace DbCore
 			if (!eValiduar)
 			{
 
-				response.Redirect("AktivizoAlphaWeb.aspx", false);
+				response.Redirect("AktivizoAvec.aspx", false);
 				return new clsMesazh(true);
 			}
 			if (ndryshoPassword)
@@ -2833,7 +2833,7 @@ namespace DbCore
 		public static void shtoKoloneQKTeRaportiExcelWorkbook(string filePathToOpen, HttpResponse Response, bool shfaqDtPrintimi)
 		{
 			//Specify the template excel file path.
-			string pathDir = HttpContext.Current.Server.MapPath(null) + @"\AlphaWebExport\";
+			string pathDir = HttpContext.Current.Server.MapPath(null) + @"\AvecExport\";
 			DirectoryExtension.CreateDirIfNotExists(pathDir);
 			string[] similarString = filePathToOpen.Split('\\');
 			string subStr = similarString[similarString.Length - 1].Split('.')[0];
@@ -3149,7 +3149,7 @@ namespace DbCore
 			clsNdermarrje nd = new clsNdermarrje(idNder);
 			try
 			{
-				string pathDir = HttpContext.Current.Server.MapPath(null) + @"\AlphaWebExport\";
+				string pathDir = HttpContext.Current.Server.MapPath(null) + @"\AvecExport\";
 				DirectoryExtension.CreateDirIfNotExists(pathDir);
 				filePathToOpen = pathDir + emerFile + ".xlsx";
 				filePathToWrite = pathDir + emerFile + "_" + DateTime.Now.ToString("ddMMyyyyHHmm") + ".xlsx";
@@ -5541,13 +5541,13 @@ namespace DbCore
 					try
 					{
 						if (alternativKushtMMDT == "Refuzo" && idStatusDokImport == 4)
-						{// Rasti kur importohet dok qe ka refuzuar magazinieri te Alphaweb i shopeve te mema 
+						{// Rasti kur importohet dok qe ka refuzuar magazinieri te Avec i shopeve te mema 
 							mesazh = clsKokaShitje.ruajRefuzim(idDokImporti, idDokTransferimNga, shenime2, vjenNgaImportSQL, gjeneronFaturePermbledhese, dbR, emerTabKoka, primaryKey, ndermarrjeKey, idNdermarrje, dbData);
 						}
 						else if (alternativKushtMMDT == "ModifikoDok")
 						{
 							koka.IdDokTransferimNga = idDokTransferimNga;
-							if (clsKokaShitje.merrIdShitjeKokaSipasIdTransferimi(idDokNga) != 0) // Rasti kur importohet per here te dyte ne Alphawebin e Finances (magazine)
+							if (clsKokaShitje.merrIdShitjeKokaSipasIdTransferimi(idDokNga) != 0) // Rasti kur importohet per here te dyte ne Avecin e Finances (magazine)
 							{
 								koka.IdShitjeKoka = clsKokaShitje.merrIdShitjeKokaSipasIdTransferimi(idDokNga);
 								int idskema = (new clsKusht(konfigAmbjenti.IdKonfigAmbjente, "ZSP")).Vlera;
@@ -5561,7 +5561,7 @@ namespace DbCore
 
 								mesazh = koka.modifiko(idGjuha, "", koka.eshteILidhur(), hiddenFieldPerNrAuto, per.IdPeriudha, new colKonvertimi(), gjeneroDokMag, idskema, koka.StatusAprovimi, 0, out shfaqmesazhapolupemagazina, new clsKokaShitje(), dergoemail, new clsNdermarrje(idNdermarrje).OwnShop, new colSerialetMagazine(), konfamortizimi, (idKategoria == 1) ? true : false, new clsKokaShitje(), out printofature, out printogarancifature, out shfaqmesazhapolupe, meKontabilizim, qend.ColTrupi, konfigAmbjenti.KodKonfigAmbjente, rm, ci, false, kontrolloSasiKonvertimiDheKthimi, true, kontrolloIMEIFifo, !konfigAmbjenti.KodKonfigAmbjente.Contains("USHmag"), ref dbData, out mesazhmevonshem, vjenNgaImportSQL, idDokImporti, emerTabKoka, primaryKey, ndermarrjeKey);
 							}
-							else // Rasti kur importohet per here te pare ne Alphawebin e Finances (magazine)
+							else // Rasti kur importohet per here te pare ne Avecin e Finances (magazine)
 							{
 								mesazh = koka.ruaj(idGjuha, ci, shitje_blerje, hiddenFieldPerNrAuto, per.IdPeriudha, new colKonvertimi(), gjeneroDokMag, out vep, 0, 0, 0, out mesazhmag, out mesazhbanka, out mesazhvdk, new clsKokaShitje(), 0, 0, false, false, colSerialet, konfamortizimi, new DbCore.DbRegjistrim.clsKokaShitje(), out printofature, out printogarancifature, out pagesefature, meKontabilizim, out shfaqmesazhapolupe, llojDokumenti, rm, vjenNgaImportSQL, idDokImporti, 0, false, false, emerTabKoka, primaryKey, ndermarrjeKey, ruajrenditje, false, new colKokaShitje(), false, false, ref dbData, false, out mesazhmevonshem, importo, true, "", "");
 							}

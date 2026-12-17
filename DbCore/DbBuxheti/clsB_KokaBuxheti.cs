@@ -8,7 +8,7 @@ using DbCore.IMBUtils.Validation;
 using DbCore.DbShare;
 using DbCore.DbAdmin;
 using System.Collections.Generic;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.IMBUtils.Messages;
 using DbCore.DbArkaBanka;
 using DbCore.DbKontabiliteti;

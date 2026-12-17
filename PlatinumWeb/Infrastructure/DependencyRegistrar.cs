@@ -1,8 +1,8 @@
-﻿using AlphaWeb.Core.Configuration;
-using AlphaWeb.Core.Infrastructure.DependencyManagement;
-using AlphaWeb.Core.Interfaces.Infrastructure;
-using AlphaWeb.Core.Logging;
-using AlphaWeb.Infrastructure.Logging;
+﻿using Avec.Core.Configuration;
+using Avec.Core.Infrastructure.DependencyManagement;
+using Avec.Core.Interfaces.Infrastructure;
+using Avec.Core.Logging;
+using Avec.Infrastructure.Logging;
 using Autofac;
 using System;
 using System.Collections.Generic;
@@ -15,9 +15,9 @@ namespace PlatinumWeb.Infrastructure
     {
         public int Order => 0;
 
-        public void Register(ContainerBuilder builder, ITypeFinder typeFinder, AlphaWebConfig config)
+        public void Register(ContainerBuilder builder, ITypeFinder typeFinder, AvecConfig config)
         {
-            builder.RegisterType<AlphaWebLogger>().As<IAlphaWebLogger>().SingleInstance();
+            builder.RegisterType<AvecLogger>().As<IAvecLogger>().SingleInstance();
         }
     }
 }

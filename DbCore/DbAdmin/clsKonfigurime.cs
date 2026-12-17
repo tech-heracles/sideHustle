@@ -91,7 +91,7 @@ namespace DbCore.DbAdmin
         }
 
         /// <summary>
-        /// Kthen/Vendos usernamen e perdoruesit qe perdoret per te hapur raportet(nga ana teknike, jo perdoruesin e AlphaWeb-it).
+        /// Kthen/Vendos usernamen e perdoruesit qe perdoret per te hapur raportet(nga ana teknike, jo perdoruesin e Avec-it).
         /// </summary>
         public String Perdorues
         {
@@ -101,7 +101,7 @@ namespace DbCore.DbAdmin
 
         /// <summary>
         /// Kthen/Vendos passwordin e perdoruesit qe perdoret per te hapur raportet.
-        /// (nga ana teknike, jo perdoruesin e AlphaWeb-it).
+        /// (nga ana teknike, jo perdoruesin e Avec-it).
         /// </summary>
         public String Password
         {

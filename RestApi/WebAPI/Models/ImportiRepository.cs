@@ -22,7 +22,7 @@ using NLog;
 using System.IO;
 using System.Collections;
 using System.Globalization;
-using AlphaWeb.Core.SharedKernel;
+using Avec.Core.SharedKernel;
 using static DbCore.DbImporte.clsKonfigImporti;
 using Newtonsoft.Json.Linq;
 using System.Threading.Tasks;

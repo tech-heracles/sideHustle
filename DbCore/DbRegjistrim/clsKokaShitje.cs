@@ -6334,7 +6334,7 @@ namespace DbCore.DbRegjistrim
                 {
                     text += String.Format("T,{0},______,_,__;", kaseLogicalNumber) + "||";
                     if (nrkopjesh)
-                        text += "D,1,______,_,__;" + "||"; //ALPHAWEB-3368
+                        text += "D,1,______,_,__;" + "||"; //AVEC-3368
                 }
                 if (eshtePrinterFiskal && nrkopjesh)
                 {

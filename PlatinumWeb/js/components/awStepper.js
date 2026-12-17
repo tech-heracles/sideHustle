@@ -1,5 +1,5 @@
 ﻿;
-$.widget("alphaweb.awStepper", {
+$.widget("avec.awStepper", {
     options: {
         value: 0, //selected index
         items: null, //array with steps names

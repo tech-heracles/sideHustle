@@ -14,7 +14,7 @@
     <link href="bootstrap-3.3.6-dist/css/bootstrap-iso.css" rel="stylesheet" />
 	<meta name="viewport" content="width=device-width,initial-scale=1.0" />
     <script src="DX.ashx?jsfileset=~/js/jquery-1.11.3.min.js;~/js/noty/jquery.noty.packaged.imb.js;~/js/noty/bootstrap.js;~/js/noty/relax.js;~/js/noty.defaults.js;~/js/myMesazh-IMB.2.1.js;~/js/myFaqeCelje-IMB.2.1.js;~/js/myButtonClickLupa-IMB.2.1.js;~/js/jquery.blockUI.js;~/js/Utils-IMB.2.1.js;~/js/ListPagesaUtils.js;~/js/aspx.js/LupaKomponente.aspx-IMB.2.1.js&v76""" type="text/javascript"></script>
-    <link href="AlphaWeb.css" rel="Stylesheet" />
+    <link href="Avec.css" rel="Stylesheet" />
 </head>
 <body>
     <form id="form1" runat="server">

@@ -8,7 +8,7 @@ using System.Collections.Concurrent;
 using System.Web;
 using System.Globalization;
 using System.Resources;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.IMBUtils.Extensions;
 using DbCore.IMBUtils.Logging;
 

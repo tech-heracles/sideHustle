@@ -18,7 +18,7 @@ using DbCore.DbImporte;
 using DbCore.IMBUtils.Extensions;
 using DbCore.IMBUtils.Logging;
 using DbCore.IMBUtils.DataBase;
-using AlphaWebCommon.Logging;
+using AvecCommon.Logging;
 using DbCore.IMBUtils.Messages;
 
 namespace RestApi.WebAPI.Models

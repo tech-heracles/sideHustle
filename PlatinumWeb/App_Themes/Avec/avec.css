@@ -331,7 +331,7 @@ td.dxtlHeader_Material {
     background-color: var(--avec-surface-high) !important;
 }
 
-/* ---- DevExtreme grids: AlphaWeb.css paints the header panel and headers light ---- */
+/* ---- DevExtreme grids: Avec.css paints the header panel and headers light ---- */
 .grayBackground,
 .dx-datagrid-header-panel,
 .dx-datagrid-headers,

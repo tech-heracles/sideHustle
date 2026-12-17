@@ -448,7 +448,7 @@ namespace PlatinumWeb
             else
             {
                 if (Lloji_cmb.Value == null || Lloji_cmb.Value.ToString() == "0")
-                    Lloji_cmb.Value = 1;//default alphaweb
+                    Lloji_cmb.Value = 1;//default avec
                 if (Kategoria_ComboBox.SelectedItem == null || Kategoria_ComboBox.SelectedIndex == -1)//kur jane bosh
                 {
                     _colAtribut.mbushAtributetKontrolleveKomponentes(-1, -1);

@@ -7,13 +7,13 @@ using System.Globalization;
 using System.Resources;
 using System.Text;
 using System.Text.RegularExpressions;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.DbImporte;
 using DbCore.DbListPagesat;
 using DbCore.IMBUtils.DataBase;
 using DbCore.IMBUtils.Logging;
 using DbCore.IMBUtils.Messages;
-using IDataBaseReader = AlphaWeb.Core.Interfaces.Data.IDataBaseReader;
+using IDataBaseReader = Avec.Core.Interfaces.Data.IDataBaseReader;
 using DbCore.IMBUtils.Cache;
 using DbCore.IMBUtils.Security;
 

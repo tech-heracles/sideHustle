@@ -13,7 +13,7 @@ using System.Resources;
 using System.Reflection;
 using System.Configuration;
 using PlatinumWeb.ApplicationUtils.Pages;
-using AlphaWeb.Infrastructure.Data.AdoNet;
+using Avec.Infrastructure.Data.AdoNet;
 using DbCore.IMBUtils.DataBase;
 
 namespace PlatinumWeb

@@ -1,4 +1,4 @@
-﻿using AlphaWeb.Core.Infrastructure.DependencyManagement;
+﻿using Avec.Core.Infrastructure.DependencyManagement;
 using Autofac;
 using System;
 using System.Collections.Generic;

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Data;
-using AlphaWeb.Core.Interfaces.Data;
-using AlphaWeb.Core.Interfaces.Localization;
+using Avec.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Localization;
 using DbCore.DbAdmin;
 using DbCore.DbKontabiliteti;
 using DbCore.IMBUtils.Fiskalizimi.Controls;

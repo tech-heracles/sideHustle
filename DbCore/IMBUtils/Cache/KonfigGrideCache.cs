@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Data;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 
 namespace DbCore.IMBUtils.Cache
 {

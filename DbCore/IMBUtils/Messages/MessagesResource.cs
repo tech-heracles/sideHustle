@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using System.Resources;
-using AlphaWeb.Core.Interfaces.Localization;
+using Avec.Core.Interfaces.Localization;
 
 namespace DbCore.IMBUtils.Messages
 {

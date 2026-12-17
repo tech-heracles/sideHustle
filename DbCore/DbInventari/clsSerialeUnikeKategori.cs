@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using DbCore.IMBUtils.DataBase;
 using DbCore.DbAdmin;
 using System.Text.RegularExpressions;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.IMBUtils.Messages;
 
 namespace DbCore.DbInventari

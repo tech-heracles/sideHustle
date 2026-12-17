@@ -1,5 +1,5 @@
-﻿using AlphaWeb.Core.Common;
-using AlphaWeb.Core.Messages;
+﻿using Avec.Core.Common;
+using Avec.Core.Messages;
 using DbCore;
 using DbCore.DbAdmin;
 using DbCore.IMBUtils.DataBase;

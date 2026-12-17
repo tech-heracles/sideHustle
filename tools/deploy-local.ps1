@@ -1,6 +1,6 @@
 # Build first:  MSBuild.exe PlatinumWeb.sln -p:Configuration=Release -m
 # (PC pa targeting pack 4.8: ekzekuto njehere tools\merr-referenca-net48.ps1)
-# Deploys the local build to C:\Sites\AlphaWeb:
+# Deploys the local build to C:\Sites\Avec:
 #  - DLL/PDB files in bin that differ from the live site
 #  - pages and scripts (.aspx/.ascx/.master/.asmx/.ashx/.js/.css) that differ and already exist on the site
 #  - machineKey.config first, then the Web.config that points to it
@@ -9,7 +9,7 @@
 # ~2-3 min) so the first user does not wait minutes for compilation; skip with -PaPrecompile.
 param([switch] $PaPrecompile)
 $repo = "C:\Users\CTS\Documents\PosiLagur\alpha\PlatinumWeb"
-$site = "C:\Sites\AlphaWeb"
+$site = "C:\Sites\Avec"
 
 function Same($a, $b) { (Test-Path $b) -and ((Get-FileHash $a).Hash -eq (Get-FileHash $b).Hash) }
 
@@ -52,9 +52,9 @@ if (-not (Test-Path "$site\avecLicense.config")) {
 }
 
 if (-not (Same "$repo\Web.config" "$site\Web.config")) {
-    Copy-Item "$site\Web.config" "C:\Sites\AlphaWeb.Web.config.bak" -Force   # outside the web root
+    Copy-Item "$site\Web.config" "C:\Sites\Avec.Web.config.bak" -Force   # outside the web root
     Copy-Item "$repo\Web.config" "$site\Web.config" -Force
-    "Copied Web.config (previous one saved as C:\Sites\AlphaWeb.Web.config.bak)"
+    "Copied Web.config (previous one saved as C:\Sites\Avec.Web.config.bak)"
 }
 
 # pages removed from the project

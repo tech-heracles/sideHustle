@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Data;
 using DbCore.IMBUtils.Messages;
-using AlphaWebCore;
+using AvecCore;
 namespace DbCore.DbAdmin
 {
     /// <summary>
@@ -11,7 +11,7 @@ namespace DbCore.DbAdmin
     public class clsKonfigurimEmail
     {
         #region Atributet
-        private static string celesi = "[ImbAlphaWeb876*]";
+        private static string celesi = "[ImbAvec876*]";
         private int idKonfigurimEmail;
         private string outgoingSmtp;
         private string dergoEmailNga;

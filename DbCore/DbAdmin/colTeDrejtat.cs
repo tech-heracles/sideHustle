@@ -5,7 +5,7 @@ using System.Text;
 using System.Collections;
 using System.Data.SqlClient;
 using System.Data;
-using AlphaWeb.Core.SharedKernel;
+using Avec.Core.SharedKernel;
 
 namespace DbCore.DbAdmin
 {

@@ -429,7 +429,7 @@ namespace DbCore.DbAsete
             clsMesazh pergjigja = moduliAsete.ruajHistorikMagazine(out idHistorikuNjesiAdministrative, njesiadm.IdNjesiAdministrative, idStatusMagazine, dataStatusit, idStatusDokumenti, idPerdoruesi, idKrijuesi);
             int nrrreshti = 0;
             string shfaqmesazhapolupe = "jo";
-            if (magazineEre) //ALPHAWEB-560
+            if (magazineEre) //AVEC-560
                 return pergjigja;
             // Komentuar momentalisht sa te krijohet dokumentat per ndryshimin e statusit
             if (pergjigja.Status)

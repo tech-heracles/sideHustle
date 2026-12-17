@@ -44,12 +44,12 @@ function Opt($name, $default) { if ($null -ne $cfg.$name -and "$($cfg.$name)" -n
 
 $workDir   = Opt 'workDir' (Split-Path $ConfigPath)
 $kanali    = Opt 'kanali' 'stable'
-$sajti     = (Opt 'sajti' 'C:\Sites\AlphaWeb').TrimEnd('\')
-$appPool   = Opt 'appPool' 'AlphaWebPool'
+$sajti     = (Opt 'sajti' 'C:\Sites\Avec').TrimEnd('\')
+$appPool   = Opt 'appPool' 'AvecPool'
 $urlTest   = Opt 'urlKontrolli' 'http://localhost/Prezantohu.aspx'
 $mbaj      = [int](Opt 'mbajVersioneTeVjetra' 2)
 $konfigs   = @(Opt 'konfigurimet' @('machineKey.config', 'avecLicense.config'))
-$dosjet    = @(Opt 'dosjetEKlientit' @('Arkiva', 'CUSTOMREPORTS', 'Import', 'log', 'App_Data', 'UploadFiles', 'AlphaWebExport'))
+$dosjet    = @(Opt 'dosjetEKlientit' @('Arkiva', 'CUSTOMREPORTS', 'Import', 'log', 'App_Data', 'UploadFiles', 'AvecExport'))
 $pastroTmp = [bool](Opt 'pastroTempAspNet' $true)
 $prindi    = Split-Path $sajti -Parent
 $emri      = Split-Path $sajti -Leaf
@@ -289,7 +289,7 @@ try {
     foreach ($d in $iRi, $ext) { if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force } }
     [IO.Compression.ZipFile]::ExtractToDirectory($zip, $ext)
     $brenda = @(Get-ChildItem -LiteralPath $ext -Directory)
-    if ($brenda.Count -ne 1) { throw "Zip-i duhet te kete nje dosje te vetme (AlphaWeb)" }
+    if ($brenda.Count -ne 1) { throw "Zip-i duhet te kete nje dosje te vetme (Avec)" }
     Move-Item -LiteralPath $brenda[0].FullName -Destination $iRi
     Remove-Item -LiteralPath $ext -Recurse -Force
     $vRi = Get-Instaluar $iRi

@@ -18,7 +18,7 @@ FBKTHIM and FHKTHIM ("kthim" = return documents) were kept: their names are gene
 
 **Still open** (not done, see the sections below): document types VFONE/USHDD/BAZAAR/..., the Vodafone/Tollona columns,
 `T_ARTIKULLVFONE` and `T_KLIENTPERBAZAAR` with their procedures (still called by the code), PRC_RAP_POROSI_VODAFONE and
-PRC_RAP_SHITJEANALITIKE_VODAFONE (report classes still in AlphaWebReports), the report classes of the deleted client
+PRC_RAP_SHITJEANALITIKE_VODAFONE (report classes still in AvecReports), the report classes of the deleted client
 layouts, the VFONE/USHDD/BAZAAR special cases still in the sales code (clsKokaShitje, Shto_RegjistrimDokumentash), which only
 matter while such configurations exist in a client database.
 
@@ -97,7 +97,7 @@ them can be deleted.
 Procredit, Gethe, Kastrati, AutoElite, Dulac, Hromodhomia, IMB's own invoice, Delta, EVP). No AVEC document
 and no print-format default references them, but every company sees them in the format lists.
 Their report classes were kept on purpose, because deleting a class while its row exists makes that option fail.
-Delete these rows first, then the classes can be removed from `AlphaWebReports.*`:
+Delete these rows first, then the classes can be removed from `AvecReports.*`:
 
 ```
 10249,10250,10251,10252,121,160,161,20275,20276,20278,20280,20281,20287,20291,20292,20293,20294,20295,

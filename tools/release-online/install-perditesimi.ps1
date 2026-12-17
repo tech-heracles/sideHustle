@@ -1,7 +1,7 @@
 <#
   Instalon perditesimin automatik te AVEC Accounting ne serverin e klientit. PowerShell si Administrator:
 
-    .\install-perditesimi.ps1 -KeyFile .\release-reader-<klienti>.json [-Sajti C:\Sites\AlphaWeb] [-AppPool AlphaWebPool]
+    .\install-perditesimi.ps1 -KeyFile .\release-reader-<klienti>.json [-Sajti C:\Sites\Avec] [-AppPool AvecPool]
                               [-UrlKontrolli http://localhost/Prezantohu.aspx] [-Ora 02:30] [-Kanali stable]
 
   Ben:
@@ -16,8 +16,8 @@ param(
     [Parameter(Mandatory)] [string]$KeyFile,
     [string]$Bucket = 'avec-release-poss-66570',
     [string]$Kanali = 'stable',
-    [string]$Sajti = 'C:\Sites\AlphaWeb',
-    [string]$AppPool = 'AlphaWebPool',
+    [string]$Sajti = 'C:\Sites\Avec',
+    [string]$AppPool = 'AvecPool',
     [string]$UrlKontrolli = 'http://localhost/Prezantohu.aspx',
     [string]$Ora = '02:30',
     [string]$Root = 'C:\ProgramData\AvecUpdate',

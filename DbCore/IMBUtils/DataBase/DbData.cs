@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Data;
-using AlphaWeb.Core.Extensions;
-using AlphaWeb.Core.Interfaces.Data;
-using AlphaWeb.Infrastructure.Data.AdoNet;
+using Avec.Core.Extensions;
+using Avec.Core.Interfaces.Data;
+using Avec.Infrastructure.Data.AdoNet;
 
 namespace DbCore.IMBUtils.DataBase
 {

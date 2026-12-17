@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Data;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.IMBUtils.Logging;
 
 namespace DbCore.DbBuxheti

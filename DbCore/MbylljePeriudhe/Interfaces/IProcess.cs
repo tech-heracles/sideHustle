@@ -1,6 +1,6 @@
-﻿using AlphaWeb.Core.Interfaces;
-using AlphaWeb.Core.Interfaces.Localization;
-using AlphaWeb.Core.Messages;
+﻿using Avec.Core.Interfaces;
+using Avec.Core.Interfaces.Localization;
+using Avec.Core.Messages;
 using DbCore.IMBUtils.DataBase;
 using DbCore.MbylljePeriudhe.Interfaces;
 using System;

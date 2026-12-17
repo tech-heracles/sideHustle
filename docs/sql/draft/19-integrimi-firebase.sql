@@ -1,5 +1,5 @@
 /*
-  DRAFT 19 (2026-11-30): integrimi i te dhenave baze me Avec Manager (Firebase), shiko AlphaWebCommon/Licencimi/IntegrimiManager.cs.
+  DRAFT 19 (2026-11-30): integrimi i te dhenave baze me Avec Manager (Firebase), shiko AvecCommon/Licencimi/IntegrimiManager.cs.
   - ALLOW_SNAPSHOT_ISOLATION (nese mungon) dhe Change Tracking ne databaze (ruajtja 7 dite) dhe ne 9 tabelat burim: kap cdo shkrim (formular, import, procedura, skript)
     pa trigger-a dhe pa prekur kodin e ruajtjes.
   - T_INTEGRIM_FIREBASE: gjendja per ndermarrje (kompania ne Firebase, versioni i derguar, sync i plote, gabimi i fundit).

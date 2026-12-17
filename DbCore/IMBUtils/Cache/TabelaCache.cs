@@ -2,7 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Data;
 using System.Diagnostics;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using NLog;
 
 namespace DbCore.IMBUtils.Cache

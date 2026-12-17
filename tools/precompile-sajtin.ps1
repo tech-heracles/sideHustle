@@ -8,9 +8,9 @@
 #
 # Nuk ndryshon asgje ne skedaret e sajtit (pa -u / pa dosje destinacioni) dhe nuk kerkon te drejta administratori.
 # Perdorimi, pasi DLL-te jane kopjuar dhe app_offline.htm eshte hequr:
-#   .\tools\precompile-sajtin.ps1 -Rruga 'C:\Sites\AlphaWeb'
+#   .\tools\precompile-sajtin.ps1 -Rruga 'C:\Sites\Avec'
 param(
-    [string] $Rruga = 'C:\Sites\AlphaWeb',
+    [string] $Rruga = 'C:\Sites\Avec',
     [string] $VirtualPath = '/'
 )
 $ErrorActionPreference = 'Stop'

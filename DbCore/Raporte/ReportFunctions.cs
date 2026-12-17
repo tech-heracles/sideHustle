@@ -52,7 +52,7 @@ namespace DbCore.Raporte
             if (sqlParamShfaqReport != null)
                 KrijoParametraRaporti(report, sqlParamShfaqReport, raporti.RaportiEmriReal);
 
-            var parametraPerKonstruktor = new AlphaWebReports.Common.ParametraRaporti
+            var parametraPerKonstruktor = new AvecReports.Common.ParametraRaporti
             {
                 IdRaporti = idRaporti,
                 IdSubRaporti = clsRaporti.KtheIdSubRaporti(idRaporti),
@@ -110,25 +110,25 @@ namespace DbCore.Raporte
             reportName = rapDesign.GetReportName(orientimi);
             var reportsDlls = new[]
             {
-                "AlphaWebReports",
-                "AlphaWebReports.Amortizimi",
-                "AlphaWebReports.Arka",
-                "AlphaWebReports.Banka",
-                "AlphaWebReports.ListPagesat",
-                "AlphaWebReports.Blerje",
-                "AlphaWebReports.Shitje",
-                "AlphaWebReports.Magazina",
-                "AlphaWebReports.KlientFurnitor",
-                "AlphaWebReports.Kontabiliteti"
+                "AvecReports",
+                "AvecReports.Amortizimi",
+                "AvecReports.Arka",
+                "AvecReports.Banka",
+                "AvecReports.ListPagesat",
+                "AvecReports.Blerje",
+                "AvecReports.Shitje",
+                "AvecReports.Magazina",
+                "AvecReports.KlientFurnitor",
+                "AvecReports.Kontabiliteti"
             };
             foreach (var reportDll in reportsDlls)
             {
                 var a = Assembly.Load(reportDll);
-                Type t = a.GetType("AlphaWebReports." + reportName);
+                Type t = a.GetType("AvecReports." + reportName);
                 if (t == null)
                 {
                     rapDesign = rapDesign.MerrDesignOrigjinal();
-                    t = a.GetType("AlphaWebReports." + rapDesign.GetReportName(orientimi));
+                    t = a.GetType("AvecReports." + rapDesign.GetReportName(orientimi));
                 }
                 if (t != null)
                 {
@@ -897,8 +897,8 @@ namespace DbCore.Raporte
         public static XtraReport MerrRaportinPaParametra(string reportName, int idNdermarrje)
         {
             var report = new XtraReport();
-            var a = Assembly.Load("AlphaWebReports");
-            var t = a.GetType("AlphaWebReports." + reportName);
+            var a = Assembly.Load("AvecReports");
+            var t = a.GetType("AvecReports." + reportName);
 
             if (t != null)
                 report = (XtraReport)(Activator.CreateInstance(t));

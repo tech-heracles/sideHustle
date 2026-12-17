@@ -1,4 +1,4 @@
-﻿using AlphaWeb.Core.Interfaces.Data;
+﻿using Avec.Core.Interfaces.Data;
 using System;
 using System.Collections.Generic;
 using System.Data;

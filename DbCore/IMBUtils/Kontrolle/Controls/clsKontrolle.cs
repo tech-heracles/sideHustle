@@ -5,9 +5,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml;
-using AlphaWeb.Core.Extensions;
-using AlphaWeb.Core.Interfaces.Data;
-using AlphaWeb.Infrastructure.Data.AdoNet;
+using Avec.Core.Extensions;
+using Avec.Core.Interfaces.Data;
+using Avec.Infrastructure.Data.AdoNet;
 using DbCore.IMBUtils.DataBase;
 
 namespace DbCore.IMBUtils.Kontrolle.Controls

@@ -14,8 +14,8 @@
         <meta name="viewport" content="width=device-width,initial-scale=1.0" />
     <!-- DevExtreme themes -->
     <link rel="stylesheet" type="text/css" href="Content/dx.common.css" />
-    <link rel="stylesheet" type="text/css" href="Content/dx.generic.alphaweb-compact.css" />
-    <link href="AlphaWeb.css" type="text/css" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="Content/dx.generic.avec-compact.css" />
+    <link href="Avec.css" type="text/css" rel="stylesheet" />
 
     <!-- A DevExtreme library -->
     <script src="DX.ashx?jsfileset=~/js/jquery-1.11.3.min.js;~/js/noty/jquery.noty.packaged.imb.js;~/js/noty/bootstrap.js;~/js/noty/relax.js;~/js/noty.defaults.js;~/js/selectize.min.js;~/js/multiSelect.js;~/js/myMesazh-IMB.2.1.js;~/js/myButtonClickLupa-IMB.2.1.js;~/js/myFaqeCelje-IMB.2.1.js;~/js/myFushaShtese-IMB.2.1.js;~/js/jquery.blockUI.js;~/js/Utils-IMB.2.1.js;~/Scripts/dx.viz-web.js;~/js/localization/DevExtreme.Perkthime.js;~/js/myDxDataGrid.js;~/js/aspx.js/B_KomponenteBuxheti.aspx-IMB.7.1.js&v76"

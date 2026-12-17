@@ -2,16 +2,16 @@
   Publikon nje release te AVEC Accounting ne bucket-in e release-ve (ekzekutohet ne PC-ne e zhvillimit, me gcloud te
   loguar si pronar i projektit). Zakonisht e therret vete release-paketa.ps1 -Publiko.
 
-    gs://<bucket>/releases/<versioni>/AlphaWeb-<versioni>.zip   paketa (nuk mbishkruhet kurre)
+    gs://<bucket>/releases/<versioni>/Avec-<versioni>.zip   paketa (nuk mbishkruhet kurre)
     gs://<bucket>/releases/<versioni>/release.json              versioni, commit, sha256, madhesia, shenime
     gs://<bucket>/kanalet/<kanali>.json                         kopje e release.json: kete lexojne serverat e klienteve
 
   Perdorimi:
-    .\publiko-release.ps1 -Zip <...\AlphaWeb-<v>.zip>              publikon dhe e ben versionin aktual te kanalit 'stable'
+    .\publiko-release.ps1 -Zip <...\Avec-<v>.zip>              publikon dhe e ben versionin aktual te kanalit 'stable'
     .\publiko-release.ps1 -Zip <...> -Kanali test                   vetem serverat me "kanali": "test" e marrin
     .\publiko-release.ps1 -Promovo 2026.12.03.1200-92418df          e ben nje version te publikuar aktual ne 'stable'
                                                                     (edhe per t'u kthyer mbrapsht te gjithe klientet)
-  Versioni dhe commit-i lexohen nga AlphaWeb\bin\avec-release.json brenda zip-it.
+  Versioni dhe commit-i lexohen nga Avec\bin\avec-release.json brenda zip-it.
 #>
 param(
     [string]$Zip,
@@ -53,7 +53,7 @@ try {
 } finally { $z.Dispose() }
 
 $v = "$($info.versioni)"
-$obj = "releases/$v/AlphaWeb-$v.zip"
+$obj = "releases/$v/Avec-$v.zip"
 $manifest = [ordered]@{
     versioni  = $v
     commit    = "$($info.commit)"

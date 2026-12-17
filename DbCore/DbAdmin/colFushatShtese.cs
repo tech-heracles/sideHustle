@@ -5,7 +5,7 @@ using System.Text;
 using System.Collections;
 using System.Data.SqlClient;
 using System.Data;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.IMBUtils.DataBase;
 using DbCore.IMBUtils.Types;
 

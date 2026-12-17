@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Globalization;
 using System.Resources;
-using AlphaWeb.Core.Interfaces.Data;
+using Avec.Core.Interfaces.Data;
 using DbCore.IMBUtils.DataBase;
 using DbCore.IMBUtils.Validation;
 using DbCore.IMBUtils.Messages;

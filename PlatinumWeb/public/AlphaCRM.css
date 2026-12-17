@@ -221,7 +221,7 @@ nav:not(.mm-menu)
 	 .my-home-page .ui-listview p {
 		 white-space: normal;
 		 overflow: visible;
-		 position: relative; /*position:absolute; ALPHAWEB-558*/
+		 position: relative; /*position:absolute; AVEC-558*/
 		 left: 0;
 		 right: 0;
 	 }

@@ -1391,21 +1391,21 @@
     <Compile Include="WebAutoFear\Pergjigjet\GetBackWarehouses.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\AlphaWeb.Core\AlphaWeb.Core.csproj">
+    <ProjectReference Include="..\Avec.Core\Avec.Core.csproj">
       <Project>{33651fc1-c3f6-4fc3-8c7a-2b50bd966537}</Project>
-      <Name>AlphaWeb.Core</Name>
+      <Name>Avec.Core</Name>
     </ProjectReference>
-    <ProjectReference Include="..\AlphaWeb.Data.AdoNet\AlphaWeb.Infrastructure.Data.AdoNet.csproj">
+    <ProjectReference Include="..\Avec.Data.AdoNet\Avec.Infrastructure.Data.AdoNet.csproj">
       <Project>{55de6cc3-b86d-41de-b4ae-f7de678da4cb}</Project>
-      <Name>AlphaWeb.Infrastructure.Data.AdoNet</Name>
+      <Name>Avec.Infrastructure.Data.AdoNet</Name>
     </ProjectReference>
-    <ProjectReference Include="..\AlphaWebCommon\AlphaWebCommon.csproj">
+    <ProjectReference Include="..\AvecCommon\AvecCommon.csproj">
       <Project>{1c0b2f20-ca7a-4b26-9cca-bd6a32660988}</Project>
-      <Name>AlphaWebCommon</Name>
+      <Name>AvecCommon</Name>
     </ProjectReference>
-    <ProjectReference Include="..\AlphaWebReports.Common\AlphaWebReports.Common.csproj">
+    <ProjectReference Include="..\AvecReports.Common\AvecReports.Common.csproj">
       <Project>{982bdef8-564a-4be5-aca9-6915741ea904}</Project>
-      <Name>AlphaWebReports.Common</Name>
+      <Name>AvecReports.Common</Name>
     </ProjectReference>
     <ProjectReference Include="..\CacheLayer\CacheLayer.csproj">
       <Project>{771f7c02-cc33-4955-b406-9e03dd7bc268}</Project>
