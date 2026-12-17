@@ -38,12 +38,31 @@ namespace DbCore.Raporte
         {
             try
             {
-                rep.LoadLayout(Path.Combine(RootPath, folder, fileName + ".repx"));
+                using (Stream layouti = LayoutMeEmratERinj(Path.Combine(RootPath, folder, fileName + ".repx")))
+                    rep.LoadLayout(layouti);
             }
             catch (Exception ex)
             {
                 throw new MyException($"Nuk u ngarkua layouti i raportit nga file {fileName} per ndermarrjen {folder}", ex);
             }
+        }
+
+        // Emri i vjeter i produktit (para 2026-12-17) ne layout-et e ruajtura te klienteve (CUSTOMREPORTS\*.repx): tipet dhe
+        // assembly-t e raporteve u riemertuan ne Avec*, prandaj emrat e vjeter zevendesohen ne memorie para ngarkimit.
+        // Skedari nuk ndryshohet (nje rikthim ne versionin e meparshem e lexon ende); ruajtja e radhes shkruan emrat e rinj.
+        private static readonly System.Text.RegularExpressions.Regex EmriIVjeter =
+            new System.Text.RegularExpressions.Regex("alpha" + "web", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        private static Stream LayoutMeEmratERinj(string skedari)
+        {
+            string teksti = File.ReadAllText(skedari);
+            if (EmriIVjeter.IsMatch(teksti) || teksti.Contains("connString" + "Alpha"))
+            {
+                teksti = EmriIVjeter.Replace(teksti, m => m.Value == m.Value.ToLowerInvariant() ? "avec" : m.Value == m.Value.ToUpperInvariant() ? "AVEC" : "Avec")
+                    .Replace("connString" + "Alpha", "connStringAvec");
+                return new MemoryStream(new System.Text.UTF8Encoding(false).GetBytes(teksti));
+            }
+            return File.OpenRead(skedari);
         }
 
         public static void NgarkoLayoutRaporti(XtraReport rep, string fileName, int idNdermarrje)

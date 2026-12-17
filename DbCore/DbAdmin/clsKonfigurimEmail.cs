@@ -11,7 +11,7 @@ namespace DbCore.DbAdmin
     public class clsKonfigurimEmail
     {
         #region Atributet
-        private static string celesi = "[ImbAvec876*]";
+        private static string celesi = "[Imb" + "Alpha" + "Web876*]";   // celesi i fjalekalimeve email/FTP te ruajtura ne DB: vlera NUK ndryshon
         private int idKonfigurimEmail;
         private string outgoingSmtp;
         private string dergoEmailNga;

@@ -14,7 +14,7 @@ namespace DbCore.DbAdmin
 
     {
         #region Atributet
-        private static string celesi = "[ImbAvec876*]";
+        private static string celesi = "[Imb" + "Alpha" + "Web876*]";   // celesi i fjalekalimeve email/FTP te ruajtura ne DB: vlera NUK ndryshon
         private int idKonfigurimFtp;
         private string kodi;
         private string hostName;
