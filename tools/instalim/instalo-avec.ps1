@@ -62,10 +62,15 @@ try {
         'IIS-Security', 'IIS-RequestFiltering', 'IIS-Performance', 'IIS-HttpCompressionStatic',
         'IIS-WebServerManagementTools', 'IIS-ManagementConsole', 'NetFx4Extended-ASPNET45'
     $mungojne = @()
+    $neRinisje = @()
     foreach ($v in $vecorite) {
         $f = Get-WindowsOptionalFeature -Online -FeatureName $v -ErrorAction SilentlyContinue
-        if ($f -and $f.State -ne 'Enabled') { $mungojne += $v }
+        if (-not $f) { continue }
+        # EnablePending = aktivizuar, pret rinisjen e Windows-it: mos e ngre perseri ne cdo nisje
+        if ($f.State -eq 'EnablePending') { $neRinisje += $v }
+        elseif ($f.State -ne 'Enabled') { $mungojne += $v }
     }
+    if ($neRinisje.Count) { Kujdes ("Windows pret rinisje per IIS (" + ($neRinisje -join ', ') + '). Rinis serverin kur te kesh mundesi.') }
     if ($mungojne.Count) {
         Info ("Po ngrihen: " + ($mungojne -join ', ') + ' (disa minuta)')
         $r = Enable-WindowsOptionalFeature -Online -FeatureName $mungojne -All -NoRestart
