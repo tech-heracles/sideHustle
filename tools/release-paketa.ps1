@@ -42,6 +42,9 @@ $versioni = Get-Date -Format 'yyyy.MM.dd.HHmm'
 
 "1/4 publish (Release)"
 & (Join-Path $PSScriptRoot 'merr-referenca-net48.ps1')
+# paketat NuGet (edhe projektet SDK si Avec.Core): nje klon i paster i repo-s nuk i ka obj\project.assets.json
+& $MSBuild (Join-Path $repo 'PlatinumWeb.sln') -t:Restore -p:RestorePackagesConfig=true -v:m -nologo
+if ($LASTEXITCODE -ne 0) { throw "NuGet restore deshtoi ($LASTEXITCODE)" }
 & $MSBuild (Join-Path $web 'PlatinumWeb.csproj') '-t:Build;_WPPCopyWebApplication' '-p:Configuration=Release' "-p:WebProjectOutputDir=$stage" -m -v:m -nologo
 if ($LASTEXITCODE -ne 0) { throw "MSBuild deshtoi ($LASTEXITCODE)" }
 
@@ -67,6 +70,16 @@ if ($Publiko -and -not $paster) { throw 'Ka ndryshime te pa-commit-uara: nje rel
 "   $shtuar skedare"
 $types = Join-Path $stage 'bin\Microsoft.SqlServer.Types.dll'
 if (-not (Test-Path $types)) { Copy-Item (Join-Path $web 'dlls\Microsoft.SqlServer.Types.dll') $types; "   + bin\Microsoft.SqlServer.Types.dll" }
+# Fasadat .NET (System.Net.Http 4.2.0.0, System.IO.Compression 4.2.0.0) qe Web.config i ridrejton: build-i me paketen
+# ReferenceAssemblies nuk i kopjon (Visual Studio po), dhe pa to Application_Start rrezohet ne nje server me .NET 4.8 te paster.
+$fasadat = Join-Path (Split-Path $MSBuild -Parent) '..\..\Microsoft\Microsoft.NET.Build.Extensions\net471\lib'
+if (-not (Test-Path $fasadat)) { throw "Mungojne fasadat .NET: $fasadat" }
+[xml]$wc = Get-Content (Join-Path $stage 'Web.config')
+$ridrejtime = @($wc.configuration.runtime.assemblyBinding.dependentAssembly.assemblyIdentity.name)
+foreach ($f in Get-ChildItem $fasadat -Filter *.dll | Where-Object { $ridrejtime -contains $_.BaseName }) {
+    $dst = Join-Path $stage "bin\$($f.Name)"
+    if (-not (Test-Path $dst)) { Copy-Item $f.FullName $dst; "   + bin\$($f.Name) (fasade)" }
+}
 foreach ($s in 'connectionStrings.config', 'machineKey.config', 'avecLicense.config') {
     if (Test-Path (Join-Path $stage $s)) { throw "$s eshte ne paketen: nuk duhet te dale nga repo" }
 }

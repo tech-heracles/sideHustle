@@ -283,8 +283,16 @@ EXEC (@s + N'; BEGIN TRY ALTER MASTER KEY ADD ENCRYPTION BY SERVICE MASTER KEY; 
     icacls $sajtiDir /grant "IIS AppPool\${pool}:(OI)(CI)M" /T /Q | Out-Null
 
     # kopjet e vjetra te kompiluara te sajtit (perndryshe ASP.NET mund te sherbeje temen e vjeter)
+    # Vetem dosjet qe s'i perdor asnje sajt tjeter qe punon (p.sh. Alpha e vjeter ne te njejtin server): nje dosje ne perdorim
+    # (DLL te ngarkuara nga w3wp) nuk riemertohet, keshtu qe mbetet e paprekur; pjesa tjeter fshihet (vetem kompilohet perseri).
     $tmp = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root'
-    if (Test-Path $tmp) { Get-ChildItem $tmp -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }
+    if (Test-Path $tmp) {
+        foreach ($d in @(Get-ChildItem $tmp -Directory -Force -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem $_.FullName -Directory -Force -ErrorAction SilentlyContinue })) {
+            $fshi = "$($d.FullName).fshi-" + (Get-Date -Format 'HHmmss')
+            try { Rename-Item $d.FullName $fshi -ErrorAction Stop } catch { continue }
+            Remove-Item $fshi -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
 
     # sekretet e avecLicense.config: DPAPI e ketij serveri (kopja e skedarit nuk hapet gjetiu)
     & (Join-Path $PSScriptRoot 'enkripto-sekretet.ps1') -Rruga (Join-Path $sajtiDir 'avecLicense.config')
