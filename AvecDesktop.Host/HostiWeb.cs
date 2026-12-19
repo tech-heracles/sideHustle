@@ -25,6 +25,7 @@ namespace AvecDesktop.Host
             this.porta = porta;
             this.rrugaFizike = rrugaFizike.EndsWith("\\") ? rrugaFizike : rrugaFizike + "\\";
             HostingEnvironment.RegisterObject(this);
+            HiqModulinOwin();
             degjuesi = new HttpListener();
             degjuesi.Prefixes.Add($"http://localhost:{porta}/");
             degjuesi.IgnoreWriteExceptions = true;
@@ -32,6 +33,37 @@ namespace AvecDesktop.Host
             for (int i = 0; i < Math.Max(4, Environment.ProcessorCount); i++)
                 degjuesi.BeginGetContext(MorriKerkesen, null);
             return HttpRuntime.AppDomainAppId;
+        }
+
+        /// <summary>
+        /// Microsoft.Owin.Host.SystemWeb ([assembly: OwinStartup]) regjistron OwinHttpModule (PreApplicationStart, para se
+        /// te arrijme ketu) dhe ai lexon HttpResponse.Headers, qe ne pipeline "classic" hedh PlatformNotSupportedException
+        /// ("requires IIS integrated pipeline mode") - p.sh. ne Login_Ndermarrje.aspx. OWIN sherben vetem per API-ne e
+        /// jashtme /External/Token, qe ne desktop (vetem localhost) nuk perdoret: e heqim modulin vetem ne kete AppDomain,
+        /// para kerkeses se pare (kur ASP.NET ndert modulet). Web.config dhe IIS mbeten te pandryshuar.
+        /// </summary>
+        private static void HiqModulinOwin()
+        {
+            try
+            {
+                const System.Reflection.BindingFlags bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance;
+                object regjistri = typeof(HttpApplication).GetField("_dynamicModuleRegistry", bf).GetValue(null);
+                if (regjistri == null)
+                    return;
+                var hyrjet = (System.Collections.IList)regjistri.GetType().GetField("_entries", bf).GetValue(regjistri);
+                if (hyrjet == null)
+                    return;
+                for (int i = hyrjet.Count - 1; i >= 0; i--)
+                {
+                    var tipi = hyrjet[i].GetType().GetField("Type", bf | System.Reflection.BindingFlags.Public).GetValue(hyrjet[i])?.ToString();
+                    if (tipi != null && tipi.IndexOf("Microsoft.Owin.Host.SystemWeb.OwinHttpModule", StringComparison.Ordinal) >= 0)
+                        hyrjet.RemoveAt(i);
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.WriteLine("AVEC Desktop: OwinHttpModule nuk u hoq: " + ex.Message);
+            }
         }
 
         /// <summary>Avec.exe e therret per te pare nese AppDomain-i eshte ende gjalle.</summary>

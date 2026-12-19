@@ -18,6 +18,19 @@ I njejti AVEC Accounting (PlatinumWeb, .NET 4.8) punon ne dy menyra:
 - Pa WebView2 Runtime (Windows 10 i vjeter): AVEC hapet ne shfletuesin e Windows dhe dritarja e vogel mban serverin.
 - Nje instance e vetme: hapja e dyte sjell perpara dritaren ekzistuese.
 
+## Pipeline "classic": cfare ndryshon nga IIS
+- OWIN (`[assembly: OwinStartup]`, API-ja e jashtme `/External/Token`) kerkon IIS integrated: `AvecDesktop.Host` heq
+  `OwinHttpModule` vetem ne AppDomain-in e vet, dhe `WebApiConfig` shton `HostAuthenticationFilter` vetem kur
+  `HttpRuntime.UsingIntegratedPipeline`. Ne desktop `/api/...` punon me forms auth; API-ja me token nuk ka kuptim (vetem localhost).
+- `Request.ServerVariables.Set` nuk lejohet: scopeID i ri ruhet ne `HttpContext.Items` (`SessionCache.ScopeID` e lexon aty).
+- MIME qe ne IIS vijne nga `staticContent` (.svg, .woff/.woff2, .ttf ...) i vendos `KerkeseWeb`.
+- Ne IIS sjellja mbetet e njejte (te gjitha kontrollet jane me `UsingIntegratedPipeline`).
+
+## Testi
+Nis Avec.exe me `$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port=9333'`, pastaj
+`node tools\smoke\desktop-test.js <dosje> 9333` (login DRAFT, Artikuj, Shitje, Shto shitje, Klientë, raporti Ditari ne viewer).
+Me `node tools\smoke\desktop-test.js <dosje> http://localhost:8080/` ben te njejtin kontroll ne IIS (baseline).
+
 ## Kerkesat ne PC
 - .NET Framework 4.8 (Windows 10/11 e kane), WebView2 Runtime (Windows 11 e ka).
 - SQL Server (Express) lokal ose ne rrjet, me databazen AVEC (si per IIS).

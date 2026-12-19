@@ -222,7 +222,7 @@ namespace AvecDesktop.Host
                 case HeaderServer:
                     return;
                 case HeaderContentType:
-                    pergjigja.ContentType = value;
+                    pergjigja.ContentType = TipiPerSkedarin(value);
                     return;
                 case HeaderLocation:
                     pergjigja.RedirectLocation = value;
@@ -230,6 +230,31 @@ namespace AvecDesktop.Host
                 default:
                     ShtoKoke(GetKnownResponseHeaderName(index), value);
                     return;
+            }
+        }
+
+        /// <summary>
+        /// StaticFileHandler i ASP.NET (classic) nuk njeh disa tipe qe ne IIS vijne nga staticContent/mimeMap
+        /// (p.sh. .svg del application/octet-stream dhe shfletuesi nuk e shfaq si imazh).
+        /// </summary>
+        private string TipiPerSkedarin(string tipi)
+        {
+            if (tipi == null || !tipi.StartsWith("application/octet-stream", StringComparison.OrdinalIgnoreCase))
+                return tipi;
+            switch (Path.GetExtension(GetUriPath() ?? string.Empty).ToLowerInvariant())
+            {
+                case ".svg": return "image/svg+xml";
+                case ".woff": return "font/woff";
+                case ".woff2": return "font/woff2";
+                case ".ttf": return "font/ttf";
+                case ".otf": return "font/otf";
+                case ".eot": return "application/vnd.ms-fontobject";
+                case ".json": return "application/json";
+                case ".gpx": return "text/xml";
+                case ".webmanifest": return "application/manifest+json";
+                case ".webp": return "image/webp";
+                case ".mp4": return "video/mp4";
+                default: return tipi;
             }
         }
 

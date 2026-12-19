@@ -2720,7 +2720,10 @@ namespace DbCore
 		{
 			var newScopeID = ScopeManager.GjeneroScopeId();
 			scopeId = newScopeID;
-			Request.ServerVariables.Set(ScopeManager.ScopeIdKey, newScopeID);
+			if (HttpRuntime.UsingIntegratedPipeline)
+				Request.ServerVariables.Set(ScopeManager.ScopeIdKey, newScopeID);
+			else
+				HttpContext.Current.Items[ScopeManager.ScopeIdKey] = newScopeID; // AVEC Desktop (classic): ServerVariables jane vetem per lexim
 			GlobalCacheManager.SetTemporaryScopeId(scopeId);
 			var mesazh = merrNdermarrjenPerPune(Session, idPerdoruesi, idNdermarrjes, kodiNdermarrjes, vitiNdermarrjes, idNdermarrjeVit, periudha);
 			GlobalCacheManager.RemoveTemporaryScopeId();

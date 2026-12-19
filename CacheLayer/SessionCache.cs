@@ -13,7 +13,8 @@ namespace CacheLayer
         internal string TemporaryScopeId;
         public string SessionID { get; }
 
-        public string ScopeID => !string.IsNullOrWhiteSpace(TemporaryScopeId) ? TemporaryScopeId : HttpContext.Current?.Request["scopeID"];
+        // Items["scopeID"]: AVEC Desktop (pipeline classic) ku Request.ServerVariables nuk mund te ndryshohen (shih clsFunksione.merrNdermarrjenPerPune)
+        public string ScopeID => !string.IsNullOrWhiteSpace(TemporaryScopeId) ? TemporaryScopeId : (HttpContext.Current?.Request["scopeID"] ?? HttpContext.Current?.Items["scopeID"] as string);
         /// <summary>
         /// kthen session ID e kesaj 
         /// </summary>
