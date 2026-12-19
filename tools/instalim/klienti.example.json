@@ -1,0 +1,26 @@
+{
+  "klienti": "EmriKlientit",
+  "sql": {
+    "instanca": "localhost\\AVEC",
+    "instaloNeseMungon": true,
+    "adminUser": "",
+    "adminPass": "",
+    "avecUser": "AVEC",
+    "avecPass": "VENDOS-FJALEKALIMIN-E-PERBASHKET-AVEC"
+  },
+  "databaza": "AVEC",
+  "bak": "db\\AVEC.bak",
+  "iis": {
+    "sajti": "Avec",
+    "pool": "AvecPool",
+    "porta": 8080,
+    "rrjet": true
+  },
+  "backup": {
+    "bucket": "",
+    "ora": "01:30"
+  },
+  "desktop": {
+    "shkurtore": true
+  }
+}
