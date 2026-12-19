@@ -12,7 +12,7 @@ the ones that are the last layout of a report that stays (215 Alpha Bank book, 7
 **Status 2026-11-23, part 2:** `06-heqja-konfigurimeve-dhe-temave.sql` (+ rollback, purge) is applied and purged on
 DRAFT: the Vodafone/Bazaar document configurations VFONE, USHDD, POROSIDD, BAZAAR, POROSIBAZAAR, FBD, FHDealer,
 "Promocioni Plus" (AE) and "Trasfero ne ISKSH" (TFISKSH) with their categories, levels and the pages
-Shto_AlphawebEnhancments / TransferoNeISKSH / LupaSkemaKontabel, and the per-user themes (T_THEME, T_THEMESAMBJENTE,
+the old "Enhancements" page / TransferoNeISKSH / LupaSkemaKontabel, and the per-user themes (T_THEME, T_THEMESAMBJENTE,
 T_THEMESDEVEXPRESSJQUERY, T_THEMEUSER, 27 procedures; the code no longer creates 10 theme rows per new user).
 FBKTHIM and FHKTHIM ("kthim" = return documents) were kept: their names are generic, so they need a decision first.
 

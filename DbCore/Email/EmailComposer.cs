@@ -577,7 +577,7 @@ namespace DbCore
                 string body = "Fjalëkalimi për t'u loguar në pajisjen me kod " + username + " është: " + passwordiIRi + " !";
                 string headerbody = rm.GetString("njoftimDokHeaderEmail", ci);
                 string footerbody = rm.GetString("njoftimDokFooterEmail", ci) + "<br />AVEC Accounting";
-                DbCore.clsMailSender mail = new DbCore.clsMailSender(subject);
+                DbCore.clsMailSender mail = new DbCore.clsMailSender(mySessionObjects.merrIdNdermarrjeSesioni(System.Web.HttpContext.Current.Session), subject);
                 mail.SendPlainAsyncEmail(toEmail, subject, headerbody + body + footerbody);
                 return new clsMesazh(true, "Një email me fjalëkalimin e ri po dërgohet në postën tuaj elektronike!");
             }
@@ -622,7 +622,7 @@ namespace DbCore
                     pdfAttachRaporte[i] = pdfAttach;
                 }
 
-                clsMailSender mail = new clsMailSender(subjekt);
+                clsMailSender mail = new clsMailSender(idNdermarrje, subjekt);
                 mail.SendAsyncEmailMultipleAttach(emails, subjekt, trupEmail, idNdermarrje, idPerdorues, pdfAttachRaporte);
                 logu.Info("Email-et u shtuan ne radhe per dergim!");
             }
@@ -971,7 +971,7 @@ namespace DbCore
                 body.Append(rm.GetString("labelRaportEmail", ci) + " : <a href='mailto:" + fromEmail + "?subject=RE: " + subject + "'>" + fromEmail + "</a>");
                 body.Append("</div></body>");
 
-                clsMailSender mail = new clsMailSender(subject);
+                clsMailSender mail = new clsMailSender(idNdermarrje, subject);
                 mail.SendPlainAsyncEmail(toEmail, subject, body + "", idNdermarrje, path + "image.png", idPerdoruesi);
 
                 return new clsMesazh(true, "Emaili u dergua me sukses!");
