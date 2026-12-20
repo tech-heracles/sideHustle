@@ -162,4 +162,16 @@ for ($i = 0; $i -lt 3 -and -not $ok; $i++) {
     } catch { Info "$url -> $($_.Exception.Message)"; Start-Sleep 5 }
 }
 if (-not $ok) { Write-Warning "Faqja e hyrjes nuk u hap: shiko $DosjaRe\log\ dhe Event Viewer. Kthimi: shih koken e ketij skripti." }
+
+# 7. perditesimi automatik i nates (nese paketa ka perditesimi\ + celesin: tools\klient-paketa.ps1 -ReleaseKey ose me dore)
+$pdDir = Join-Path $paketa 'perditesimi'
+$pdKey = Join-Path $pdDir 'release-reader-key.json'
+if ((Test-Path (Join-Path $pdDir 'install-perditesimi.ps1')) -and (Test-Path $pdKey)) {
+    Hap 'Perditesimi automatik i nates'
+    try {
+        & (Join-Path $pdDir 'install-perditesimi.ps1') -KeyFile $pdKey -Sajti $DosjaRe -AppPool $PoolRi -UrlKontrolli "http://localhost:$porta/Prezantohu.aspx"
+        Info 'detyra "AVEC Perditesimi" cdo nate ne 02:30 (C:\ProgramData\AvecUpdate)'
+    } catch { Info "KUJDES: perditesimi automatik nuk u instalua: $($_.Exception.Message)" }
+    Remove-Item $pdKey -Force -ErrorAction SilentlyContinue
+}
 Hap "Perfundoi. Sajti: $url   Backup i sajtit: $backup   Log: $log"

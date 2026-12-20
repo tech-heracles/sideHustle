@@ -265,8 +265,9 @@ then `RESTORE DATABASE ... WITH MOVE ...` as usual. To test a file without touch
 
 IIS cannot run a site from a URL: the site must be a folder on the server. So releases are published to a Google
 Cloud Storage bucket and a small scheduled script on each client server downloads and installs them. Scripts:
-`tools\release-online\`. The database is **not** touched: a release that needs database scripts is published with
-`-Manual` (see below) and installed by hand after the scripts.
+`tools\release-online\`. Database scripts travel inside the package (`bin\db-upgrade\`, docs/upgrade-klienti.md) and
+the updater runs the missing ones on every database of the server before switching the site, with a verified backup
+first. `-Manual` (see below) is only for an exceptional release that must be installed by hand.
 
 | What | Where / when |
 |---|---|
@@ -278,10 +279,11 @@ Cloud Storage bucket and a small scheduled script on each client server download
 | Client task | Task Scheduler `AVEC Perditesimi`, daily 02:30, as SYSTEM (before the 03:00 app-pool recycle) |
 | Client files | `C:\ProgramData\AvecUpdate\` (config, key, `logs\`, `last-run.json`, `versione-te-refuzuara.json`) |
 | Alerts | Event Log, Application, source `AvecUpdate`: 2000 updated, 2001 failed (site stayed on / went back to the old version), 2002 failed **and** the way back failed (check the site now) |
+| Report | the licence app, tab Serverat, column **Versioni**: the version each site runs (sent by the site with the licence call) and the last nightly result (red when it failed); stored in `avecInstallations/{id}.appVersion` / `.lastUpdate`, written only on change |
 
 The client server needs nothing extra: no gcloud, no open port. The script signs in to GCS with the key directly
-(PowerShell 5.1, .NET 4.7) and only makes outgoing HTTPS requests to `oauth2.googleapis.com` and
-`storage.googleapis.com`.
+(PowerShell 5.1, .NET 4.7) and only makes outgoing HTTPS requests to `oauth2.googleapis.com`,
+`storage.googleapis.com` and the licence server (`AvecLicenseUrl`, for the database connections and the report).
 
 ### Publishing a release (development PC)
 
@@ -321,19 +323,25 @@ installed by running `perditeso-avec.ps1` by hand after the scripts.
 3. copies `machineKey.config`, `avecLicense.config` from the site into it (an old `connectionStrings.config` is no
    longer carried over); the package's
    `Web.config` is used (the server's own settings live in `avecLicense.config`, section 4.3);
-4. puts `app_offline.htm` in the site, stops the app pool, **moves** (not copies, so it is instant) the client's folders
+4. if the package has `bin\db-upgrade\avec-db-upgrade.ps1`, asks the licence server for this server's databases (the same
+   encrypted connections the site uses; nothing changes if it can't be reached);
+5. puts `app_offline.htm` in the site, stops the app pool, runs the database upgrade on each database (verified COPY_ONLY
+   backup first, only when scripts are missing; then only the missing scripts; log in `C:\ProgramData\Avec\db-upgrade\`),
+   then **moves** (not copies, so it is instant) the client's folders
    `Arkiva`, `CUSTOMREPORTS`, `Import`, `log`, `App_Data`, `UploadFiles`, `AvecExport` into the new folder: a file the
    package also has stays the package's (e.g. `App_Data\MenuItems.xml`), everything else of the client moves;
-5. renames `Avec` → `Avec-old-<old version>-<time>` and the new folder → `Avec` (IIS keeps the same path),
+6. renames `Avec` → `Avec-old-<old version>-<time>` and the new folder → `Avec` (IIS keeps the same path),
    deletes `Temporary ASP.NET Files\root\*`, starts the pool and opens `urlKontrolli` (up to 3 minutes);
-6. if the page does not open with 200: stops the pool, puts the old folder and the client's folders back, starts the
+7. if a database script fails or the page does not open with 200: stops the pool, puts the old folder and the client's
+   folders back, **restores the upgraded databases from that backup** (the AVEC login needs `dbcreator`, which
+   INSTALO-AVEC.bat grants; otherwise event 2002 and the old site runs on the upgraded database), starts the
    pool, writes event 2001 and adds the version to `versione-te-refuzuara.json` so it is not tried again every night
    (the next published version installs normally);
-7. keeps the last 2 old folders (`mbajVersioneTeVjetra`), they hold no client data any more.
+8. keeps the last 2 old folders (`mbajVersioneTeVjetra`), they hold no client data any more.
 
 Users see the "po perditesohet" page for about a minute. Other switches: `-VetemKontrollo` (only shows the versions),
 `-Detyro` (installs even a refused or `-Manual` version), `-Rikthe` (back to the newest `Avec-old-*` folder now;
-the current version is marked refused). `"versioniFiks": "<version>"` in `config.json` keeps a client on one version
+the current version is marked refused; `-Rikthe` does not restore the database). `"versioniFiks": "<version>"` in `config.json` keeps a client on one version
 (it installs that version, even if older, and ignores the channel) until it is emptied again.
 
 ### Watch

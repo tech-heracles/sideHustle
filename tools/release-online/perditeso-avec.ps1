@@ -7,14 +7,18 @@
     3. shkarkon zip-in ne <workDir>\shkarkime, kontrollon madhesine dhe SHA256
     4. e hap ne <prind>\<sajti>-new-<versioni> dhe kontrollon qe eshte pakete e plote e kompiluar
     5. kopjon aty konfigurimet e serverit (machineKey/avecLicense.config; Web.config mbetet ai i paketes; pa connectionStrings.config)
-    6. app_offline.htm ne sajtin aktual, ndal app pool-in
+    6. app_offline.htm ne sajtin aktual, ndal app pool-in; nese paketa ka upgrade-in e databazes
+       (bin\db-upgrade\avec-db-upgrade.ps1, docs/upgrade-klienti.md): per cdo databaze te ketij serveri (lidhjet nga
+       serveri i licencave, si ne sajt) backup COPY_ONLY i verifikuar, pastaj vetem skriptet qe mungojne
     7. leviz dosjet e klientit (Arkiva, CUSTOMREPORTS, Import, log, App_Data, ...) ne sajtin e ri: skedaret qe i ka
        paketa mbeten te paketes, cdo gje tjeter e klientit kalon (levizje, jo kopje: e menjehershme)
     8. <sajti> -> <sajti>-old-<versioni i vjeter>-<ore>, <sajti>-new-<v> -> <sajti>   (IIS s'ka nevoje per ndryshim)
     9. fshin Temporary ASP.NET Files\root, ndez app pool-in, hap urlKontrolli (pret deri 3 min)
-   10. nese faqja nuk hapet: rikthim automatik ne versionin e vjeter dhe versioni shenohet si i refuzuar
-       (nuk provohet me cdo nate; versioni tjeter qe publikohet instalohet normalisht)
+   10. nese upgrade-i i databazes deshton ose faqja nuk hapet: rikthim automatik ne versionin e vjeter (edhe databazat
+       nga backup-i i asaj nate) dhe versioni shenohet si i refuzuar (nuk provohet me cdo nate; versioni tjeter qe
+       publikohet instalohet normalisht)
    11. mban mbajVersioneTeVjetra dosje te vjetra (pa te dhena: ato jane levizur), fshin me te vjetrat
+   12. i raporton rezultatin serverit te licencave (app-i i licencave: kolona "Versioni" e serverave)
 
   Perdorimi (PowerShell si Administrator):
     .\perditeso-avec.ps1                  kontrollon dhe instalon nese ka version te ri
@@ -22,10 +26,11 @@
     .\perditeso-avec.ps1 -Detyro          instalon edhe nese versioni eshte i refuzuar ose automatik=false
                                           (kanali vendos: nese kanali jep nje version me te vjeter, instalohet ai)
     .\perditeso-avec.ps1 -Rikthe          kthehet ne versionin e meparshem (dosja me e re <sajti>-old-*) dhe
-                                          shenon versionin aktual si te refuzuar
+                                          shenon versionin aktual si te refuzuar (databaza NUK rikthehet: backup-i i
+                                          perditesimit te fundit eshte ne logs\ si 'backup')
 
   Nuk ka nevoje per gcloud: hyrja ne GCS behet me celesin e service account-it (vetem lexim) direkt me REST.
-  Baza e te dhenave nuk preket. Konfigurimi: C:\ProgramData\AvecUpdate\config.json (shih config.example.json).
+  Konfigurimi: C:\ProgramData\AvecUpdate\config.json (shih config.example.json).
 #>
 param(
     [string]$ConfigPath = 'C:\ProgramData\AvecUpdate\config.json',
@@ -51,6 +56,7 @@ $mbaj      = [int](Opt 'mbajVersioneTeVjetra' 2)
 $konfigs   = @(Opt 'konfigurimet' @('machineKey.config', 'avecLicense.config'))
 $dosjet    = @(Opt 'dosjetEKlientit' @('Arkiva', 'CUSTOMREPORTS', 'Import', 'log', 'App_Data', 'UploadFiles', 'AvecExport'))
 $pastroTmp = [bool](Opt 'pastroTempAspNet' $true)
+$dbUpgrade = Opt 'dbUpgrade' 'bin\db-upgrade\avec-db-upgrade.ps1'   # relative ndaj sajtit te ri; bosh = pa upgrade DB
 $prindi    = Split-Path $sajti -Parent
 $emri      = Split-Path $sajti -Leaf
 $appcmd    = Join-Path $env:windir 'System32\inetsrv\appcmd.exe'
@@ -110,6 +116,112 @@ function Get-GcsFile([string]$obj, [string]$dst) {
         $wc.Headers.Add('Authorization', "Bearer $(Get-Token)")
         $wc.DownloadFile((Get-GcsUrl $obj), $dst)
     } finally { $wc.Dispose() }
+}
+
+# ---------- serveri i licencave (si sajti: avecLicense.config i sajtit) ----------
+function Read-Licenca([string]$dir) {
+    $f = Join-Path $dir 'avecLicense.config'
+    [xml]$x = Get-Content -LiteralPath $f -Raw
+    $v = @{}
+    foreach ($a in @($x.SelectNodes('//appSettings/add'))) { $v[$a.key] = $a.value }
+    $celesi = "$($v['AvecInstallationKey'])"
+    if ($celesi.StartsWith('dpapi:')) {
+        Add-Type -AssemblyName System.Security
+        $b = [Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($celesi.Substring(6)),
+            [Text.Encoding]::UTF8.GetBytes('AVEC.Sekretet.v1'), 'LocalMachine')
+        $celesi = [Text.Encoding]::UTF8.GetString($b)
+    }
+    if (-not $v['AvecLicenseUrl'] -or -not $v['AvecInstallationId'] -or -not $celesi) { throw "avecLicense.config pa AvecLicenseUrl/AvecInstallationId/AvecInstallationKey" }
+    return @{ url = $v['AvecLicenseUrl']; id = $v['AvecInstallationId']; celesi = $celesi }
+}
+function Invoke-Licencat([hashtable]$trupi) {
+    $l = Read-Licenca $sajti
+    $trupi['installationId'] = $l.id
+    $json = $trupi | ConvertTo-Json -Depth 5 -Compress
+    $r = Invoke-RestMethod -Method Post -Uri $l.url -Headers @{ 'X-Avec-Key' = $l.celesi } -ContentType 'application/json; charset=utf-8' `
+        -Body ([Text.Encoding]::UTF8.GetBytes($json)) -TimeoutSec 30
+    return @{ pergjigja = $r; celesi = $l.celesi }
+}
+# Pale e LicencatAvec.Dekripto (AvecCommon): "v1:" + base64(iv[16] | AES-256-CBC | HMAC-SHA256(iv | shifra))
+function Unprotect-Lidhja([string]$enc, [string]$celesi) {
+    if (-not $enc -or -not $enc.StartsWith('v1:')) { return $null }
+    $sha = [Security.Cryptography.SHA256]::Create()
+    $hex = -join ($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($celesi)) | ForEach-Object { $_.ToString('x2') })
+    $encKey = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes("AVEC.conn.enc|$hex"))
+    $macKey = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes("AVEC.conn.mac|$hex"))
+    $p = [Convert]::FromBase64String($enc.Substring(3))
+    $n = $p.Length - 32
+    $mac = (New-Object Security.Cryptography.HMACSHA256 (, $macKey)).ComputeHash($p, 0, $n)
+    for ($i = 0; $i -lt 32; $i++) { if ($mac[$i] -ne $p[$n + $i]) { throw 'Lidhja e enkriptuar nuk u verifikua (celes instalimi i ndryshem?)' } }
+    $aes = [Security.Cryptography.Aes]::Create()
+    $aes.Mode = 'CBC'; $aes.Padding = 'PKCS7'; $aes.Key = $encKey; $aes.IV = $p[0..15]
+    $d = $aes.CreateDecryptor()
+    return [Text.Encoding]::UTF8.GetString($d.TransformFinalBlock($p, 16, $n - 16))
+}
+# Databazat e ketij serveri (nje here secila, edhe kur disa licenca perdorin te njejten databaze)
+function Get-Databazat {
+    $r = Invoke-Licencat @{}
+    $lista = @{}
+    foreach ($c in @($r.pergjigja.companies)) {
+        $cs = Unprotect-Lidhja "$($c.connectionStringEnc)" $r.celesi
+        if (-not $cs) { continue }
+        $b = New-Object Data.SqlClient.SqlConnectionStringBuilder $cs
+        $k = "$($b.DataSource)|$($b.InitialCatalog)".ToLowerInvariant()
+        if (-not $lista.ContainsKey($k)) { $lista[$k] = @{ cs = $cs; emri = "$($b.DataSource)\$($b.InitialCatalog)"; db = $b.InitialCatalog } }
+    }
+    return @($lista.Values)
+}
+# Rezultati per app-in e licencave (avecInstallations/{id}.lastUpdate); nje gabim ketu nuk ndal asgje
+function Send-Raport([bool]$ok, [string]$veprimi, [string]$versioni, [string]$ngaVersioni, [string]$gabimi) {
+    try {
+        [void](Invoke-Licencat @{ update = @{ ok = $ok; action = $veprimi; version = $versioni; fromVersion = $ngaVersioni; error = "$gabimi" } })
+    } catch { Write-Log "  (raporti per serverin e licencave nuk u dergua: $($_.Exception.Message))" }
+}
+
+# ---------- databazat ----------
+function Invoke-Sql([string]$cs, [string]$sql, [hashtable]$param = @{}) {
+    $c = New-Object Data.SqlClient.SqlConnection $cs
+    try {
+        $c.Open()
+        $cmd = $c.CreateCommand(); $cmd.CommandText = $sql; $cmd.CommandTimeout = 0
+        foreach ($k in $param.Keys) { [void]$cmd.Parameters.AddWithValue($k, $param[$k]) }
+        return $cmd.ExecuteScalar()
+    } finally { $c.Dispose() }
+}
+function Get-MasterCs([string]$cs) {
+    $b = New-Object Data.SqlClient.SqlConnectionStringBuilder $cs
+    $b.InitialCatalog = 'master'; $b.Pooling = $false
+    return $b.ConnectionString
+}
+function Restore-Databaza([hashtable]$d) {
+    $q = "DECLARE @db sysname = @emri, @s nvarchar(max);
+SET @s = N'ALTER DATABASE ' + QUOTENAME(@db) + N' SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+RESTORE DATABASE ' + QUOTENAME(@db) + N' FROM DISK = @f WITH REPLACE;
+ALTER DATABASE ' + QUOTENAME(@db) + N' SET MULTI_USER;';
+EXEC sp_executesql @s, N'@f nvarchar(4000)', @f = @f"
+    try { Invoke-Sql (Get-MasterCs $d.cs) $q @{ '@emri' = $d.db; '@f' = $d.backup } | Out-Null }
+    catch {
+        try { Invoke-Sql (Get-MasterCs $d.cs) ("ALTER DATABASE [" + $d.db.Replace(']', ']]') + "] SET MULTI_USER") | Out-Null } catch { }
+        throw
+    }
+}
+# Skriptet SQL qe mungojne: bin\db-upgrade\avec-db-upgrade.ps1 i paketes se re (backup-in COPY_ONLY e ben vete, vetem
+# kur ka skripte per te ekzekutuar; rruga e tij ruhet ne $d.backup per rikthimin)
+function Invoke-DbUpgrade([string]$skripti, [hashtable]$d) {
+    $b = New-Object Data.SqlClient.SqlConnectionStringBuilder $d.cs
+    $rezF = Join-Path $workDir ("db-upgrade-{0}.json" -f ($d.db -replace '[^\w\.-]', '_'))
+    Remove-Item $rezF -Force -ErrorAction SilentlyContinue
+    $arg = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $skripti, '-Server', $b.DataSource, '-Databaza', $b.InitialCatalog, '-Po', '-Rezultat', $rezF)
+    if (-not $b.IntegratedSecurity) { $arg += @('-SqlUser', $b.UserID, '-SqlPass', $b.Password) }
+    $out = & powershell.exe @arg 2>&1
+    $kodi = $LASTEXITCODE
+    foreach ($l in @($out | Select-Object -Last 40)) { Write-Log "    $l" }
+    $r = if (Test-Path $rezF) { Get-Content $rezF -Raw | ConvertFrom-Json } else { $null }
+    if ($r -and $r.backup) { $d.backup = "$($r.backup)" }
+    if ($kodi -ne 0 -or -not $r -or $r.statusi -ne 'ok') {
+        throw "upgrade-i i databazes $($d.emri) deshtoi: $(if ($r -and $r.gabimi) { $r.gabimi } else { "kodi $kodi" })$(if ($r -and $r.log) { " (log: $($r.log))" })"
+    }
+    Write-Log ("    {0}: {1} skripte, skema {2}{3}" -f $d.emri, @($r.ekzekutuar).Count, $r.versioni, $(if ($d.backup) { ", backup $($d.backup)" } else { '' }))
 }
 
 # ---------- IIS ----------
@@ -189,13 +301,16 @@ function Remove-TempAspNet {
 $offlineHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="30"><title>AVEC Accounting</title></head><body style="font-family:Segoe UI,Arial;text-align:center;padding-top:15%"><h2>AVEC Accounting po perditesohet</h2><p>Faqja rihapet vete pas pak minutash.</p></body></html>'
 
 # Nderron sajtin aktual me $iRi (dosje prane tij). Kthen '' kur sajti i ri hapet; ndryshe kthen sajtin e vjeter dhe kthen gabimin.
-function Switch-Sajti([string]$iRi, [string]$vjeterEmri) {
+# $PasNdalimit: thirret me sajtin jashte pune (pool i ndalur), para nderrimit (upgrade-i i databazes); nese hedh gabim,
+# sajti i vjeter rindizet. $NeRikthim: thirret ne cdo rikthim pas $PasNdalimit, para se te ndizet sajti i vjeter.
+function Switch-Sajti([string]$iRi, [string]$vjeterEmri, [scriptblock]$PasNdalimit = $null, [scriptblock]$NeRikthim = $null) {
     $vjeter = Join-Path $prindi $vjeterEmri
     $levizjet = New-Object System.Collections.ArrayList
     $hapi = 'app_offline'
     try {
         Set-Content -LiteralPath (Join-Path $sajti 'app_offline.htm') -Value $offlineHtml -Encoding UTF8
         $hapi = 'ndalimi i app pool'; Stop-Pool
+        if ($PasNdalimit) { $hapi = 'upgrade-i i databazes'; & $PasNdalimit }
         $hapi = 'levizja e dosjeve te klientit'
         foreach ($d in $dosjet) { Move-Bashko (Join-Path $sajti $d) (Join-Path $iRi $d) $levizjet }
         Write-Log "  $($levizjet.Count) dosje/skedare te klientit u levizen"
@@ -206,6 +321,7 @@ function Switch-Sajti([string]$iRi, [string]$vjeterEmri) {
         $err = "$hapi`: $($_.Exception.Message)"
         Write-Log "  DESHTOI para nderrimit ($err); sajti mbetet si ishte"
         Undo-Levizjet $levizjet
+        if ($NeRikthim) { & $NeRikthim }
         Remove-Item -LiteralPath (Join-Path $sajti 'app_offline.htm') -Force -ErrorAction SilentlyContinue
         Start-Pool
         return $err
@@ -222,6 +338,7 @@ function Switch-Sajti([string]$iRi, [string]$vjeterEmri) {
         Rename-Me-Riprovim $sajti $iRi
         Rename-Me-Riprovim $vjeter $sajti
         Undo-Levizjet $levizjet
+        if ($NeRikthim) { & $NeRikthim }
         Remove-Item -LiteralPath (Join-Path $sajti 'app_offline.htm') -Force -ErrorAction SilentlyContinue
         Remove-TempAspNet
         Start-Pool
@@ -256,6 +373,8 @@ try {
         Write-Log "Rikthimi u krye. Versioni $vInst nuk do te instalohet me automatikisht."
         Write-Event "AVEC u rikthye ne versionin e meparshem; $vInst u shenua si i refuzuar." 2000
         Save-Gjendja @{ ok = $true; veprimi = 'rikthim'; versioni = $(if ($vOld) { $vOld.versioni } else { '' }) }
+        Send-Raport $true 'rikthim' $(if ($vOld) { "$($vOld.versioni)" } else { '' }) $vInst ''
+
         return
     }
 
@@ -306,14 +425,34 @@ try {
         Remove-Item -LiteralPath $csRi -Force
         Write-Log '  connectionStrings.config nuk kopjohet (lidhjet vijne nga Firebase)'
     }
+    # databazat: lista merret para se sajti te dale jashte pune (pa serverin e licencave nuk ndryshohet asgje)
+    $dbSkripti = if ($dbUpgrade) { Join-Path $iRi $dbUpgrade } else { '' }
+    $script:dbs = @()
+    if ($dbSkripti -and (Test-Path -LiteralPath $dbSkripti)) {
+        $script:dbs = @(Get-Databazat)
+        Write-Log "  Upgrade i databazave: $(if ($dbs.Count) { ($dbs | ForEach-Object { $_.emri }) -join ', ' } else { '(asnje lidhje nga serveri i licencave)' })"
+    } elseif ($dbUpgrade) { Write-Log "  Paketa s'ka ${dbUpgrade}: databazat nuk preken" }
+    $upgradeDb = { foreach ($d in $script:dbs) { Invoke-DbUpgrade $dbSkripti $d } }
+    $riktheDb = {
+        foreach ($d in $script:dbs) {
+            if (-not $d.backup) { continue }
+            Write-Log "  Rikthim i databazes $($d.emri) nga $($d.backup)"
+            try { Restore-Databaza $d; Write-Log '    u rikthye' }
+            catch {
+                $m2 = "Databaza $($d.emri) NUK u rikthye nga $($d.backup): $($_.Exception.Message). Sajti i vjeter po punon me databazen e perditesuar."
+                Write-Log "  $m2"; Write-Event $m2 2002
+            }
+        }
+    }
     Write-Log "Paketa $v gati ne $iRi; nderrimi i sajtit"
 
-    $err = Switch-Sajti $iRi "$emri-old-$(if ($vInst) { $vInst -replace '[^\w\.-]', '_' } else { 'pa-version' })-$(Get-Date -Format 'yyyyMMdd-HHmm')"
+    $err = Switch-Sajti $iRi "$emri-old-$(if ($vInst) { $vInst -replace '[^\w\.-]', '_' } else { 'pa-version' })-$(Get-Date -Format 'yyyyMMdd-HHmm')" $upgradeDb $riktheDb
     if ($err) {
-        if ($err -like 'sajti i ri nuk hapet*') { Add-Refuzuar $v $err }
+        if ($err -like 'sajti i ri nuk hapet*' -or $err -like 'upgrade-i i databazes*') { Add-Refuzuar $v $err }
         $msg = "Perditesimi ne $v deshtoi, sajti mbeti/u kthye ne $vInst. $err"
         Write-Log $msg; Write-Event $msg 2001
         Save-Gjendja @{ ok = $false; veprimi = 'perditesim'; versioni = $vInst; gabimi = $err; tentuar = $v }
+        Send-Raport $false 'perditesim' $v $vInst $err
         exit 1
     }
 
@@ -327,10 +466,13 @@ try {
     $msg = "AVEC Accounting u perditesua: $vInst -> $v"
     Write-Log $msg; Write-Event $msg 2000
     Save-Gjendja @{ ok = $true; veprimi = 'perditesim'; versioni = $v; ngaVersioni = $vInst }
+    Send-Raport $true 'perditesim' $v $vInst ''
+
 } catch {
     $msg = "Perditesimi deshtoi: $($_.Exception.Message)"
     Write-Log $msg; Write-Event $msg 2001
     Save-Gjendja @{ ok = $false; gabimi = $_.Exception.Message }
+    if (-not $VetemKontrollo) { Send-Raport $false 'perditesim' "$v" "$vInst" $_.Exception.Message }
     exit 1
 } finally {
     Remove-Item $lock -Force -ErrorAction SilentlyContinue

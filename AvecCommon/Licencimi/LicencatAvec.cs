@@ -375,6 +375,19 @@ namespace DbCore.IMBUtils.Licencimi
 
         private static List<IntegrimPos> integrimeTeReja;
 
+        /// <summary>Versioni i release-it (bin\avec-release.json nga tools\release-paketa.ps1); null ne sajtin e zhvillimit.
+        /// Dergohet me cdo thirrje: serveri i licencave e ruan vetem kur ndryshon (kolona "Versioni" ne app-in e licencave).</summary>
+        private static readonly Lazy<string> VersioniSajtit = new Lazy<string>(() =>
+        {
+            try
+            {
+                string f = HostingEnvironment.MapPath("~/bin/avec-release.json");
+                if (f == null || !File.Exists(f)) return null;
+                return Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(f))["versioni"]?.ToString();
+            }
+            catch (Exception ex) { log.Warn(ex, "bin/avec-release.json nuk u lexua"); return null; }
+        });
+
         private static List<LicencaAvec> Shkarko()
         {
             string url = WebConfigurationManager.AppSettings["AvecLicenseUrl"];
@@ -393,7 +406,7 @@ namespace DbCore.IMBUtils.Licencimi
                     try { shitjet = GjendjaShitjeve?.Invoke(); }
                     catch (Exception ex) { log.Warn(ex, "Gjendja e shitjeve te POS nuk u llogarit"); }
                 }
-                kerkesa.Content = new StringContent(JsonConvert.SerializeObject(new { installationId = instalimi, usage = perdorimi, salesStatus = shitjet }),
+                kerkesa.Content = new StringContent(JsonConvert.SerializeObject(new { installationId = instalimi, usage = perdorimi, salesStatus = shitjet, appVersion = VersioniSajtit.Value }),
                     Encoding.UTF8, "application/json");
                 using (HttpResponseMessage pergjigja = klienti.SendAsync(kerkesa).GetAwaiter().GetResult())
                 {
