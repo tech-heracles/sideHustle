@@ -8,6 +8,7 @@
 #      vetem si shenja. Pasoje: ne kete sajt nuk mund te ndryshohet/shtohet nje .aspx vec e vec - cdo perditesim behet
 #      me paketen e plote. Me -Perditesueshem perdoret -u: .aspx mbeten te plota dhe kompilohen ne serverin e klientit
 #      ne hapjen e pare te seciles faqe, pra fitimi eshte me i vogel.)
+#   3b. bin\db-upgrade\ = tools\db-upgrade\avec-db-upgrade.ps1 + manifest + skriptet (upgrade-i i databazes, i padukshem ne IIS)
 #   4. VERSION.txt, bin\avec-release.json (versioni qe lexon perditesuesi i klientit) dhe zip
 #   5. me -Publiko: ngarkon zip-in ne bucket-in e release-ve dhe e ben versionin aktual te kanalit (-Kanali, default
 #      stable); serverat e klienteve me tools\release-online e instalojne vete naten (docs/go-live.md, seksioni 10)
@@ -91,6 +92,17 @@ $argumentet += $sajti
 & $compiler @argumentet 2>&1 | Where-Object { $_ -notmatch 'warning CS0618' }
 if ($LASTEXITCODE -ne 0) { throw "aspnet_compiler deshtoi ($LASTEXITCODE)" }
 
+"   db-upgrade (Avec\bin\db-upgrade: upgrade-i i databazes udheton me cdo sajt, edhe ne release-in online)"
+& (Join-Path $PSScriptRoot 'db-upgrade\kopjo-db-upgrade.ps1') -Dalja (Join-Path $sajti 'bin\db-upgrade')
+$skemaFundit = ((Get-Content (Join-Path $repo 'docs\sql\upgrade\manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json).skriptet | Select-Object -Last 1).id
+# DRAFT (burimi i .bak-eve te klienteve te rinj) duhet te kete cdo skript te manifest-it
+try {
+    $c = New-Object Data.SqlClient.SqlConnection 'Data Source=localhost\HERACLES;Initial Catalog=DRAFT;Integrated Security=SSPI;Connect Timeout=5'
+    $c.Open(); $k = $c.CreateCommand(); $k.CommandText = "SELECT CASE WHEN OBJECT_ID('dbo.T_AVEC_SKEMA') IS NULL THEN 0 ELSE (SELECT COUNT(*) FROM dbo.T_AVEC_SKEMA WHERE ID = '$skemaFundit') END"
+    if ([int]$k.ExecuteScalar() -ne 1) { Write-Warning "DRAFT nuk ka ende skriptin e fundit te manifest-it ($skemaFundit): tools\db-upgrade\avec-db-upgrade.ps1 -Databaza DRAFT" }
+    $c.Close()
+} catch { "   (DRAFT ne localhost\HERACLES nuk u kontrollua)" }
+
 "4/4 VERSION.txt, avec-release.json dhe zip"
 [ordered]@{
     versioni  = $versioni
@@ -98,12 +110,14 @@ if ($LASTEXITCODE -ne 0) { throw "aspnet_compiler deshtoi ($LASTEXITCODE)" }
     data      = (Get-Date).ToString('s')
     kompilimi = $(if ($Perditesueshem) { 'u' } else { 'i plote' })
     paster    = [bool]$paster
+    skema     = $skemaFundit
 } | ConvertTo-Json | Set-Content (Join-Path $sajti 'bin\avec-release.json') -Encoding ASCII
 @(
     "AVEC Accounting - paketa e kompiluar paraprakisht",
     "Versioni: $versioni",
     "Data: $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
     "Commit: $commit" + $(if ($paster) { '' } else { ' (me ndryshime te pa-commit-uara)' }),
+    "Skema e databazes: $skemaFundit (upgrade: Avec\bin\db-upgrade\avec-db-upgrade.ps1)",
     "Kompilimi: " + $(if ($Perditesueshem) { 'aspnet_compiler -u (.aspx te plota)' } else { 'aspnet_compiler i plote (.aspx vetem shenja; perditesimet vetem me pakete te plote)' })
 ) | Set-Content (Join-Path $Dalja 'VERSION.txt') -Encoding utf8
 if (-not $PaZip) {

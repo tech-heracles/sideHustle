@@ -10,6 +10,7 @@
 #   2. IIS + ASP.NET 4.8: ngrihen nese mungojne
 #   3. SQL Server: instanca e klienti.json; nese mungon dhe lejohet, instalohet SQL Server 2025 Express
 #   4. login-i AVEC, restore i databazes VETEM nese nuk ekziston (nje databaze ekzistuese nuk mbishkruhet kurre),
+#      skriptet e skemes qe .bak-it i mungojne (Avec\bin\db-upgrade; nje databaze ekzistuese vetem kontrollohet),
 #      perdoruesi AVEC db_owner, master key-t i shtohet celesi i ketij serveri
 #   5. sajti: nese sajti IIS ekziston ne nje dosje tjeter, merren prej saj sekretet dhe dosjet e te dhenave
 #      (App_Data, Arkiva, CUSTOMREPORTS, Import, log, UploadFiles, AvecExport); pool 64-bit, keep-warm, te drejtat,
@@ -196,6 +197,21 @@ EXEC (@s);
         Remove-Item $bakSql -ErrorAction SilentlyContinue
         Ok "Databaza $db u krijua nga backup-i"
     }
+    # skema e databazes ne versionin e sajtit: vetem skriptet qe mungojne (dbo.T_AVEC_SKEMA); databaza e sapo-krijuar nuk do backup
+    $dbUpg = Join-Path $Paketa 'Avec\bin\db-upgrade\avec-db-upgrade.ps1'
+    if (Test-Path $dbUpg) {
+        $ua = @{ Server = $instanca; Databaza = $db; Po = $true; Rezultat = (Join-Path $Paketa 'db-upgrade-rezultati.json') }
+        if ($cfg.sql.adminUser) { $ua.SqlUser = $cfg.sql.adminUser; $ua.SqlPass = $cfg.sql.adminPass }
+        if ($ekziston -isnot [DBNull]) {
+            & $dbUpg @ua -Kontrollo | Out-Null
+            $mung = @((Get-Content $ua.Rezultat -Raw | ConvertFrom-Json).mungojne)
+            if ($mung.Count) { Kujdes "Databaza $db nuk ka $($mung.Count) skripte te skemes ($($mung -join ', ')): nis UPGRADE.bat i paketes se upgrade-it" }
+            else { Ok "skema e databazes eshte e plote" }
+        } else {
+            & $dbUpg @ua -PaBackup
+            Ok "skema e databazes: $((Get-Content $ua.Rezultat -Raw | ConvertFrom-Json).versioni)"
+        }
+    } else { Kujdes 'Paketa nuk ka Avec\bin\db-upgrade: skema e databazes nuk u kontrollua' }
     [void](Sql @"
 DECLARE @s nvarchar(max);
 IF USER_ID(@u) IS NULL

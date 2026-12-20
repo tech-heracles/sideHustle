@@ -1,0 +1,453 @@
+{
+  "_shenim": [
+    "Historiku i skemes se databazes AVEC, ne rradhen qe skriptet u aplikuan ne DRAFT.",
+    "Cdo skript i ri i docs/sql/draft ose docs/sql/optimisation qe ekzekutohet ne DRAFT shtohet ketu ne fund (lloji auto) dhe ekzekutohet ne DRAFT me tools/db-upgrade/avec-db-upgrade.ps1, qe e shenon ne dbo.T_AVEC_SKEMA.",
+    "lloji: auto = ekzekutohet te cdo databaze qe s'e ka; historik = para bazes minimale (draft-20), nuk ekzekutohet kurre automatikisht; vetem-draft = vetem ne DRAFT, te klientet shenohet si i kapercyer.",
+    "prova: shprehje SQL (1 = i aplikuar) qe perdoret vetem kur databaza nuk ka ende dbo.T_AVEC_SKEMA, per te gjetur bazen.",
+    "kopjeDraft: kushti DB_NAME() LIKE 'DRAFT%' zevendesohet me 1 = 1 kur databaza e klientit eshte kopje e DRAFT (ka ndermarrjen AVEC). vetemKopjeDraft: kapercehet kur nuk eshte kopje e DRAFT."
+  ],
+  "skriptet": [
+    {
+      "id": "opt-00",
+      "skedari": "optimisation/00-ruajtje.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-01",
+      "skedari": "optimisation/01-drop-redundant-indexes.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-02",
+      "skedari": "optimisation/02-file-growth.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-04",
+      "skedari": "optimisation/04-eksport-shitje.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-05",
+      "skedari": "optimisation/05-eksport-magazina.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-06",
+      "skedari": "optimisation/06-kontroll-gjendje.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-07",
+      "skedari": "optimisation/07-kontroll-dublikate.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-08",
+      "skedari": "optimisation/08-ruajtje-magazine.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-09",
+      "skedari": "optimisation/09-cmim-mesatar.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-10",
+      "skedari": "optimisation/10-nr-reference.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-11",
+      "skedari": "optimisation/11-renditja-magazine.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-12",
+      "skedari": "optimisation/12-kontroll-dublikate-plan.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-13",
+      "skedari": "optimisation/13-renditja-koka-magazine.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-14",
+      "skedari": "optimisation/14-adresa-klienti.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-15",
+      "skedari": "optimisation/15-kodbari-indeks.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-16",
+      "skedari": "optimisation/16-eksport-shitje-autorizim.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-17",
+      "skedari": "optimisation/17-cmim-mesatar-indekse.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-18",
+      "skedari": "optimisation/18-kontroll-gjendje-pa-ddl.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-19",
+      "skedari": "optimisation/19-atribute-unike.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-20",
+      "skedari": "optimisation/20-periudha-indekse.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-21",
+      "skedari": "optimisation/21-ruajtje-magazine-pa-rikompilim.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-22",
+      "skedari": "optimisation/22-artikuj-import-grup.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-23",
+      "skedari": "optimisation/23-lupa-artikull-pa-gjendje-kur-bosh.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-24",
+      "skedari": "optimisation/24-ruajtje-magazine-progresivi.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-25",
+      "skedari": "optimisation/25-cmim-mesatar-shuma-direkte.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-26",
+      "skedari": "optimisation/26-cmim-mesatar-konfigurime.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-27",
+      "skedari": "optimisation/27-konfigurim-grida-indekse.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-28",
+      "skedari": "optimisation/28-import-statusi-dhe-indekse.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-29",
+      "skedari": "optimisation/29-artikuj-lista.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-30",
+      "skedari": "optimisation/30-gjendja-magazines.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-31",
+      "skedari": "optimisation/31-klientet-autorizime.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-32",
+      "skedari": "optimisation/32-artikuj-lista-server-mode.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-33",
+      "skedari": "optimisation/33-klientet-lista-server-mode.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-34",
+      "skedari": "optimisation/34-raporte-karaktere-te-prishura.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-35",
+      "skedari": "optimisation/35-modelet-e-pasqyrave-buxhetore.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-36",
+      "skedari": "optimisation/36-raporti-levizja-ne-cash.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-37",
+      "skedari": "optimisation/37-kolona-pershkrimkonfigambjente.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-38",
+      "skedari": "optimisation/38-emrat-e-raporteve-mojibake.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-39",
+      "skedari": "optimisation/39-kategoriniveldok-pershkrimi.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-40",
+      "skedari": "optimisation/40-raporti-shperndarja-klienteve.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-41",
+      "skedari": "optimisation/41-paradheniet-idllogari.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-42",
+      "skedari": "optimisation/42-fsheh-raportet-vodafone-tollona.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-43",
+      "skedari": "optimisation/43-indekse-raporte-te-ngadalta.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-44",
+      "skedari": "optimisation/44-raporte-te-ngadalta-klientet.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "opt-45",
+      "skedari": "optimisation/45-raporti-analiza-e-porosive.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-01",
+      "skedari": "draft/01-lista-me-pak-kolona.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-02",
+      "skedari": "draft/02-celesat-e-punonjesve.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-03",
+      "skedari": "draft/03-titujt-e-faqeve.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-04",
+      "skedari": "draft/04-dashboard-shqip.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-05",
+      "skedari": "draft/05-heqja-bi-dhe-mbetjeve.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-06",
+      "skedari": "draft/06-heqja-konfigurimeve-dhe-temave.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-07",
+      "skedari": "draft/07-heqja-crm-gis-dashboard-harta.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-08",
+      "skedari": "draft/08-heqja-mobile.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-09",
+      "skedari": "draft/09-heqja-oshee.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-10",
+      "skedari": "draft/10-heqja-dast-epayslip-polica.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-11",
+      "skedari": "draft/11-objekte-te-pavlefshme.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-12",
+      "skedari": "draft/12-mbetjet-crm-mobile-licenca.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-13",
+      "skedari": "draft/13-kontrolli-2026-11-25.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-14",
+      "skedari": "draft/14-numra-automatike.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-15",
+      "skedari": "draft/15-procedura-email-ndermarrja.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-16",
+      "skedari": "draft/16-emertime-ui.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-17",
+      "skedari": "draft/17-heqja-aprovime-raporte.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-18",
+      "skedari": "draft/18-favoritet-e-kryefaqes.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-19",
+      "skedari": "draft/19-integrimi-firebase.sql",
+      "lloji": "historik"
+    },
+    {
+      "id": "draft-20",
+      "skedari": "draft/20-integrimi-firebase-entitetet.sql",
+      "lloji": "historik",
+      "prova": "OBJECT_ID('dbo.T_INTEGRIM_FIREBASE_ENTITET') IS NOT NULL",
+      "shenim": "baza minimale: DRAFT i 2026-11-30 ose me i ri"
+    },
+    {
+      "id": "draft-21",
+      "skedari": "draft/21-pastrimi-i-te-dhenave-test.sql",
+      "lloji": "vetem-draft"
+    },
+    {
+      "id": "opt-46",
+      "skedari": "optimisation/46-indeks-pa-filter-roldrejtatrupi.sql",
+      "lloji": "auto",
+      "prova": "EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.T_ROLDREJTATRUPI') AND name = 'IX_T_ROLDREJTATRUPI_RAPORTI' AND has_filter = 0)"
+    },
+    {
+      "id": "draft-22",
+      "skedari": "draft/22-integrimi-disa-kompani-pos.sql",
+      "lloji": "auto",
+      "prova": "COL_LENGTH('dbo.T_INTEGRIM_FIREBASE_DOK', 'IDKOMPANIE') IS NOT NULL"
+    },
+    {
+      "id": "draft-23",
+      "skedari": "draft/23-shitjet-pos.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('dbo.T_POS_SHITJE') IS NOT NULL",
+      "kopjeDraft": true
+    },
+    {
+      "id": "draft-24",
+      "skedari": "draft/24-limitet-klienteve-draft.sql",
+      "lloji": "auto",
+      "kopjeDraft": true
+    },
+    {
+      "id": "draft-25",
+      "skedari": "draft/25-konfigurime-email.sql",
+      "lloji": "auto",
+      "prova": "EXISTS (SELECT 1 FROM dbo.T_KOMPONENTE WHERE KOMPONEMRI = 'KonfigurimeEmail.aspx')",
+      "kopjeDraft": true
+    },
+    {
+      "id": "draft-26",
+      "skedari": "draft/26-pastrimi-licencave-roleve.sql",
+      "lloji": "auto",
+      "kopjeDraft": true
+    },
+    {
+      "id": "draft-27",
+      "skedari": "draft/27-numra-automatike-anullim-urdhra.sql",
+      "lloji": "auto"
+    },
+    {
+      "id": "draft-28",
+      "skedari": "draft/28-heqja-mbetjeve-vodafone-arka.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('hequr.T_RENDI_28') IS NOT NULL"
+    },
+    {
+      "id": "draft-29",
+      "skedari": "draft/29-dizajne-urdher-pagesash.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('hequr.T_RAPXDESIGN_29') IS NOT NULL"
+    },
+    {
+      "id": "draft-30",
+      "skedari": "draft/30-aktive-baze.sql",
+      "lloji": "auto",
+      "vetemKopjeDraft": true
+    },
+    {
+      "id": "draft-31",
+      "skedari": "draft/31-numerues-arka-sipas-arketimeve.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('hequr.NRAUTOMATIKFUNDIT_31') IS NOT NULL"
+    },
+    {
+      "id": "draft-32",
+      "skedari": "draft/32-heqja-t-test-merridmonedhe.sql",
+      "lloji": "auto"
+    },
+    {
+      "id": "draft-33",
+      "skedari": "draft/33-heqja-raporte-gis-inventar.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('hequr.T_RENDI_33') IS NOT NULL"
+    },
+    {
+      "id": "draft-34",
+      "skedari": "draft/34-pa-filter-licence.sql",
+      "lloji": "auto"
+    },
+    {
+      "id": "draft-35",
+      "skedari": "draft/35-roli-super-te-drejta-te-plota.sql",
+      "lloji": "auto"
+    },
+    {
+      "id": "draft-36",
+      "skedari": "draft/36-heqja-role-jetime.sql",
+      "lloji": "auto"
+    },
+    {
+      "id": "draft-37",
+      "skedari": "draft/37-emri-avec.sql",
+      "lloji": "auto",
+      "prova": "COL_LENGTH('dbo.T_SERVERSETTINGS', 'VersioniAvec') IS NOT NULL"
+    },
+    {
+      "id": "opt-47",
+      "skedari": "optimisation/47-mandati-dhenesi-nga-klienti.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_DEFINITION(OBJECT_ID('dbo.PRC_RAP_MANDAT_ARKETIM_PAGESE')) LIKE '%@nrKlientesh = 1 THEN @FIRSTCLIENT%'"
+    },
+    {
+      "id": "opt-48",
+      "skedari": "optimisation/48-gjendja-magazines-snapshot.sql",
+      "lloji": "auto"
+    }
+  ]
+}

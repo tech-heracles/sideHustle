@@ -48,6 +48,9 @@ if (-not $Sajti) {
     $Sajti = Join-Path $Dalja 'stage-sajti\Avec'
 }
 Copy-Item $Sajti (Join-Path $paketa 'Avec') -Recurse
+# upgrade-i i databazes: instaluesi e nis pas restore-it (nje .bak me i vjeter se skema e release-it plotesohet vete)
+if (Test-Path (Join-Path $paketa 'Avec\bin\db-upgrade')) { Remove-Item (Join-Path $paketa 'Avec\bin\db-upgrade') -Recurse -Force }
+& (Join-Path $PSScriptRoot 'db-upgrade\kopjo-db-upgrade.ps1') -Dalja (Join-Path $paketa 'Avec\bin\db-upgrade')
 Copy-Item $AvecLicenseConfig (Join-Path $paketa 'Avec\avecLicense.config')
 Copy-Item $MachineKeyConfig (Join-Path $paketa 'Avec\machineKey.config')
 
