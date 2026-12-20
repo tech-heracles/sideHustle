@@ -448,6 +448,11 @@
       "id": "opt-48",
       "skedari": "optimisation/48-gjendja-magazines-snapshot.sql",
       "lloji": "auto"
+    },
+    {
+      "id": "draft-38",
+      "skedari": "draft/38-mbyllja-vitit-te-drejtat-tabe.sql",
+      "lloji": "auto"
     }
   ]
 }

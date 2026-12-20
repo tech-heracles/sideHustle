@@ -1087,10 +1087,12 @@ namespace DbCore.DbKontabiliteti
                 db.rollbackTransaksion();
                 return uruajt;
             }
-            catch (Exception)
+            catch (Exception err)
             {
+                // me pare kthehej uruajt (Status = true): UI tregonte "Viti ushtrimor u mbyll me sukses" pa u mbyllur asgje
                 db.rollbackTransaksion();
-                return uruajt;
+                NLog.LogManager.GetCurrentClassLogger().Error(err, "Mbyllja e vitit " + viti.KodiViti + " deshtoi");
+                return new MesazhGabimi(err.Message + " " + MessagesResource.Messages["msgMbylljaVititNkUKrye"]);
             }
         }
 
