@@ -128,6 +128,13 @@ Set-ItemProperty "IIS:\AppPools\$PoolRi" -Name recycling.periodicRestart.time -V
 Clear-ItemProperty "IIS:\AppPools\$PoolRi" -Name recycling.periodicRestart.schedule
 New-ItemProperty "IIS:\AppPools\$PoolRi" -Name recycling.periodicRestart.schedule -Value @{ value = '03:00:00' } | Out-Null
 icacls $DosjaRe /grant "IIS AppPool\${PoolRi}:(OI)(CI)M" /T /Q | Out-Null
+# pa Application Initialization, AlwaysRunning/preload nuk e nisin aplikacionin para kerkeses se pare
+try {
+    if ((Get-WindowsOptionalFeature -Online -FeatureName IIS-ApplicationInit).State -ne 'Enabled') {
+        Enable-WindowsOptionalFeature -Online -FeatureName IIS-ApplicationInit -All -NoRestart | Out-Null
+        Info 'IIS Application Initialization u aktivizua'
+    }
+} catch { Info "KUJDES: IIS Application Initialization nuk u aktivizua ($($_.Exception.Message))" }
 Info "rruga $DosjaRe, 64-bit, .NET 4, keep-warm, te drejtat per IIS AppPool\$PoolRi"
 $tmp = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319\Temporary ASP.NET Files\root'
 if (Test-Path $tmp) {
