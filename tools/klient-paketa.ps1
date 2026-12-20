@@ -1,12 +1,12 @@
 # Pergatit paketen e instalimit per nje klient: Alkid e kopjon te C:\Sites\ te serveri dhe nis INSTALO-AVEC.bat
-# (tools\instalim\instalo-avec.ps1 ben IIS, SQL, databazen, backup-in ne bucket dhe desktop-in). Shiko docs\instalimi.md.
+# (tools\instalim\instalo-avec.ps1 ben IIS, SQL, databazen, backup-in ne bucket dhe perditesimin automatik). Shiko docs\instalimi.md.
 #
 #   .\tools\klient-paketa.ps1 -Klienti FatosBregu -Dalja C:\Users\CTS\Documents\PosiLagur\klient-FatosBregu-2026-12-20 `
 #       -Bak <AVEC.bak (DRAFT i paster ose databaza e klientit e pershtatur)> -AvecPass <fjalekalimi i perbashket AVEC> `
 #       -AvecLicenseConfig <avecLicense.config i klientit> -MachineKeyConfig <machineKey.config> `
 #       -SqlMedia <SQLEXPR_x64_ENU.exe ose dosje me setup.exe> -Bucket avec-backup-<klienti> -BackupKeyDir <dosja me writer/reader-key.json> `
 #       [-Instanca localhost\AVEC] [-SqlAdminUser sa -SqlAdminPass ...] [-Databaza AVEC] [-Porta 8080] `
-#       [-Sajti <Avec\ i nje release-paketa ekzistuese>] [-WebView2Setup MicrosoftEdgeWebview2Setup.exe] [-SqlCmd sqlcmd.exe]
+#       [-ReleaseKey <celesat-release\release-reader-<klienti>.json>] [-Sajti <Avec\ i nje release-paketa ekzistuese>] [-SqlCmd sqlcmd.exe]
 #
 # Paketa ka sekrete (licenca, machineKey, fjalekalimet SQL, celesat e bucket-it): mbaje vetem ne PosiLagur / USB.
 param(
@@ -26,9 +26,8 @@ param(
     [string] $Bucket = '',
     [string] $BackupKeyDir,
     [string] $Sajti,
-    [string] $WebView2Setup,
+    [string] $ReleaseKey,             # tools\release-online\gcp-setup-release.ps1 -Klienti <X>: perditesimi automatik
     [string] $SqlCmd,
-    [switch] $PaDesktop,
     [switch] $PaZip,
     [string] $MSBuild = 'C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe'
 )
@@ -52,18 +51,7 @@ Copy-Item $Sajti (Join-Path $paketa 'Avec') -Recurse
 Copy-Item $AvecLicenseConfig (Join-Path $paketa 'Avec\avecLicense.config')
 Copy-Item $MachineKeyConfig (Join-Path $paketa 'Avec\machineKey.config')
 
-if (-not $PaDesktop) {
-    "2 desktop (Avec.exe)"
-    & $MSBuild (Join-Path $repo 'AvecDesktop\AvecDesktop.csproj') -restore '-p:Configuration=Release' -m -v:m -nologo
-    if ($LASTEXITCODE -ne 0) { throw "MSBuild deshtoi ($LASTEXITCODE)" }
-    $exeDalja = Join-Path $repo 'AvecDesktop\bin\Release\net48'
-    New-Item -ItemType Directory -Force (Join-Path $paketa 'desktop') | Out-Null
-    Get-ChildItem $exeDalja | Where-Object { $_.Name -notmatch '\.(pdb|xml)$' } | Copy-Item -Destination (Join-Path $paketa 'desktop') -Recurse
-    Copy-Item (Join-Path $exeDalja 'AvecDesktop.Host.dll') (Join-Path $paketa 'Avec\bin\') -Force
-    if ($WebView2Setup) { New-Item -ItemType Directory -Force (Join-Path $paketa 'webview2') | Out-Null; Copy-Item $WebView2Setup (Join-Path $paketa 'webview2\MicrosoftEdgeWebview2Setup.exe') }
-}
-
-"3 databaza, SQL, instaluesi"
+"2 databaza, SQL, instaluesi"
 New-Item -ItemType Directory -Force (Join-Path $paketa 'db'), (Join-Path $paketa 'instalo') | Out-Null
 Copy-Item $Bak (Join-Path $paketa "db\$Databaza.bak")
 if ($SqlMedia) {
@@ -80,17 +68,25 @@ Copy-Item (Join-Path $PSScriptRoot 'instalim\instalo-avec.ps1'), (Join-Path $PSS
     bak      = "db\$Databaza.bak"
     iis      = [ordered]@{ sajti = 'Avec'; pool = 'AvecPool'; porta = $Porta; rrjet = $true }
     backup   = [ordered]@{ bucket = $Bucket; ora = '01:30' }
-    desktop  = [ordered]@{ shkurtore = (-not $PaDesktop) }
 } | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $paketa 'instalo\klienti.json') -Encoding ASCII
 
 if ($Bucket) {
-    "4 backup ne bucket ($Bucket)"
+    "3 backup ne bucket ($Bucket)"
     $bk = Join-Path $paketa 'backup'
     New-Item -ItemType Directory -Force $bk | Out-Null
     Copy-Item (Join-Path $PSScriptRoot 'backup-offsite\*') $bk -Exclude 'config.example.json', 'gcp-setup.ps1'
     Copy-Item (Join-Path $BackupKeyDir 'writer-key.json'), (Join-Path $BackupKeyDir 'reader-key.json') $bk
     if ($SqlCmd) { Copy-Item $SqlCmd (Join-Path $bk 'sqlcmd.exe') }
 }
+
+if ($ReleaseKey) {
+    "4 perditesimi automatik (release online)"
+    if (-not (Test-Path $ReleaseKey)) { throw "Mungon $ReleaseKey" }
+    $pd = Join-Path $paketa 'perditesimi'
+    New-Item -ItemType Directory -Force $pd | Out-Null
+    Copy-Item (Join-Path $PSScriptRoot 'release-online\*') $pd -Exclude 'gcp-setup-release.ps1', 'publiko-release.ps1'
+    Copy-Item $ReleaseKey (Join-Path $pd 'release-reader-key.json')
+} else { "4 KUJDES: pa -ReleaseKey klienti nuk merr perditesime automatike" }
 
 "5 kontrolli i licences"
 $lic = [IO.File]::ReadAllText((Join-Path $paketa 'Avec\avecLicense.config'))

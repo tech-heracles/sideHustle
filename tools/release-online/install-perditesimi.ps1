@@ -45,7 +45,11 @@ if (-not (Test-Path $configPath) -or $OverwriteConfig) {
     $c | ConvertTo-Json | Set-Content $configPath -Encoding UTF8
     Write-Host "Config: $configPath"
 } else {
-    Write-Host "Config ekziston, nuk preket: $configPath (-OverwriteConfig per ta rishkruar)"
+    # instalim i ri i sajtit (INSTALO-AVEC.bat nga nje pakete e re): rruga/pool/porta ndryshojne, kanali dhe versioniFiks mbeten
+    $c = Get-Content $configPath -Raw | ConvertFrom-Json
+    $c.keyFile = $key; $c.sajti = $Sajti; $c.appPool = $AppPool; $c.urlKontrolli = $UrlKontrolli
+    $c | ConvertTo-Json | Set-Content $configPath -Encoding UTF8
+    Write-Host "Config ekzistues u perditesua (sajti, pool, url; kanali '$($c.kanali)' mbetet): $configPath"
 }
 
 icacls $Root /inheritance:r /grant:r 'SYSTEM:(OI)(CI)F' 'Administrators:(OI)(CI)F' | Out-Null

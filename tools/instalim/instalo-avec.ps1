@@ -1,8 +1,9 @@
-# AVEC Accounting: instalimi i plote ne serverin e klientit, me nje hap (INSTALO-AVEC.bat e nis si administrator).
+﻿# AVEC Accounting: instalimi i plote ne serverin e klientit, me nje hap (INSTALO-AVEC.bat e nis si administrator).
 #
 # Paketa (tools\klient-paketa.ps1) kopjohet e tera te C:\Sites\<dosja> dhe ka:
 #   INSTALO-AVEC.bat, instalo\ (ky skript + klienti.json), Avec\ (sajti i kompiluar + avecLicense.config, machineKey.config),
-#   desktop\ (Avec.exe), db\<db>.bak, sql\ (SQL Server 2025 Express), webview2\, backup\ (skriptet + celesat e bucket-it)
+#   db\<db>.bak, sql\ (SQL Server 2025 Express), backup\ (skriptet + celesat e bucket-it),
+#   perditesimi\ (tools\release-online + celesi i leximit te release-ve)
 #
 # Hapat (secili mund te niset perseri pa demtuar asgje):
 #   1. kontrollet: administrator, Windows 64-bit, .NET Framework 4.8
@@ -14,7 +15,7 @@
 #      (App_Data, Arkiva, CUSTOMREPORTS, Import, log, UploadFiles, AvecExport); pool 64-bit, keep-warm, te drejtat,
 #      porta, firewall; sekretet enkriptohen me DPAPI te ketij serveri
 #   6. backup ne bucket (detyrat e nates + kontrolli mujor) dhe nje backup i pare menjehere
-#   7. desktop: WebView2 nese mungon, shkurtorja "AVEC Accounting" (Avec.exe hap sajtin e IIS-it)
+#   7. perditesimi automatik i nates (tools\release-online) dhe shkurtorja "AVEC Accounting" (hap sajtin ne shfletues)
 #   8. hapja e pare e sajtit (Prezantohu.aspx = 200)
 # Log-u: <paketa>\instalo-<data>.log
 param(
@@ -342,34 +343,22 @@ EXEC (@s + N'; BEGIN TRY ALTER MASTER KEY ADD ENCRYPTION BY SERVICE MASTER KEY; 
     } else { Kujdes 'Backup-i ne bucket NUK u konfigurua (mungon backup.bucket ose dosja backup\ ne paketen).' }
 
     # ------------------------------------------------------------------ 7
-    Hapi '7/8 Desktop'
-    $deskDir = Join-Path $Paketa 'desktop'
-    $exe = Join-Path $deskDir 'Avec.exe'
-    if ((Test-Path $exe) -and $cfg.desktop.shkurtore) {
-        $wv = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
-        $kaWv = (Get-ItemProperty $wv -ErrorAction SilentlyContinue).pv
-        if (-not $kaWv -or $kaWv -eq '0.0.0.0') {
-            $wvSetup = Join-Path $Paketa 'webview2\MicrosoftEdgeWebview2Setup.exe'
-            if (Test-Path $wvSetup) {
-                Info 'po instalohet WebView2 Runtime'
-                Start-Process $wvSetup -ArgumentList '/silent', '/install' -Wait
-            } else { Kujdes 'WebView2 Runtime mungon: Avec.exe do e hape AVEC-un ne shfletues.' }
-        }
-        # ne server me IIS: Avec.exe hap sajtin e IIS-it (nje program, nje licence, nje backup)
-        $exeCfg = Join-Path $deskDir 'Avec.exe.config'
-        [xml]$x = Get-Content $exeCfg
-        $nyja = $x.configuration.appSettings.add | Where-Object { $_.key -eq 'Serveri' }
-        $nyja.value = "http://localhost:$porta/"
-        $x.Save($exeCfg)
-        $sh = New-Object -ComObject WScript.Shell
-        $lnk = $sh.CreateShortcut((Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'AVEC Accounting.lnk'))
-        $lnk.TargetPath = $exe
-        $lnk.WorkingDirectory = $deskDir
-        $lnk.IconLocation = "$exe,0"
-        $lnk.Description = 'AVEC Accounting'
-        $lnk.Save()
-        Ok 'shkurtorja "AVEC Accounting" ne desktop-in e te gjithe perdoruesve'
-    } else { Info 'pa desktop (mungon desktop\Avec.exe ose desktop.shkurtore = false)' }
+    Hapi '7/8 Perditesimi automatik dhe shkurtorja'
+    $pdDir = Join-Path $Paketa 'perditesimi'
+    $pdKey = Join-Path $pdDir 'release-reader-key.json'
+    if ((Test-Path (Join-Path $pdDir 'install-perditesimi.ps1')) -and (Test-Path $pdKey)) {
+        try {
+            & (Join-Path $pdDir 'install-perditesimi.ps1') -KeyFile $pdKey -Sajti $sajtiDir -AppPool $cfg.iis.pool `
+                -UrlKontrolli "http://localhost:$porta/Prezantohu.aspx"
+            Ok "perditesimi automatik cdo nate ne 02:30 (C:\ProgramData\AvecUpdate)"
+        } catch { Kujdes "Perditesimi automatik nuk u instalua: $($_.Exception.Message) (a del serveri ne internet drejt storage.googleapis.com?)" }
+        Remove-Item $pdKey -Force -ErrorAction SilentlyContinue   # kopja e instaluar mbetet ne C:\ProgramData\AvecUpdate (vetem SYSTEM/Administrators)
+    } else { Kujdes 'Perditesimi automatik NUK u instalua (mungon perditesimi\ ose celesi ne paketen): perditesimet behen me dore.' }
+    $lnk = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'AVEC Accounting.url'
+    Set-Content $lnk "[InternetShortcut]`r`nURL=http://localhost:$porta/`r`n" -Encoding ASCII
+    $vjeter = Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'AVEC Accounting.lnk'
+    if (Test-Path $vjeter) { Remove-Item $vjeter -Force }   # shkurtorja e Avec.exe nga instalimet e meparshme
+    Ok 'shkurtorja "AVEC Accounting" ne desktop-in e te gjithe perdoruesve'
 
     # ------------------------------------------------------------------ 8
     Hapi '8/8 Hapja e pare'

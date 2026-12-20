@@ -25,9 +25,7 @@ namespace RestApi.WebAPI
                 routeTemplate: "External/api/{controller}/{action}/{id}",
                 defaults: new { id = RouteParameter.Optional }
              );
-            // AVEC Desktop (pipeline classic, pa OWIN): API-ja e jashtme me token nuk ekziston, mjafton forms auth
-            if (HttpRuntime.UsingIntegratedPipeline)
-                config.Filters.Add(new HostAuthenticationFilter(OAuthDefaults.AuthenticationType));
+            config.Filters.Add(new HostAuthenticationFilter(OAuthDefaults.AuthenticationType));
             config.Formatters.JsonFormatter.SerializerSettings.Formatting = Newtonsoft.Json.Formatting.None;
 
 
