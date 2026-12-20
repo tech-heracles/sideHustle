@@ -841,14 +841,7 @@ namespace PlatinumWeb
             string vitRaportimi = koka.IdVitRaportimi == 0 ? Convert.ToString(koka.DtDok.Year) : (cmbVitRaportimi.Items.FindByValue(Convert.ToString(koka.IdVitRaportimi))).Text;
             cmbMuajRaportimi.Text = muajRaportimi;
             cmbVitRaportimi.Text = vitRaportimi;
-            if (clsAlternativaKushti.getAlternativa(koka.IdKonfigAmbjente, "DK") != "WebService")
-                hfState.Set("printuarKase", koka.Kase);
-            else
-            {
-                clsPrintimeKase print = new clsPrintimeKase();
-                print.merrDergimeKaseSipasIdShitje(koka.IdShitjeKoka);
-                hfState.Set("printuarKase", koka.Kase && print.Derguar && print.Printuar);
-            }
+            hfState.Set("printuarKase", false); // kasa fiskale e vjeter u hoq (draft-39)
 
             string ngjyra = clsKokaShitje.merrNgjyreKonvertime(false, koka.IdNdermarrje, koka.IdShitjeKoka);
             string ngjyra2 = clsKokaShitje.merrNgjyreKonvertimeMag(koka.IdNdermarrje, koka.IdShitjeKoka);
@@ -3139,32 +3132,6 @@ namespace PlatinumWeb
                     clsMenuInfo.ShtoMesazhGabimi(MenuInfo, gabim.PershkrimMesazhi, pnlMesazhi);
                 if (sukses.PershkrimMesazhi != "")
                     clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, sukses.PershkrimMesazhi, pnlMesazhi);
-            }
-
-            string printDraftNeKase = string.Empty;
-            if (kokeShitje.IdStatusDok == 0)
-                printDraftNeKase = clsAlternativaKushti.getAlternativa(kokeShitje.IdKonfigAmbjente, "PKDD");
-            if (kase && isShitje && (kokeShitje.IdStatusDok == 1 || printDraftNeKase == "Po") && kokeShitje.PerqindjeZbritje < 100)
-            {
-                string stream = "";
-                var mesazhkasa = kokeShitje.PrintoNeKase(faturashitjengaurdhershitjamekupontatimor, idPerdoruesi, idNdermarrje, kf, ref stream, DbCore.mySessionObjects.merrIPKasaNgaWebServisi(Session), Convert.ToInt32(cmbKonfigurimKase.Value), txtPaguar.Text);
-
-                if (mesazhkasa.Item1.Status && stream != "")
-                    hfKasa.Value = stream;
-                else if (mesazhkasa.Item1.Status)
-                {
-                    if (mesazhkasa.Item2 != null)
-                    {
-                        hfKasaNew.Value = mesazhkasa.Item2;
-                    }
-                    else
-                        clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, rm.GetString("msgFaturaDerguaKaseFiskaleSukses", cultinf), pnlMesazhi);
-                    if (mesazhkasa.Item3 != null && mesazhkasa.Item3.Status)
-                        clsMenuInfo.ShtoMesazhInformues(MenuInfo, MessagesResource.Messages["msgFshiPLUInfo"], pnlMesazhi);
-                }
-                else
-                    clsMenuInfo.ShtoMesazhGabimi(MenuInfo, mesazhkasa.Item1.PershkrimMesazhi, pnlMesazhi);
-
             }
 
             if (rivleresim)

@@ -475,8 +475,8 @@
                                             </ValidationSettings>
                                             <DisabledStyle BackColor="#EEEEEE" Font-Bold="False" ForeColor="Black"></DisabledStyle>
                                         </dx:ASPxTextBox>
-                                        <dx:ASPxLabel Wrap="False" AssociatedControlID="cbKasa" ID="lblKasa" runat="server" Text="Printo ne kase:" ClientInstanceName="lblKasa"></dx:ASPxLabel>
-                                        <dx:ASPxCheckBox ID="cbKasa" runat="server" ClientInstanceName="cbKasa" Width="100%">
+                                        <dx:ASPxLabel Wrap="False" AssociatedControlID="cbKasa" ID="lblKasa" runat="server" ClientVisible="false" Text="Printo ne kase:" ClientInstanceName="lblKasa"></dx:ASPxLabel>
+                                        <dx:ASPxCheckBox ID="cbKasa" runat="server" ClientVisible="false" ClientInstanceName="cbKasa" Width="100%">
                                             <DisabledStyle BackColor="#EEEEEE" Font-Bold="False" ForeColor="Black"></DisabledStyle>
                                             <ValidationSettings Display="Dynamic" ErrorDisplayMode="ImageWithTooltip" CausesValidation="false" ValidationGroup="entries1" ValidateOnLeave="false">
                                                 <ErrorFrameStyle ImageSpacing="4px">
@@ -713,9 +713,9 @@
                                                 <RequiredField IsRequired="true" />
                                             </ValidationSettings>
                                         </dx:ASPxCheckBox>
-                                        <dx:ASPxLabel Wrap="False" ID="lblKonfigurimKase" AssociatedControlID="cmbKonfigurimKase" runat="server" Text="Konfigurimi kase:" ClientInstanceName="lblKonfigurimKase">
+                                        <dx:ASPxLabel Wrap="False" ID="lblKonfigurimKase" AssociatedControlID="cmbKonfigurimKase" runat="server" ClientVisible="false" Text="Konfigurimi kase:" ClientInstanceName="lblKonfigurimKase">
                                         </dx:ASPxLabel>
-                                        <dx:ASPxComboBox ID="cmbKonfigurimKase" Width="100%" runat="server" ClientInstanceName="cmbKonfigurimKase" ShowShadow="False" SettingsLoadingPanel-ImagePosition="Top">
+                                        <dx:ASPxComboBox ID="cmbKonfigurimKase" Width="100%" runat="server" ClientVisible="false" ClientInstanceName="cmbKonfigurimKase" ShowShadow="False" SettingsLoadingPanel-ImagePosition="Top">
                                             <ClientSideEvents Init="cmbKonfigurimKaseInit" SelectedIndexChanged="cmbKonfigurimKaseSelectedChanged" />
                                             <DropDownButton>
                                                 <Image>

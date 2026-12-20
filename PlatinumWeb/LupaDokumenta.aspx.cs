@@ -532,20 +532,9 @@ namespace PlatinumWeb
 
                 gvLupaDok.DataSource = dt;
             }
-            if (veprimi == "VeprimeBankaPaprintuar")
-            {
-                int idKategoria = clsNivelRegjistrimi.ktheIdKategoriaNivelRegjistrimi(niveli);
-                dt = DbCore.DbRegjistrim.colDokumentat.mbushGjitheDokumentatVeprimeBankaPaPrintuar(idndermarje, datanga, dataderi, idperdorues, false, int.Parse(Request.QueryString["idshop"]), idKategoria);
-                gvLupaDok.DataSource = dt;
-            }
             if (veprimi == "RegjistrimDokumentash")
             {
                 dt = DbCore.DbRegjistrim.colDokumentat.mbushGjitheDokumentatRegjistrimDokumentash(idndermarje, datanga, dataderi, idperdorues, idKategori);
-                gvLupaDok.DataSource = dt;
-            }
-            if (veprimi == "RegjistrimDokumentashPaprintuar")
-            {
-                dt = DbCore.DbRegjistrim.colDokumentat.mbushGjitheDokumentatRegjistrimDokumentashPaPrintuar(idndermarje, datanga, dataderi, idperdorues, false, int.Parse(Request.QueryString["idshop"]));
                 gvLupaDok.DataSource = dt;
             }
             if (veprimi == "GjeneroProjekt")
@@ -782,47 +771,8 @@ namespace PlatinumWeb
         }
         public void PrintoNeKase()
         {
-            DbCore.DbAdmin.clsTeDrejtaRoli tedrejtaInfo = new DbCore.DbAdmin.clsTeDrejtaRoli();
-            tedrejtaInfo.merrTeDrejtaPerKeteKomponente(DbCore.mySessionObjects.ktheIdPerdoruesi(Session), DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session), DbCore.mySessionObjects.ktheIdVitNdermarrje(Session), "LupaDokumenta.aspx");
-            if (!tedrejtaInfo.DShtim)
-            {
-                gvLupaDok.JSProperties["cpMesazh"] = JsonConvert.SerializeObject(new clsMesazh(false, "Ju nuk keni te drejta per kryer kete veprim!"));
-                return;
-            }
-            var ids = gvLupaDok.GetSelectedFieldValues("IdDokumenti");
-            clsMesazh mesazh = new clsMesazh();
-            if (ids.Count == 0 && gvLupaDok.FocusedRowIndex > -1)
-            {
-                ids.Add(gvLupaDok.GetRowValues(gvLupaDok.FocusedRowIndex, "IdDokumenti"));
-            }
-            if (ids.Count == 0)
-            {
-                mbushPopUpListeDokumentashNgaSession();
-                gvLupaDok.JSProperties["cpMesazh"] = JsonConvert.SerializeObject(new clsMesazh(false, "Nuk keni asnje rresht te selektuar!"));
-                return;
-            }
-            if (veprimi == "RegjistrimDokumentashPaprintuar")
-            {
-                foreach (var id in ids)
-                {
-                    clsKokaShitje shitje = new clsKokaShitje(Convert.ToInt32(id));
-                    clsKlientFurnitor kf = new clsKlientFurnitor(shitje.IdKlientFurnitor);
-                    var fatureshitjekupontatimorngaurdhershitja = shitje.ktheFatureMeKuponNgaUSH();
-                    mesazh.PershkrimMesazhi = "Gabim gjate ruajtjes se printimit ne kase!";
-                    mesazh = shitje.PrintoNeKase(fatureshitjekupontatimorngaurdhershitja, DbCore.mySessionObjects.kthePerdorues(Session), DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session), kf, DbCore.mySessionObjects.merrIPKasaNgaWebServisi(Session)).Item1;
-                }
-            }
-            else if (veprimi == "VeprimeBankaPaprintuar")
-            {
-                foreach (var id in ids)
-                {
-                    clsVeprimBankaKoka koka = new clsVeprimBankaKoka(Convert.ToInt32(id));
-                    mesazh = koka.PrintoArketimeNeKase(DbCore.mySessionObjects.kthePerdorues(Session), DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session), DbCore.mySessionObjects.merrIPKasaNgaWebServisi(Session));
-                }
-            }
-            merrSipasPeriudhes(DbCore.mySessionObjects.merrPeriudheNgaSesioni(Session).ToString());
-            gvLupaDok.Selection.UnselectAll();
-            gvLupaDok.JSProperties["cpMesazh"] = JsonConvert.SerializeObject(mesazh);
+            // kasa fiskale e vjeter u hoq (draft-39)
+            gvLupaDok.JSProperties["cpMesazh"] = JsonConvert.SerializeObject(new clsMesazh(false, "Printimi ne kase fiskale nuk mbeshtetet me."));
         }
         /// <summary>
         /// Vendos emrat e label ne baze te gjuhes se perdoruesit

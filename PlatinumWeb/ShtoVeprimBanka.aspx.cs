@@ -1072,12 +1072,6 @@ namespace PlatinumWeb
 			if (printo || cbPrinto.Checked)
 				Container55.Attributes["src"] = "RaportiShpejte.aspx?Sesioni=false&emriReal=mandatArketimPagese&idDokumenti=" + koka.IdKoka + "&printo=true&raportdyte=jo&iddesign=" + cmbFormatiPrintimit.Value;
 
-			if (cbKasa.Checked && koka.IdStatusDokumenti == 1)
-			{
-				clsPerdorues per = new clsPerdorues(IdPerdoruesi);
-				clsMesazh mesazhkasa = koka.PrintoArketimeNeKase(IdPerdoruesi, IdNdermarrja, mySessionObjects.merrIPKasaNgaWebServisi(Session), Convert.ToInt32(cmbKonfigurimKase.Value));
-				clsMenuInfo.ShtoMesazh(MenuInfo, mesazhkasa, pnlMesazhi);
-			}
 			clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, mesazh.PershkrimMesazhi, pnlMesazhi);
 			if (cbDergoMeEmail.Checked && koka.IdStatusDokumenti == 1)
 			{

@@ -564,10 +564,6 @@
     <Compile Include="DbRegjistrim\clsGrupimDokumentiTrupi.cs" />
     <Compile Include="DbRegjistrim\clsInventarizim.cs" />
     <Compile Include="DbRegjistrim\clsKarta.cs" />
-    <Compile Include="DbRegjistrim\clsKasaKoka.cs" />
-    <Compile Include="DbRegjistrim\clsKasaKokaDLL.cs" />
-    <Compile Include="DbRegjistrim\clsKasaKokaFile.cs" />
-    <Compile Include="DbRegjistrim\clsKasaTrupi.cs" />
     <Compile Include="DbRegjistrim\clsKategoriNivelDok.cs" />
     <Compile Include="DbRegjistrim\clsKokaInventarizim.cs" />
     <Compile Include="DbRegjistrim\clsKokaMagazina.cs" />
@@ -675,7 +671,6 @@
     <Compile Include="DbRegjistrim\colVeprimeKFKoka.cs" />
     <Compile Include="DbRegjistrim\colVeprimeKFTrupi.cs" />
     <Compile Include="DbRegjistrim\KonfigurimTVSHGjateRregj.cs" />
-    <Compile Include="DbRegjistrim\KrijuesKasash.cs" />
     <Compile Include="DbRegjistrim\LlojTakse.cs" />
     <Compile Include="DbRegjistrim\MarreveshjeExcelReader.cs" />
     <Compile Include="DbRegjistrim\StatusAprovimi.cs" />
@@ -830,7 +825,6 @@
     <Compile Include="DbInventari\clsTransportues.cs" />
     <Compile Include="DbInventari\colAutomjete.cs" />
     <Compile Include="DbInventari\colModeleAutomjetesh.cs" />
-    <Compile Include="DbInventari\colPrintimeNeKase.cs" />
     <Compile Include="DbInventari\colTransportues.cs" />
     <Compile Include="DbImporte\clsImportKokaFleteKontabel.cs" />
     <Compile Include="DbImporte\clsImportTrupiFleteKontabel.cs" />
@@ -1109,7 +1103,6 @@
     <Compile Include="DbInventari\clsNivelZbritje.cs" />
     <Compile Include="DbInventari\clsNjesiArtikulli.cs" />
     <Compile Include="DbInventari\clsNjesiVartese.cs" />
-    <Compile Include="DbInventari\clsPrintimeKase.cs" />
     <Compile Include="DbInventari\clsSkemaKontabilitetiArtikulli.cs" />
     <Compile Include="DbInventari\clsStatusRiparimi.cs" />
     <Compile Include="DbInventari\clsTrupiKategoriZbritje.cs" />

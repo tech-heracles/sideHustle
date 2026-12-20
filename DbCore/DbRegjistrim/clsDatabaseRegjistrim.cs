@@ -9736,28 +9736,6 @@ OPTION (LOOP JOIN);");
         /// <param name="datanga"> data e fillimit te periudhes</param>
         /// <param name="idndermarje"> id e ndermarje vitit</param>
         ///<returns>nje objekt colDokumentat qe permban nje koleksion me te gjitha dokumentat e shitjes/blerjes per nje periudhe te caktuar te nje ndermarje viti      </returns>
-        internal DataTable mbushGjitheDokumentatRegjistrimDokumentashPaPrintuar(int idndermarje, string datanga, string dataderi, int idperdorues, bool status, int idshop)
-        {
-
-            dbManager.Open();
-            dbManager.CreateParameters(6);
-            dbManager.AddParameters(0, "@IDNDERmarje", idndermarje, ParameterDirection.Input);
-            dbManager.AddParameters(1, "@DATANGA", datanga, ParameterDirection.Input);
-            dbManager.AddParameters(2, "@DATADERI", dataderi, ParameterDirection.Input);
-            dbManager.AddParameters(3, "@IDPERDORUES", idperdorues, ParameterDirection.Input);
-            dbManager.AddParameters(4, "@status", status, ParameterDirection.Input);
-            dbManager.AddParameters(5, "@id_shop", idshop, ParameterDirection.Input);
-            DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_KOKASHITJE_merrGjitheRegjistrimDokumentashDokPaPrintuar");
-            return ds.Tables[0];
-
-        }
-        /// <summary>
-        /// perdoret per te marre gjithe dokumentat e shitjes/blerjes sipas idndermarjevitit per nje periudhe te caktuar 
-        /// </summary>
-        /// <param name="dataderi"> data e mbarimit te periudhes</param>
-        /// <param name="datanga"> data e fillimit te periudhes</param>
-        /// <param name="idndermarje"> id e ndermarje vitit</param>
-        ///<returns>nje objekt colDokumentat qe permban nje koleksion me te gjitha dokumentat e shitjes/blerjes per nje periudhe te caktuar te nje ndermarje viti      </returns>
         internal DataTable ktheGjitheDokumentatRegjistrimDokumentashShperndarjeShpenzimesh(int idndermarje, string datanga, string dataderi)
         {
 
@@ -10264,22 +10242,6 @@ OPTION (LOOP JOIN);");
             dbManager.AddParameters(0, "@IDKLIENTFURNITOR", idKlientFurnitor, ParameterDirection.Input);
             dbManager.AddParameters(1, "@IDNDERmarje", idndermarje, ParameterDirection.Input);
             DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_DOKUMENTLIDHES_merrGjitheDokumentatLidhesSipasKlientit");
-            return ds.Tables[0];
-
-        }
-        internal DataTable mbushGjitheDokumentatVeprimeBankaPaPrintuar(int idndermarje, string datanga, string dataderi, int idperdorues, bool status, int idshop, int idkatdok)
-        {
-
-            dbManager.Open();
-            dbManager.CreateParameters(7);
-            dbManager.AddParameters(0, "@IDNDERmarje", idndermarje, ParameterDirection.Input);
-            dbManager.AddParameters(1, "@DATANGA", datanga, ParameterDirection.Input);
-            dbManager.AddParameters(2, "@DATADERI", dataderi, ParameterDirection.Input);
-            dbManager.AddParameters(3, "@IDPERDORUES", idperdorues, ParameterDirection.Input);
-            dbManager.AddParameters(4, "@status", status, ParameterDirection.Input);
-            dbManager.AddParameters(5, "@id_shop", idshop, ParameterDirection.Input);
-            dbManager.AddParameters(6, "@IDKATDOK", idkatdok, ParameterDirection.Input);
-            DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_VEPRIMBANKAKOKA_merrGjitheVeprimetBankaDokPaPrintuar");
             return ds.Tables[0];
 
         }

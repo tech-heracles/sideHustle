@@ -947,26 +947,6 @@ namespace PlatinumWeb
                         clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Funksioni i kerkuar nuk eshte i mundur per kasen tuaj!", pnlMesazhi);
                         percaktoTemplate();
                         return;
-                    case 2:
-                        DbCore.DbAdmin.clsVleraKonfigurimiKasa konf = new DbCore.DbAdmin.clsVleraKonfigurimiKasa();
-                        konf.updatePLU(idNdermarrje, 1, Convert.ToInt32(hfId.Value));
-                        var mesazhKasa = KrijuesKasash.printoNeKase(Convert.ToInt32(kase.IdKonfigurimi), false, String.Empty, new clsKokaShitje(), idPerdoruesi, idNdermarrje, String.Empty, false, true);
-
-                        if (mesazhKasa.Item1.Status)
-                        {
-
-                            if (mesazhKasa.Item2 != null)
-                            {
-                                hfKasaNew.Value = mesazhKasa.Item2;
-                            }
-                            else
-                                clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, "PLU U Fshi me SUKSES!", pnlMesazhi);
-                        }
-                        else
-                            clsMenuInfo.ShtoMesazhGabimi(MenuInfo, mesazhKasa.Item1.PershkrimMesazhi, pnlMesazhi);
-
-
-                        break;
                     case 0:
                     case 7:
                         clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Funksioni i kerkuar nuk eshte i mundur per kasen tuaj!", pnlMesazhi);

@@ -1632,42 +1632,6 @@ namespace DbCore.DbArkaBanka
             }
         }
 
-        public clsMesazh PrintoArketimeNeKase(clsPerdorues perdoruesi, int idNdermarje, string merrIpKasaNgaWebServisi)
-        {
-            var idkonfigurimKase = perdoruesi.IdKonfigKasa != 0 ? perdoruesi.IdKonfigKasa.ToString() : clsAtributeTrupi.merrVleredefaultSipasKontrollitDheKonfigurimit(IdKonfigAmbjente, "cmbKonfigurimKase", 301);
-            if (idkonfigurimKase == "")
-                return new MesazhGabimi("Dokumenti nuk u printua pasi nuk keni konfiguruar kase per kete lloj dokumenti.");
-
-            return PrintoArketimeNeKase(perdoruesi.IdPerdoruesi, idNdermarje, merrIpKasaNgaWebServisi, Convert.ToInt32(idkonfigurimKase));
-        }
-
-        public clsMesazh PrintoArketimeNeKase(int idPerdoruesi, int idNdermarje, string merrIpKasaNgaWebServisi, int idKonfigurimKase)
-        {
-            System.Diagnostics.Stopwatch myWatch = System.Diagnostics.Stopwatch.StartNew();
-            ImbLogger.Info($"PrintoArketimNeKase: IdKoka: ${IdKoka} Numer Dokumenti: {NrDokumenti}, Date dokumenti: {DateDokumenti}, Lloj Dokumenti: {new clsKonfigurimAmbjenti(IdKonfigAmbjente).KodKonfigAmbjente}");
-            clsMesazh mesazh = new clsMesazh();
-            if (idKonfigurimKase == 0)
-                return new MesazhGabimi("Dokumenti nuk u printua pasi nuk keni konfiguruar kase per kete lloj dokumenti.");
-
-            clsKonfigurimKase _kasa = new clsKonfigurimKase(idKonfigurimKase);
-            string IP;
-            if (merrIpKasaNgaWebServisi == "")
-            {
-                IP = _kasa.OColVlerat.ktheVlereOpsioni("IPKASE");
-                ImbLogger.Info($"ruajRegjistrim: merrIpKasaNgaWebServisi returned empty string! U vendos Ip e konfiguruar te kasa {IP}");
-            }
-            else
-            {
-                IP = merrIpKasaNgaWebServisi;
-                ImbLogger.Info($"ruajRegjistrim: merrIpKasaNgaWebServisi ktheu {IP}");
-            }
-
-            mesazh = KrijuesKasash.printoNeKase(_kasa, "0", this, idPerdoruesi, idNdermarje, IP);
-
-            myWatch.Stop();
-            ImbLogger.Info($"Mbaroi Procesi i printimit ne kase per arketimin me id {IdKoka}. {mesazh.PershkrimMesazhi} Kohezgjatja: {myWatch.ElapsedMilliseconds / 1000.0} sekonda.");
-            return mesazh;
-        }
         public int ktheIdkatDokArkiva(string llojVeprimi) {
             int idKategoria;
             switch (llojVeprimi.ToLower()) {

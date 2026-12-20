@@ -66,13 +66,6 @@ namespace DbCore.DbRegjistrim
             dbDokumenti.Dispose();
             return mbush;
         }
-        public static DataTable mbushGjitheDokumentatVeprimeBankaPaPrintuar(int idndermarje, string datanga, string dataderi, int idperdorues, bool status, int idshop, int idkatdok)
-        {
-            clsDatabaseRegjistrim dbDokumenti = new clsDatabaseRegjistrim();
-            DataTable dt = dbDokumenti.mbushGjitheDokumentatVeprimeBankaPaPrintuar(idndermarje, datanga, dataderi, idperdorues, status, idshop, idkatdok);
-            dbDokumenti.Dispose();
-            return dt;
-        }
         public static DataTable mbushGjitheDokumentatRegjistrimDokumentash(int idndermarje, int idperdorues)
         {
             clsDatabaseRegjistrim dbDokumenti = new clsDatabaseRegjistrim();
@@ -202,14 +195,6 @@ namespace DbCore.DbRegjistrim
         }
 
    
-        public static DataTable mbushGjitheDokumentatRegjistrimDokumentashPaPrintuar(int idndermarje, string datanga, string dataderi, int idperdorues, bool status, int idshop)
-        {
-            clsDatabaseRegjistrim dbDokumenti = new clsDatabaseRegjistrim();
-            DataTable dt = dbDokumenti.mbushGjitheDokumentatRegjistrimDokumentashPaPrintuar(idndermarje, datanga, dataderi, idperdorues, status,idshop);
-            dbDokumenti.Dispose();
-            return dt;
-        }
- 
         /// <summary>
         /// mbush gjithe dokumentat qe bejne regjistrime dokumentash
         /// </summary>

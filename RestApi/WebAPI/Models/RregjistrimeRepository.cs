@@ -185,15 +185,13 @@ namespace RestApi.WebAPI.Models
 
         public static bool KontrolloFaturaPaprintuara(int idndermarje, int idperdorues, int iddege, int idnivel)
         {
-            colPrintimeNeKase col = new colPrintimeNeKase();
-            col.ktheDergimeKaseSipasIdShopIdNdermDheStatus(iddege, false, idperdorues, idndermarje, idnivel);
-            return col.Count > 0;
+            return false; // kasa fiskale e vjeter u hoq (draft-39)
+
         }
         public static bool KontrolloFaturaBankaPaprintuara(int idndermarje, int idperdorues, int iddege)
         {
-            colPrintimeNeKase col = new colPrintimeNeKase();
-            col.ktheDergimeKaseSipasIdShopIdNdermDheStatusBanka(iddege, false, idperdorues, idndermarje);
-            return col.Count > 0;
+            return false; // kasa fiskale e vjeter u hoq (draft-39)
+
         }
         public static string kontrolloKonvertuarDheKase(object[][] id, string lloji, string kodkonfig, int idNdermarrje, int idGjuha)
         {
@@ -259,13 +257,7 @@ namespace RestApi.WebAPI.Models
                     if (alternativa == "Po" && (bool)id[i][2])
                         return true;
                 }
-                else
-                {
-                    DbCore.DbInventari.clsPrintimeKase print = new DbCore.DbInventari.clsPrintimeKase();
-                    print.merrDergimeKaseSipasIdDok(Convert.ToInt32(id[i][0]), lloji);
-                    if (alternativa == "Po" && (bool)id[i][2] && print.Derguar)
-                        return true;
-                }
+
             }
             return false;
         }

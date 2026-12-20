@@ -453,6 +453,12 @@
       "id": "draft-38",
       "skedari": "draft/38-mbyllja-vitit-te-drejtat-tabe.sql",
       "lloji": "auto"
+    },
+    {
+      "id": "draft-39",
+      "skedari": "draft/39-heqja-sinkronizimi-vjeter-kasa.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('hequr.T_OBJEKTE_39') IS NOT NULL"
     }
   ]
 }
