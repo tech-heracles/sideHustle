@@ -28,6 +28,7 @@ param(
     [switch] $Kontrollo,
     [switch] $Po,
     [switch] $PaBackup,
+    [switch] $BackupIRi,      # mos riperdor backup-in e 12 oreve te fundit (perditesimi automatik: rikthimi duhet te jete i gjendjes se tanishme)
     [string] $BackupDir = '',
     [string] $Baza = '',
     [ValidateSet('auto', 'po', 'jo')] [string] $KopjeDraft = 'auto',
@@ -213,12 +214,12 @@ if ($lidhur -gt 0 -and $plani.Count) { Write-Warning "$lidhur lidhje te tjera me
 
 # ---------------------------------------------------------------- 4. backup
 if ($plani.Count -and -not $PaBackup) {
-    $ri = Q 'msdb' @"
+    $ri = if ($BackupIRi) { New-Object Data.DataTable } else { Q 'msdb' @"
 SELECT TOP (1) m.physical_device_name f, s.backup_finish_date d
 FROM dbo.backupset s JOIN dbo.backupmediafamily m ON m.media_set_id = s.media_set_id
 WHERE s.database_name = @d AND s.name = N'AVEC para upgrade' AND s.type = 'D' AND s.backup_finish_date > DATEADD(HOUR, -12, GETDATE())
 ORDER BY s.backup_finish_date DESC
-"@ @{ '@d' = $Databaza }
+"@ @{ '@d' = $Databaza } }
     $bak = $null
     if ($ri.Rows.Count) {
         try {

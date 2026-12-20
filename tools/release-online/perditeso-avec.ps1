@@ -56,7 +56,8 @@ $mbaj      = [int](Opt 'mbajVersioneTeVjetra' 2)
 $konfigs   = @(Opt 'konfigurimet' @('machineKey.config', 'avecLicense.config'))
 $dosjet    = @(Opt 'dosjetEKlientit' @('Arkiva', 'CUSTOMREPORTS', 'Import', 'log', 'App_Data', 'UploadFiles', 'AvecExport'))
 $pastroTmp = [bool](Opt 'pastroTempAspNet' $true)
-$dbUpgrade = Opt 'dbUpgrade' 'bin\db-upgrade\avec-db-upgrade.ps1'   # relative ndaj sajtit te ri; bosh = pa upgrade DB
+# relative ndaj sajtit te ri; "" ne config = pa upgrade DB (Opt e kthen bosh-in ne default, prandaj lexohet direkt)
+$dbUpgrade = if ($cfg.PSObject.Properties.Name -contains 'dbUpgrade') { "$($cfg.dbUpgrade)" } else { 'bin\db-upgrade\avec-db-upgrade.ps1' }
 $prindi    = Split-Path $sajti -Parent
 $emri      = Split-Path $sajti -Leaf
 $appcmd    = Join-Path $env:windir 'System32\inetsrv\appcmd.exe'
@@ -211,7 +212,7 @@ function Invoke-DbUpgrade([string]$skripti, [hashtable]$d) {
     $b = New-Object Data.SqlClient.SqlConnectionStringBuilder $d.cs
     $rezF = Join-Path $workDir ("db-upgrade-{0}.json" -f ($d.db -replace '[^\w\.-]', '_'))
     Remove-Item $rezF -Force -ErrorAction SilentlyContinue
-    $arg = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $skripti, '-Server', $b.DataSource, '-Databaza', $b.InitialCatalog, '-Po', '-Rezultat', $rezF)
+    $arg = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $skripti, '-Server', $b.DataSource, '-Databaza', $b.InitialCatalog, '-Po', '-BackupIRi', '-Rezultat', $rezF)
     if (-not $b.IntegratedSecurity) { $arg += @('-SqlUser', $b.UserID, '-SqlPass', $b.Password) }
     $out = & powershell.exe @arg 2>&1
     $kodi = $LASTEXITCODE
@@ -330,7 +331,11 @@ function Switch-Sajti([string]$iRi, [string]$vjeterEmri, [scriptblock]$PasNdalim
     Start-Pool
     Write-Log "  Sajti u nderrua; kontrolli i $urlTest ..."
     $gabimi = Test-Sajti
-    if (-not $gabimi) { return '' }
+    if (-not $gabimi) {
+        # dosja e vjeter mbetet gati per -Rikthe: pa app_offline.htm (perndryshe IIS jep 503)
+        Remove-Item -LiteralPath (Join-Path $vjeter 'app_offline.htm') -Force -ErrorAction SilentlyContinue
+        return ''
+    }
 
     Write-Log "  Sajti i ri NUK hapet ($gabimi): rikthim ne versionin e vjeter"
     try {
@@ -366,6 +371,8 @@ try {
         $old = Get-ChildItem -LiteralPath $prindi -Directory -Filter "$emri-old-*" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
         if (-not $old) { throw "Nuk ka dosje $emri-old-* ne $prindi" }
         $vOld = Get-Instaluar $old.FullName
+        # versionet e instaluara para ketij rregullimi e mbanin app_offline.htm ne dosjen -old-
+        Remove-Item -LiteralPath (Join-Path $old.FullName 'app_offline.htm') -Force -ErrorAction SilentlyContinue
         Write-Log "RIKTHIM: $vInst -> $(if ($vOld) { $vOld.versioni } else { '(pa version)' }) nga $($old.FullName)"
         $err = Switch-Sajti $old.FullName "$emri-rikthyer-$($vInst -replace '[^\w\.-]', '_')-$(Get-Date -Format 'yyyyMMdd-HHmm')"
         if ($err) { throw "Rikthimi deshtoi: $err" }
