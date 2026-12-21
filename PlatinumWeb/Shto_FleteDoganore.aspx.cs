@@ -1471,7 +1471,7 @@ namespace PlatinumWeb
             grid_faturat.Columns.Remove(grid_faturat.Columns["IdNiveli"]);
             GridViewDataComboBoxColumn colnew = new GridViewDataComboBoxColumn();
             DbCore.DbShare.colKonfigurimAmbjenti nivelet = new DbCore.DbShare.colKonfigurimAmbjenti();
-            nivelet.Add(new DbCore.DbShare.clsKonfigurimAmbjenti(0, "", "", 0, 0, false, 0, 0, 0, 0, 1, 0, 0, 0, 1));
+            nivelet.Add(new DbCore.DbShare.clsKonfigurimAmbjenti(0, "", "", 0, 0, false, 0, 0, 0, 0, 1, 0, 0, 1));
             if (Request.QueryString["lloji"] == "import")
                 nivelet.mbushKonfigAmbjSipasIdKategori(2, IdNdermarrja, IdPerdoruesi, IdGjuha);
             else

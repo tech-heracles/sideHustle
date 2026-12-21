@@ -227,11 +227,11 @@ namespace DbCore.DbAdmin
             }
         }
 
-        public static string merrKomponenteDefaultPerdoruesiSipasLlojit(int idperdoruesi, bool ambjentMobile)
+        public static string merrKomponenteDefaultPerdoruesiSipasLlojit(int idperdoruesi)
         {
             using (clsDatabaseAdmin data = new clsDatabaseAdmin())
             {
-                return data.merrKomponenteDefaultPerdoruesiSipasLlojit(idperdoruesi, ambjentMobile);
+                return data.merrKomponenteDefaultPerdoruesiSipasLlojit(idperdoruesi);
             }
         }
 

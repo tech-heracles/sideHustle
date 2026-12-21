@@ -1254,12 +1254,12 @@ namespace DbCore.DbShare
             return ds.Tables[0];
         }
 
-        internal clsMesazh ruajKonfigurim(out int idkonfigambjente, string kodkonfigambjente, string pershkrimkonfigambjente_sq, int idkategori, int radha, bool defaultkonfigambjente, int nivel, int SK, int idnderm, int idkonf, int idstatusdok, int idperdorues, int idKonfigFormatNr, string pershkrimKonfigAmbjente_en, int lloji, int formatmobile, string pershkrimKonfigAmbjente_fr)
+        internal clsMesazh ruajKonfigurim(out int idkonfigambjente, string kodkonfigambjente, string pershkrimkonfigambjente_sq, int idkategori, int radha, bool defaultkonfigambjente, int nivel, int SK, int idnderm, int idkonf, int idstatusdok, int idperdorues, int idKonfigFormatNr, string pershkrimKonfigAmbjente_en, int lloji, string pershkrimKonfigAmbjente_fr)
         {
             idkonfigambjente = -1;
 
             dbManager.Open();
-            dbManager.CreateParameters(17);
+            dbManager.CreateParameters(16);
             dbManager.AddParameters(0, "@IDKONFIG", idkonfigambjente, ParameterDirection.Output);
             dbManager.AddParameters(1, "@KODKONFIG", kodkonfigambjente, ParameterDirection.Input);
             dbManager.AddParameters(2, "@PERSHKRIMKONFIG", pershkrimkonfigambjente_sq, ParameterDirection.Input);
@@ -1280,18 +1280,16 @@ namespace DbCore.DbShare
                 dbManager.AddParameters(12, "@IDKONFIGFORMATNR", idKonfigFormatNr, ParameterDirection.Input);
             dbManager.AddParameters(13, "@PERSHKRIMKONFIGENG", pershkrimKonfigAmbjente_en, ParameterDirection.Input);
             dbManager.AddParameters(14, "@LLOJI", lloji, ParameterDirection.Input);
-            if (formatmobile == 0) dbManager.AddParameters(15, "@FORMATPRINTIMIMOBILE", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(15, "@FORMATPRINTIMIMOBILE", formatmobile, ParameterDirection.Input);
-            dbManager.AddParameters(16, "@PERSHKRIMKONFIG_fr", pershkrimKonfigAmbjente_fr, ParameterDirection.Input);
+            dbManager.AddParameters(15, "@PERSHKRIMKONFIG_fr", pershkrimKonfigAmbjente_fr, ParameterDirection.Input);
             dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_KONFIGAMBJENTE_ins");
             idkonfigambjente = int.Parse(dbManager.Parameters[0].Value.ToString());
             return new clsMesazh(true, MessagesResource.Messages["mesazhRuajtjeMeSukses"]);
         }
 
-        internal clsMesazh modifikoKonfigurim(int idkonfigambjente, string kodkonfigambjente, string pershkrimkonfigambjente_sq, int idkategori, int radha, bool defaultkonfigambjente, int nivel, int SK, int idnderm, int idkonf, int idstatusdok, int idperdorues, int idKonfigFormatNr, string pershkrimKonfigAmbjente_en, int lloji, int formatmobile, string pershkrimKonfigAmbjente_fr)
+        internal clsMesazh modifikoKonfigurim(int idkonfigambjente, string kodkonfigambjente, string pershkrimkonfigambjente_sq, int idkategori, int radha, bool defaultkonfigambjente, int nivel, int SK, int idnderm, int idkonf, int idstatusdok, int idperdorues, int idKonfigFormatNr, string pershkrimKonfigAmbjente_en, int lloji, string pershkrimKonfigAmbjente_fr)
         {
             dbManager.Open();
-            dbManager.CreateParameters(17);
+            dbManager.CreateParameters(16);
             dbManager.AddParameters(0, "@IDKONFIG", idkonfigambjente, ParameterDirection.Input);
             dbManager.AddParameters(1, "@KODKONFIG", kodkonfigambjente, ParameterDirection.Input);
             dbManager.AddParameters(2, "@PERSHKRIMKONFIG", pershkrimkonfigambjente_sq, ParameterDirection.Input);
@@ -1312,9 +1310,7 @@ namespace DbCore.DbShare
                 dbManager.AddParameters(12, "@IDKONFIGFORMATNR", idKonfigFormatNr, ParameterDirection.Input);
             dbManager.AddParameters(13, "@PERSHKRIMKONFIGENG", pershkrimKonfigAmbjente_en, ParameterDirection.Input);
             dbManager.AddParameters(14, "@LLOJI", lloji, ParameterDirection.Input);
-            if (formatmobile == 0) dbManager.AddParameters(15, "@FORMATPRINTIMIMOBILE", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(15, "@FORMATPRINTIMIMOBILE", formatmobile, ParameterDirection.Input);
-            dbManager.AddParameters(16, "@PERSHKRIMKONFIG_fr", pershkrimKonfigAmbjente_fr, ParameterDirection.Input);
+            dbManager.AddParameters(15, "@PERSHKRIMKONFIG_fr", pershkrimKonfigAmbjente_fr, ParameterDirection.Input);
             dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_KONFIGAMBJENTE_upd");
             idkonfigambjente = int.Parse(dbManager.Parameters[0].Value.ToString());
             return new clsMesazh(true, MessagesResource.Messages["mesazhRuajtjeMeSukses"]);
@@ -1412,10 +1408,10 @@ namespace DbCore.DbShare
             return mesazh;
         }
 
-        internal clsMesazh ruajAtribut(int idkontroll, int idkonfigambjente, string vlDefault_sq, bool vis, bool enab, int lupa, int identif, int rresht, int kolon, bool detyrueshme, int idnrautomatik, string vlDefault_en, bool shfaqmobile, double renditjamobile, bool unike, string vlDefault_fr)
+        internal clsMesazh ruajAtribut(int idkontroll, int idkonfigambjente, string vlDefault_sq, bool vis, bool enab, int lupa, int identif, int rresht, int kolon, bool detyrueshme, int idnrautomatik, string vlDefault_en, bool unike, string vlDefault_fr)
         {
             dbManager.Open();
-            dbManager.CreateParameters(16);
+            dbManager.CreateParameters(14);
             dbManager.AddParameters(0, "@IDKONTROLL", idkontroll, ParameterDirection.Input);
             dbManager.AddParameters(1, "@IDKONFIGAMBJENTE", idkonfigambjente, ParameterDirection.Input);
             dbManager.AddParameters(2, "@VLEREDEFAULT_sq", vlDefault_sq, ParameterDirection.Input);
@@ -1430,19 +1426,17 @@ namespace DbCore.DbShare
             if (idnrautomatik == 0) dbManager.AddParameters(10, "@IDNRAUTOMATIK", DBNull.Value, ParameterDirection.Input);
             else dbManager.AddParameters(10, "@IDNRAUTOMATIK", idnrautomatik, ParameterDirection.Input);
             dbManager.AddParameters(11, "@VLEREDEFAULT_en", vlDefault_en, ParameterDirection.Input);
-            dbManager.AddParameters(12, "@SHFAQMOBILE", shfaqmobile, ParameterDirection.Input);
-            dbManager.AddParameters(13, "@RENDITJAMOBILE", renditjamobile, ParameterDirection.Input);
-            dbManager.AddParameters(14, "@UNIKE", unike, ParameterDirection.Input);
-            dbManager.AddParameters(15, "@VLEREDEFAULT_fr", vlDefault_fr, ParameterDirection.Input);
+            dbManager.AddParameters(12, "@UNIKE", unike, ParameterDirection.Input);
+            dbManager.AddParameters(13, "@VLEREDEFAULT_fr", vlDefault_fr, ParameterDirection.Input);
             dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_ATRIBUTETRUPI_ins");
 
             return new clsMesazh(true, MessagesResource.Messages["mesazhRuajtjeMeSukses"]);
         }
 
-        internal clsMesazh modifikoAtribut(int idkontroll, int idkonfigambjente, string vlDefault_sq, bool vis, bool enab, int lupa, int identif, int rresht, int kolon, bool detyrueshem, int idnrautomatik, int idGjuha, string vlDefault_en, bool shfaqmobile, double renditjamobile, bool unike, string vlDefault_fr)
+        internal clsMesazh modifikoAtribut(int idkontroll, int idkonfigambjente, string vlDefault_sq, bool vis, bool enab, int lupa, int identif, int rresht, int kolon, bool detyrueshem, int idnrautomatik, int idGjuha, string vlDefault_en, bool unike, string vlDefault_fr)
         {
             dbManager.Open();
-            dbManager.CreateParameters(17);
+            dbManager.CreateParameters(15);
             dbManager.AddParameters(0, "@IDKONTROLL", idkontroll, ParameterDirection.Input);
             dbManager.AddParameters(1, "@IDKONFIGAMBJENTE", idkonfigambjente, ParameterDirection.Input);
             dbManager.AddParameters(2, "@VLEREDEFAULT_sq", vlDefault_sq, ParameterDirection.Input);
@@ -1458,18 +1452,16 @@ namespace DbCore.DbShare
             else dbManager.AddParameters(10, "@IDNRAUTOMATIK", idnrautomatik, ParameterDirection.Input);
             dbManager.AddParameters(11, "@IDGJUHA", idGjuha, ParameterDirection.Input);
             dbManager.AddParameters(12, "@VLEREDEFAULT_en", vlDefault_en, ParameterDirection.Input);
-            dbManager.AddParameters(13, "@SHFAQMOBILE", shfaqmobile, ParameterDirection.Input);
-            dbManager.AddParameters(14, "@RENDITJAMOBILE", renditjamobile, ParameterDirection.Input);
-            dbManager.AddParameters(15, "@UNIKE", unike, ParameterDirection.Input);
-            dbManager.AddParameters(16, "@VLEREDEFAULT_fr", vlDefault_fr, ParameterDirection.Input);
+            dbManager.AddParameters(13, "@UNIKE", unike, ParameterDirection.Input);
+            dbManager.AddParameters(14, "@VLEREDEFAULT_fr", vlDefault_fr, ParameterDirection.Input);
             dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_ATRIBUTETRUPI_upd");
             return new clsMesazh(true, MessagesResource.Messages["mesazhRuajtjeMeSukses"]);
         }
 
-        internal clsMesazh modifikoAtributSqEng(int idkontroll, int idkonfigambjente, string vlDefault_sq, bool vis, bool enab, int lupa, int identif, int rresht, int kolon, bool detyrueshem, int idnrautomatik, string vlDefault_en, bool shfaqmobile, double renditjamobile, bool unike, string vlDefault_fr)
+        internal clsMesazh modifikoAtributSqEng(int idkontroll, int idkonfigambjente, string vlDefault_sq, bool vis, bool enab, int lupa, int identif, int rresht, int kolon, bool detyrueshem, int idnrautomatik, string vlDefault_en, bool unike, string vlDefault_fr)
         {
             dbManager.Open();
-            dbManager.CreateParameters(16);
+            dbManager.CreateParameters(14);
             dbManager.AddParameters(0, "@IDKONTROLL", idkontroll, ParameterDirection.Input);
             dbManager.AddParameters(1, "@IDKONFIGAMBJENTE", idkonfigambjente, ParameterDirection.Input);
             dbManager.AddParameters(2, "@VLEREDEFAULT_sq", vlDefault_sq, ParameterDirection.Input);
@@ -1484,10 +1476,8 @@ namespace DbCore.DbShare
             if (idnrautomatik == 0) dbManager.AddParameters(10, "@IDNRAUTOMATIK", DBNull.Value, ParameterDirection.Input);
             else dbManager.AddParameters(10, "@IDNRAUTOMATIK", idnrautomatik, ParameterDirection.Input);
             dbManager.AddParameters(11, "@VLEREDEFAULT_en", vlDefault_en, ParameterDirection.Input);
-            dbManager.AddParameters(12, "@SHFAQMOBILE", shfaqmobile, ParameterDirection.Input);
-            dbManager.AddParameters(13, "@RENDITJAMOBILE", renditjamobile, ParameterDirection.Input);
-            dbManager.AddParameters(14, "@UNIKE", unike, ParameterDirection.Input);
-            dbManager.AddParameters(15, "@VLEREDEFAULT_fr", vlDefault_fr, ParameterDirection.Input);
+            dbManager.AddParameters(12, "@UNIKE", unike, ParameterDirection.Input);
+            dbManager.AddParameters(13, "@VLEREDEFAULT_fr", vlDefault_fr, ParameterDirection.Input);
             dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_ATRIBUTETRUPI_updSqEng");
             return new clsMesazh(true, MessagesResource.Messages["mesazhRuajtjeMeSukses"]);
         }
@@ -1519,7 +1509,7 @@ namespace DbCore.DbShare
         public clsMesazh ruajGridaTrupi(DbCore.DbAdmin.clsGridaTrupi gridatrupi)
         {
             dbManager.Open();
-            dbManager.CreateParameters(16);
+            dbManager.CreateParameters(14);
             dbManager.AddParameters(0, "@IDTRUPI", gridatrupi.IdTrupi, ParameterDirection.Output);
             dbManager.AddParameters(1, "@IDKOKA", gridatrupi.IdKoka, ParameterDirection.Input);
             dbManager.AddParameters(2, "@INDEX", gridatrupi.IndexTrupi, ParameterDirection.Input);
@@ -1533,9 +1523,7 @@ namespace DbCore.DbShare
             dbManager.AddParameters(10, "@VISIBLECOSTUMIZE", gridatrupi.VisibleCostumize, ParameterDirection.Input);
             dbManager.AddParameters(11, "@PERSHKRIMI_en", gridatrupi.PershkrimiTrupi_en, ParameterDirection.Input);
             dbManager.AddParameters(12, "@TIPI", gridatrupi.Tipi, ParameterDirection.Input);
-            dbManager.AddParameters(13, "@SHFAQMOBILE", gridatrupi.ShfaqMobile, ParameterDirection.Input);
-            dbManager.AddParameters(14, "@RENDITJAMOBILE", gridatrupi.RenditjaMobile, ParameterDirection.Input);
-            dbManager.AddParameters(15, "@PERSHKRIMI_fr", gridatrupi.PershkrimiTrupi_fr, ParameterDirection.Input);
+            dbManager.AddParameters(13, "@PERSHKRIMI_fr", gridatrupi.PershkrimiTrupi_fr, ParameterDirection.Input);
             dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_GRIDATRUPI_ins");
             gridatrupi.IdTrupi = int.Parse(dbManager.Parameters[0].Value.ToString());
             return new clsMesazh(true, MessagesResource.Messages["mesazhRuajtjeMeSukses"]);

@@ -602,10 +602,7 @@ namespace PlatinumWeb
             int idLicenca = DbCore.DbAdmin.clsLicenca.merrIdLicencePerdoruesi(idPerdoruesi);
             clsLicenca licenca = new clsLicenca(idLicenca);
 
-            ConfigureAspxComboBox.mbushComboAmbjente(cmbAmbjenti, licenca.IdLlojLicenca, idgjuha, false);
-            var ambjentMobile = cmbAmbjenti.Items.FindByText("Mobile"); // versioni mobile nuk ekziston me
-            if (ambjentMobile != null)
-                cmbAmbjenti.Items.Remove(ambjentMobile);
+            ConfigureAspxComboBox.mbushComboAmbjente(cmbAmbjenti, licenca.IdLlojLicenca, idgjuha);
             ConfigureAspxComboBox.mbushComboGjuha(cmbGjuha);
             ConfigureAspxComboBox.mbushShopsHierarkiStatus(cmbStatus);
             ConfigureAspxComboBox.mbushShopsHierarkiUniform(cmbUniform);
@@ -669,7 +666,7 @@ namespace PlatinumWeb
             dt.Dispose();
         }
 
-        public DbCore.DbAdmin.clsPerdorues krijoPerdorues(string emri, string mbiemri, string username, string tel, string fax, string email, string adresa, int idQyteti, bool infoHapur, bool perdoruesAktiv, string password, int idPerdoruesi, int idStatusDok, int idStilRaporti, bool passwordIPerkohshem, bool perdoruesIKycur, int idAmbjent, int idgjuha, bool kontrollPassword, bool shfaqDtPrintimi, bool kycurMobile, bool shfaqPerdoruesMenu, bool shfaqNjoftime, colRolPerdorues rolet, int idAmbjentMobile, String shopcode, String shopname, String dealername, String usericrm, String userEtopuP, String iDEtopUp, String typeofDevice, String salesrepMobileNumber, String salesrepMPesaMSISDN, int gjini, DateTime salesrepStartDateVod, DateTime salesrepTrainingStart, DateTime salesrepStartDateShop, DateTime salesrepMaternityLeaveStart, DateTime leavedateVod, DateTime leavedateShop, DateTime maternityleaveEndDate, DateTime trainingendDate, string commentsretailSales, string accountexecutive, string idNumber, int isinsured, string commentsretailOpSpecialist, string regionalsupervisor, string retailsalesAccountExecutive, string retailsalesAreaManager, DateTime birthDate, string sitecode, string districti, string shopmainCode, string latitude, string longitude, int status, int leaveReason, int uniform, string shenime, int statusAprovimi, bool njoftimEmailAprovim, int idkonfigkase)
+        public DbCore.DbAdmin.clsPerdorues krijoPerdorues(string emri, string mbiemri, string username, string tel, string fax, string email, string adresa, int idQyteti, bool infoHapur, bool perdoruesAktiv, string password, int idPerdoruesi, int idStatusDok, int idStilRaporti, bool passwordIPerkohshem, bool perdoruesIKycur, int idAmbjent, int idgjuha, bool kontrollPassword, bool shfaqDtPrintimi, bool shfaqPerdoruesMenu, bool shfaqNjoftime, colRolPerdorues rolet, String shopcode, String shopname, String dealername, String usericrm, String userEtopuP, String iDEtopUp, String typeofDevice, String salesrepMobileNumber, String salesrepMPesaMSISDN, int gjini, DateTime salesrepStartDateVod, DateTime salesrepTrainingStart, DateTime salesrepStartDateShop, DateTime salesrepMaternityLeaveStart, DateTime leavedateVod, DateTime leavedateShop, DateTime maternityleaveEndDate, DateTime trainingendDate, string commentsretailSales, string accountexecutive, string idNumber, int isinsured, string commentsretailOpSpecialist, string regionalsupervisor, string retailsalesAccountExecutive, string retailsalesAreaManager, DateTime birthDate, string sitecode, string districti, string shopmainCode, string latitude, string longitude, int status, int leaveReason, int uniform, string shenime, int statusAprovimi, bool njoftimEmailAprovim, int idkonfigkase)
         {
             String pass;
             pass = PasswordHelper.KrijoHash(password);
@@ -694,11 +691,9 @@ namespace PlatinumWeb
             perdorues.IdGjuha = idgjuha;
             perdorues.KontrollPassword = kontrollPassword;
             perdorues.ShfaqDtPrintimi = shfaqDtPrintimi;
-            perdorues.KycurMobile = kycurMobile;
             perdorues.ShfaqPerdoruesMenu = shfaqPerdoruesMenu;
             perdorues.ShfaqMesazhePopup = shfaqNjoftime;
             perdorues.OColRolPerdoruesi = rolet;
-            perdorues.IdAmbjentMobile = idAmbjentMobile;
           
             perdorues.ShopCode = shopcode;
             perdorues.ShopName = shopname;
@@ -793,7 +788,7 @@ namespace PlatinumWeb
             if (cmbKonfigKase.Value != null)
                 KonfigKase = int.Parse(cmbKonfigKase.Value.ToString());
 
-            return krijoPerdorues(emri_TextBox.Text, mbiemri_TextBox.Text, username_TextBox.Text, tel_TextBox.Text, fax_TextBox.Text, email_TextBox.Text, adresa_TextBox.Text, idQyteti, true, aktiv_CheckBox.Checked, password_TextBox.Text, idPerdoruesi, 1, 2, cbPassPerkohshem.Checked, cbKycur.Checked, Convert.ToInt32(cmbAmbjenti.Value), Convert.ToInt32(cmbGjuha.SelectedItem.Value), kontrolloPassword_CheckBox.Checked, dtPrintimi_CheckBox.Checked, true, shfaqPerdoruesMenu_CheckBox.Checked, cbShfaqNjoftime.Checked, ruajRole(), 0, txtKodiDyqanit.Text, txtShopName.Text, txtDealer.Text, txtUserCRM.Text, txtUserEtopUP.Text,txtIDETopUp.Text, txtTypeDeviceSalesRep.Text, txtSalesRepMobile.Text, txtSalesRepMPesaMSISDN.Text, Gjinia, 
+            return krijoPerdorues(emri_TextBox.Text, mbiemri_TextBox.Text, username_TextBox.Text, tel_TextBox.Text, fax_TextBox.Text, email_TextBox.Text, adresa_TextBox.Text, idQyteti, true, aktiv_CheckBox.Checked, password_TextBox.Text, idPerdoruesi, 1, 2, cbPassPerkohshem.Checked, cbKycur.Checked, Convert.ToInt32(cmbAmbjenti.Value), Convert.ToInt32(cmbGjuha.SelectedItem.Value), kontrolloPassword_CheckBox.Checked, dtPrintimi_CheckBox.Checked, shfaqPerdoruesMenu_CheckBox.Checked, cbShfaqNjoftime.Checked, ruajRole(), txtKodiDyqanit.Text, txtShopName.Text, txtDealer.Text, txtUserCRM.Text, txtUserEtopUP.Text,txtIDETopUp.Text, txtTypeDeviceSalesRep.Text, txtSalesRepMobile.Text, txtSalesRepMPesaMSISDN.Text, Gjinia, 
                dteSalesRepStartDate.Date, dteSalesRepTrainingDate.Date, dteSalesRepStartDateShop.Date, dteSalesRepStartMaternityLeave.Date,dteLeaveDateVodafoneVod.Date,dteLeaveDateShop.Date, dteMaternityLeaveEndDate.Date,
              dteTrainingEndDate.Date,txtComRetSal.Text,txtAccountExecutive.Text,txtIDNumber.Text, IsInsured, txtComROS.Text,txtRegSup.Text, txtRetailSAE.Text,txtRetailSAM.Text, dteBirthday.Date,txtSiteCode.Text,txtDistrict.Text, txtShopMainCode.Text, txtLatitude.Text,txtLongitude.Text, statusi, leaveReason, uniform, txtShenime.Text, StatusAprovimi, cbNjoftimEmailAprovim.Checked, KonfigKase);
         }

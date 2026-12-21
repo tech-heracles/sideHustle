@@ -38,7 +38,6 @@ namespace DbCore.DbShare
         private int idKonfigFormatNr;
         private string pershkrimKonfigAmbjenteEng;
         private int lloji;
-        private int formatMobile;
         private string pershkrimKonfigAmbjente_fr;
         private DataRow rreshti;
 
@@ -47,7 +46,7 @@ namespace DbCore.DbShare
 
         #region Kontruktoret
 
-        public clsKonfigurimAmbjenti(int idkonfigambjente, String kodkonfigambjente, String pershkrimkonfigambjente, int idkategori, int radhaKonfig, bool defaultkonfigambjente, int nivel, int SK, int idnderm, int idkonf, int idstatusdok, int idperdorues, int idKonfigFormatNumri, string pershkrimKonfigAmbjenteEng, int formatmobile, int Lloji)
+        public clsKonfigurimAmbjenti(int idkonfigambjente, String kodkonfigambjente, String pershkrimkonfigambjente, int idkategori, int radhaKonfig, bool defaultkonfigambjente, int nivel, int SK, int idnderm, int idkonf, int idstatusdok, int idperdorues, int idKonfigFormatNumri, string pershkrimKonfigAmbjenteEng, int Lloji)
         {
             idKonfigAmbjente = idkonfigambjente;
             kodKonfigAmbjente = kodkonfigambjente;
@@ -63,13 +62,12 @@ namespace DbCore.DbShare
             idPerdoruesi = idperdorues;
             idKonfigFormatNr = idKonfigFormatNumri;
             lloji = Lloji;
-            formatMobile = formatmobile;
             this.pershkrimKonfigAmbjenteEng = pershkrimKonfigAmbjenteEng;
             oColAtributet = new colAtributeTrupi();
             oColKushtet = new colKusht();
         }
 
-        public clsKonfigurimAmbjenti(int idkonfigambjente, String kodkonfigambjente, String pershkrimkonfigambjente, int idkategori, int radhaKonfig, bool defaultkonfigambjente, int nivel, int SK, int idnderm, int idkonf, int idstatusdok, int idperdorues, int idKonfigFormatNumri, int formatmobile, int Lloji = 1)
+        public clsKonfigurimAmbjenti(int idkonfigambjente, String kodkonfigambjente, String pershkrimkonfigambjente, int idkategori, int radhaKonfig, bool defaultkonfigambjente, int nivel, int SK, int idnderm, int idkonf, int idstatusdok, int idperdorues, int idKonfigFormatNumri, int Lloji = 1)
         {
             idKonfigAmbjente = idkonfigambjente;
             kodKonfigAmbjente = kodkonfigambjente;
@@ -85,7 +83,6 @@ namespace DbCore.DbShare
             idPerdoruesi = idperdorues;
             idKonfigFormatNr = idKonfigFormatNumri;
             lloji = Lloji;
-            formatMobile = formatmobile;
             oColAtributet = new colAtributeTrupi();
             oColKushtet = new colKusht();
         }
@@ -395,14 +392,6 @@ namespace DbCore.DbShare
             set { pershkrimKonfigAmbjente_fr = value; }
         }
 
-        /// <summary>
-        /// format printimi mobile
-        /// </summary>
-        public int FormatMobile
-        {
-            get { return formatMobile; }
-            set { formatMobile = value; }
-        }
         #endregion
 
         #region Metoda Publike
@@ -416,7 +405,7 @@ namespace DbCore.DbShare
             {
                 idGridaKokaRe = 0;
                 int idK;
-                mesazh = dbshare.ruajKonfigurim(out idK, konf.KodKonfigAmbjente, konf.PershkrimKonfigAmbjente, konf.IdKategori, konf.Radha, konf.DefaultKonfigAmbjente, konf.IdNivel, konf.IdSkemeKontabel, konf.IdNdermarje, konf.IdKonfigurimi, konf.idStatusDok, konf.idPerdoruesi, konf.idKonfigFormatNr, konf.PershkrimKonfigAmbjenteEng, konf.lloji, konf.formatMobile, konf.PershkrimKonfigAmbjente_fr);
+                mesazh = dbshare.ruajKonfigurim(out idK, konf.KodKonfigAmbjente, konf.PershkrimKonfigAmbjente, konf.IdKategori, konf.Radha, konf.DefaultKonfigAmbjente, konf.IdNivel, konf.IdSkemeKontabel, konf.IdNdermarje, konf.IdKonfigurimi, konf.idStatusDok, konf.idPerdoruesi, konf.idKonfigFormatNr, konf.PershkrimKonfigAmbjenteEng, konf.lloji, konf.PershkrimKonfigAmbjente_fr);
                 if (!mesazh.Status)
                 {
                     dbshare.rollbackTransaksion();
@@ -432,7 +421,7 @@ namespace DbCore.DbShare
                     int tipi = clsKontroll.ktheTipKontrolli(o.IdKontroll, dbshare);
                     if (tipi != 0 && tipi != 6)
                         o.VlereDefaultSipasGjuhes(idGjuha);
-                    mesazh = dbshare.ruajAtribut(o.IdKontroll, o.IdKonfigAmbjente, o.VlereDefault, o.Visible, o.Enabled, o.IdKonfigAmbjenteLupa, o.Identifikues, o.Rreshti, o.Kolona, o.Detyrueshme, o.IdNrAutomatik, o.VlereDefaultEng, o.ShfaqMobile, o.RenditjaMobile, o.Unike, o.VlereDefault_fr);
+                    mesazh = dbshare.ruajAtribut(o.IdKontroll, o.IdKonfigAmbjente, o.VlereDefault, o.Visible, o.Enabled, o.IdKonfigAmbjenteLupa, o.Identifikues, o.Rreshti, o.Kolona, o.Detyrueshme, o.IdNrAutomatik, o.VlereDefaultEng, o.Unike, o.VlereDefault_fr);
                      
                     if (!mesazh.Status)
                     {
@@ -572,7 +561,7 @@ namespace DbCore.DbShare
 
             try
             {
-                mesazh = db.modifikoKonfigurim(konf.IdKonfigAmbjente, konf.KodKonfigAmbjente, konf.PershkrimKonfigAmbjente, konf.IdKategori, konf.Radha, konf.DefaultKonfigAmbjente, konf.IdNivel, konf.IdSkemeKontabel, konf.IdNdermarje, konf.IdKonfigurimi, konf.idStatusDok, konf.idPerdoruesi, konf.idKonfigFormatNr, konf.PershkrimKonfigAmbjenteEng, konf.lloji, konf.formatMobile, konf.PershkrimKonfigAmbjente_fr);
+                mesazh = db.modifikoKonfigurim(konf.IdKonfigAmbjente, konf.KodKonfigAmbjente, konf.PershkrimKonfigAmbjente, konf.IdKategori, konf.Radha, konf.DefaultKonfigAmbjente, konf.IdNivel, konf.IdSkemeKontabel, konf.IdNdermarje, konf.IdKonfigurimi, konf.idStatusDok, konf.idPerdoruesi, konf.idKonfigFormatNr, konf.PershkrimKonfigAmbjenteEng, konf.lloji, konf.PershkrimKonfigAmbjente_fr);
                 if (!mesazh.Status)
                 {
                     db.rollbackTransaksion();
@@ -584,11 +573,11 @@ namespace DbCore.DbShare
                     o.IdKonfigAmbjente = konf.IdKonfigAmbjente;
                     int tipi = clsKontroll.ktheTipKontrolli(o.IdKontroll, db);
                     if (tipi == 0 || tipi == 6)
-                        mesazh = db.modifikoAtribut(o.IdKontroll, o.IdKonfigAmbjente, o.VlereDefault, o.Visible, o.Enabled, o.IdKonfigAmbjenteLupa, o.Identifikues, o.Rreshti, o.Kolona, o.Detyrueshme, o.IdNrAutomatik, idGjuha, o.VlereDefaultEng, o.ShfaqMobile, o.RenditjaMobile, o.Unike, o.VlereDefault_fr);
+                        mesazh = db.modifikoAtribut(o.IdKontroll, o.IdKonfigAmbjente, o.VlereDefault, o.Visible, o.Enabled, o.IdKonfigAmbjenteLupa, o.Identifikues, o.Rreshti, o.Kolona, o.Detyrueshme, o.IdNrAutomatik, idGjuha, o.VlereDefaultEng, o.Unike, o.VlereDefault_fr);
                     else
                     {
                         o.VlereDefaultSipasGjuhes(idGjuha);
-                        mesazh = db.modifikoAtributSqEng(o.IdKontroll, o.IdKonfigAmbjente, o.VlereDefault, o.Visible, o.Enabled, o.IdKonfigAmbjenteLupa, o.Identifikues, o.Rreshti, o.Kolona, o.Detyrueshme, o.IdNrAutomatik, o.VlereDefaultEng, o.ShfaqMobile, o.RenditjaMobile, o.Unike, o.VlereDefault_fr);
+                        mesazh = db.modifikoAtributSqEng(o.IdKontroll, o.IdKonfigAmbjente, o.VlereDefault, o.Visible, o.Enabled, o.IdKonfigAmbjenteLupa, o.Identifikues, o.Rreshti, o.Kolona, o.Detyrueshme, o.IdNrAutomatik, o.VlereDefaultEng, o.Unike, o.VlereDefault_fr);
                     }
 
                     if (!mesazh.Status)
@@ -1284,7 +1273,6 @@ namespace DbCore.DbShare
             idKonfigFormatNr = ka.idKonfigFormatNr;
             pershkrimKonfigAmbjenteEng = ka.pershkrimKonfigAmbjenteEng;
             lloji = ka.lloji;
-            formatMobile = ka.formatMobile;
             rreshti = ka.rreshti;
         }
         internal bool mbushKonfigurimAmbjenti(DataRow rreshti)
@@ -1309,7 +1297,6 @@ namespace DbCore.DbShare
                     DateTime.TryParse(rreshti["DTMODIFIKIMI"].ToString(), out dtModifikimi);
                     int.TryParse(rreshti["IDKONFIGFORMATNR"].ToString(), out idKonfigFormatNr);
                     int.TryParse(rreshti["LLOJI"].ToString(), out lloji);
-                    int.TryParse(rreshti["FORMATPRINTIMIMOBILE"].ToString(), out formatMobile);
                     oColAtributet = new colAtributeTrupi();
                     oColKushtet = new colKusht();                  
                     return true;
@@ -1356,7 +1343,6 @@ namespace DbCore.DbShare
                     if (rreshti["PERSHKRIMKONFIGAMBJENTE_fr"] != null)
                         pershkrimKonfigAmbjente_fr = rreshti["PERSHKRIMKONFIGAMBJENTE_fr"].ToString();
                     int.TryParse(rreshti["LLOJI"].ToString(), out lloji);
-                    int.TryParse(rreshti["FORMATPRINTIMIMOBILE"].ToString(), out formatMobile);
                     oColAtributet = new colAtributeTrupi();
                     oColKushtet = new colKusht();
                     return true;

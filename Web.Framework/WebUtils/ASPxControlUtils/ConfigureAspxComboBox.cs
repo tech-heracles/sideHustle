@@ -3683,11 +3683,11 @@ namespace PlatinumWeb.ApplicationUtils.ASPxControlUtils
             combo.DataBind();
         }
 
-        public static void mbushComboAmbjente(ASPxComboBox combo, int idllojlicence, int idGjuha, bool ambjentpermobile)
+        public static void mbushComboAmbjente(ASPxComboBox combo, int idllojlicence, int idGjuha)
         {
             colAmbjent colAmb = new colAmbjent();
             colAmb.Add(new clsAmbjent());
-            colAmb.mbushGjitheAmbjente(idllojlicence, idGjuha, ambjentpermobile);
+            colAmb.mbushGjitheAmbjente(idllojlicence, idGjuha);
             combo.DataSource = colAmb;
             combo.TextField = "Pershkrimi";
             combo.ValueField = "Id";

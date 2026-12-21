@@ -306,11 +306,6 @@ function ShfaqTeDhenat() {
             else if (colAtribute[i].Detyrueshme == false)
                 colAtribute[i].Detyrueshme = "Unchecked";
 
-            if (colAtribute[i].ShfaqMobile == true)
-                colAtribute[i].ShfaqMobile = "Checked";
-            else if (colAtribute[i].ShfaqMobile == false)
-                colAtribute[i].ShfaqMobile = "Unchecked";
-
             if (colAtribute[i].Unike == true)
                 colAtribute[i].Unike = "Checked";
             else if (colAtribute[i].Unike == false)
@@ -342,11 +337,6 @@ function ShfaqTeDhenat() {
                 colAtribute[i].Detyrueshme = "Checked";
             else if (colAtribute[i].Detyrueshme == false)
                 colAtribute[i].Detyrueshme = "Unchecked";
-            if (colAtribute[i].ShfaqMobile == true)
-                colAtribute[i].ShfaqMobile = "Checked";
-            else if (colAtribute[i].ShfaqMobile == false)
-                colAtribute[i].ShfaqMobile = "Unchecked";
-
             if (colAtribute[i].Unike == true)
                 colAtribute[i].Unike = "Checked";
             else if (colAtribute[i].Unike == false)
@@ -529,10 +519,6 @@ function TextChangedIdentifikues(editor, field, key) {
     else editorDetyrueshme.SetEnabled(true);
 }
 
-
-function TextChangedShfaqMobile(editor, field, key) {
-
-}
 
 function TextChangedNrAutomatik(editor, field, key) {
     if (editor.GetValue() != 0)

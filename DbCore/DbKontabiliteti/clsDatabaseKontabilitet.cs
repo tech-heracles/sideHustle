@@ -4769,7 +4769,7 @@ namespace DbCore.DbKontabiliteti
         /// /// <param name="grupim3kf">grupimi 3 i klientit</param>
         /// <returns> Kthen statusin e perfundimit te ekzekutimit te SP-se perkatese (nje objekt clsMesazh qe tregon nese veprimi eshte kryer me sukses apo jo.<seealso cref="DbCore.clsMesazh"/>)</returns>
         /// </summary>
-        internal int ruajKF(int idKlientFurnitor, string kodKliFurn, int idLlog, bool llojiKF, int titulliKF, string aktivitetiKF, string emertimiKF, string emerKerkimiKF, string niptKF, int qytetiKF, string shtetiKF, string telKF, string faxKF, string celKF, string emailKF, string webpageKF, string ibanKF, string llogariBankareKF, bool aktivKF, int idLlogZbritje, int idLlogariDytesore, int idKushtePagese, int idMetoda, int maturimiKF, int idKatZbritje, int limitParalajmerues, int limitBllokues, int idKategoriKlienti, string kushteDergimi, string menyraTransportit, bool ofertaAutomatike, decimal vleraLimitPorositur, int prioriteti, decimal cmimUlet, int idNivelCmimi, int idPerfaqesuesShitje, int idQenderKosto, int idFushata, int zbritjeAnalitike, decimal zbritjeTotal, int idndermarja, int vit, int idperdoruesi, int idKonfig, int idstatusdok, string licenca, string swift, int emriBanka, string adresaBanka, int grupim1kf, int grupim2kf, int grupim3kf, string nrtvsh, int idobjektivakosto, int idkrijuesi, int idndermarjebij, int llojporosie, bool kupon, string koordinata, int idPerfaqesuesShitje2, bool klientspecifik, bool fermer, bool autongarkese, bool shitjepatvsh, decimal perqindjeagjenti1, decimal perqindjeagjenti2, bool prospekt, string emailPajisje, string Shenime, int idkfkryesor, DateTime dteDatelindjaKF,int idPerfaqesuesShitje3, decimal perqindjeagjenti3, int idtvsh , string emertimFature ,bool llogaritKomision, string kodIntegrimi, string kodiisksh, bool meDogane, string tipiId , bool klientFiskalizimi,string kodiMobile = ""  )
+        internal int ruajKF(int idKlientFurnitor, string kodKliFurn, int idLlog, bool llojiKF, int titulliKF, string aktivitetiKF, string emertimiKF, string emerKerkimiKF, string niptKF, int qytetiKF, string shtetiKF, string telKF, string faxKF, string celKF, string emailKF, string webpageKF, string ibanKF, string llogariBankareKF, bool aktivKF, int idLlogZbritje, int idLlogariDytesore, int idKushtePagese, int idMetoda, int maturimiKF, int idKatZbritje, int limitParalajmerues, int limitBllokues, int idKategoriKlienti, string kushteDergimi, string menyraTransportit, bool ofertaAutomatike, decimal vleraLimitPorositur, int prioriteti, decimal cmimUlet, int idNivelCmimi, int idPerfaqesuesShitje, int idQenderKosto, int idFushata, int zbritjeAnalitike, decimal zbritjeTotal, int idndermarja, int vit, int idperdoruesi, int idKonfig, int idstatusdok, string licenca, string swift, int emriBanka, string adresaBanka, int grupim1kf, int grupim2kf, int grupim3kf, string nrtvsh, int idobjektivakosto, int idkrijuesi, int idndermarjebij, int llojporosie, bool kupon, string koordinata, int idPerfaqesuesShitje2, bool klientspecifik, bool fermer, bool autongarkese, bool shitjepatvsh, decimal perqindjeagjenti1, decimal perqindjeagjenti2, bool prospekt, string emailPajisje, string Shenime, int idkfkryesor, DateTime dteDatelindjaKF,int idPerfaqesuesShitje3, decimal perqindjeagjenti3, int idtvsh , string emertimFature ,bool llogaritKomision, string kodIntegrimi, string kodiisksh, bool meDogane, string tipiId , bool klientFiskalizimi)
         {
 
 
@@ -4777,9 +4777,9 @@ namespace DbCore.DbKontabiliteti
 
             dbManager.Open();
             if(klientFiskalizimi)
-                dbManager.CreateParameters(81);
-            else
                 dbManager.CreateParameters(80);
+            else
+                dbManager.CreateParameters(79);
             dbManager.AddParameters(0, "@IDKLIENTFURNITOR", idKlientFurnitor, ParameterDirection.Output);
             dbManager.AddParameters(1, "@KODKLIENTFURNITOR", kodKliFurn, ParameterDirection.Input);
 
@@ -4881,24 +4881,23 @@ namespace DbCore.DbKontabiliteti
             if (perqindjeagjenti2 == 0) dbManager.AddParameters(65, "@PERQINDJEAGJENTI2", DBNull.Value, ParameterDirection.Input);
             else dbManager.AddParameters(65, "@PERQINDJEAGJENTI2", perqindjeagjenti2, ParameterDirection.Input);
             dbManager.AddParameters(66, "@PROSPEKT", prospekt, ParameterDirection.Input);
-            dbManager.AddParameters(67, "@KODIMOBILE", kodiMobile, ParameterDirection.Input);
-            dbManager.AddParameters(68, "@EMAILPERPAJISJE", emailPajisje, ParameterDirection.Input);
-            dbManager.AddParameters(69, "@IDKLIENTFURNITORKRYESOR ", idkfkryesor, ParameterDirection.Input);
-            dbManager.AddParameters(70, "@Shenime", Shenime, ParameterDirection.Input);
-            dbManager.AddParameters(71, "@DatelindjaKF", dteDatelindjaKF, ParameterDirection.Input);
-            if (idPerfaqesuesShitje3 == 0) dbManager.AddParameters(72, "@IDPERFAQESUESSHITJE3", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(72, "@IDPERFAQESUESSHITJE3", idPerfaqesuesShitje3, ParameterDirection.Input);
-            if (perqindjeagjenti3 == 0) dbManager.AddParameters(73, "@PERQINDJEAGJENTI3", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(73, "@PERQINDJEAGJENTI3", perqindjeagjenti3, ParameterDirection.Input);
-            if (idtvsh == 0) dbManager.AddParameters(74, "@IDTVSH", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(74, "@IDTVSH", idtvsh, ParameterDirection.Input);
-            dbManager.AddParameters(75, "@EMERTIMFATURE", emertimFature, ParameterDirection.Input);
-            dbManager.AddParameters(76, "@LLOGARITKOMISION", llogaritKomision, ParameterDirection.Input);
-            dbManager.AddParameters(77, "@KODINTEGRIMI", kodIntegrimi, ParameterDirection.Input);
-            dbManager.AddParameters(78, "@KODIISKSH", kodiisksh, ParameterDirection.Input);
-            dbManager.AddParameters(79, "@MEDOGANE", meDogane, ParameterDirection.Input);
+            dbManager.AddParameters(67, "@EMAILPERPAJISJE", emailPajisje, ParameterDirection.Input);
+            dbManager.AddParameters(68, "@IDKLIENTFURNITORKRYESOR ", idkfkryesor, ParameterDirection.Input);
+            dbManager.AddParameters(69, "@Shenime", Shenime, ParameterDirection.Input);
+            dbManager.AddParameters(70, "@DatelindjaKF", dteDatelindjaKF, ParameterDirection.Input);
+            if (idPerfaqesuesShitje3 == 0) dbManager.AddParameters(71, "@IDPERFAQESUESSHITJE3", DBNull.Value, ParameterDirection.Input);
+            else dbManager.AddParameters(71, "@IDPERFAQESUESSHITJE3", idPerfaqesuesShitje3, ParameterDirection.Input);
+            if (perqindjeagjenti3 == 0) dbManager.AddParameters(72, "@PERQINDJEAGJENTI3", DBNull.Value, ParameterDirection.Input);
+            else dbManager.AddParameters(72, "@PERQINDJEAGJENTI3", perqindjeagjenti3, ParameterDirection.Input);
+            if (idtvsh == 0) dbManager.AddParameters(73, "@IDTVSH", DBNull.Value, ParameterDirection.Input);
+            else dbManager.AddParameters(73, "@IDTVSH", idtvsh, ParameterDirection.Input);
+            dbManager.AddParameters(74, "@EMERTIMFATURE", emertimFature, ParameterDirection.Input);
+            dbManager.AddParameters(75, "@LLOGARITKOMISION", llogaritKomision, ParameterDirection.Input);
+            dbManager.AddParameters(76, "@KODINTEGRIMI", kodIntegrimi, ParameterDirection.Input);
+            dbManager.AddParameters(77, "@KODIISKSH", kodiisksh, ParameterDirection.Input);
+            dbManager.AddParameters(78, "@MEDOGANE", meDogane, ParameterDirection.Input);
             if(klientFiskalizimi)
-                dbManager.AddParameters(80, "@TIPIID", tipiId, ParameterDirection.Input);
+                dbManager.AddParameters(79, "@TIPIID", tipiId, ParameterDirection.Input);
             ImportCache.Shtuar(ImportCache.KlientFurnitor, kodKliFurn); // pergjigjet "nuk ekziston" te importit nuk vlejne me
             dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_KLIENTFURNITOR_ins");
             
@@ -4952,15 +4951,15 @@ namespace DbCore.DbKontabiliteti
         /// <param name="idKonfig">id e konfigurimit</param>
         /// <returns> Kthen statusin e perfundimit te ekzekutimit te SP-se perkatese (nje objekt clsMesazh qe tregon nese veprimi eshte kryer me sukses apo jo.<seealso cref="DbCore.clsMesazh"/>)</returns>
         /// </summary>
-        internal clsMesazh modifikoKF(int idKlientFurnitor, string kodKliFurn, int idLlog, bool llojiKF, int titulliKF, string aktivitetiKF, string emertimiKF, string emerKerkimiKF, string niptKF, int qytetiKF, string shtetiKF, string telKF, string faxKF, string celKF, string emailKF, string webpageKF, string ibanKF, string llogariBankareKF, bool aktivKF, int idLlogZbritje, int idLlogariDytesore, int idKushtePagese, int idMetoda, int maturimiKF, int idKatZbritje, int limitParalajmerues, int limitBllokues, int idKategoriKlienti, string kushteDergimi, string menyraTransportit, bool ofertaAutomatike, decimal vleraLimitPorositur, int prioriteti, decimal cmimUlet, int idNivelCmimi, int idPerfaqesuesShitje, int idQenderKosto, int idFushata, int zbritjeAnalitike, decimal zbritjeTotal, int idperdoruesi, int idKonfig, int idstatusdok, string licenca, string swift, int emriBanka, string adresaBanka, int grupim1kf, int grupim2kf, int grupim3kf, string nrtvsh, int idobjektivakosto, int idkrijuesi, int idndermarjebij, int llojporosie, bool kupon, string koordinata, int idPerfaqesuesShitje2, bool klientspecifik, bool fermer, bool autongarkese, bool shitjepatvsh, decimal perqindjeagjent, decimal perqindjeagjent2, bool prospekt, string emailPajisje, string Shenime, DateTime dteDatelindjaKF,int idPerfaqesuesShitje3, decimal perqindjeagjent3, int idtvsh, string emertimFature ,bool llogaritKomision ,  string kodIntegrimi, string kodiisksh, bool meDogane,string tipiId,bool klientFiskalizimi,string kodiMobile = "", int idkfkryesor = 0)
+        internal clsMesazh modifikoKF(int idKlientFurnitor, string kodKliFurn, int idLlog, bool llojiKF, int titulliKF, string aktivitetiKF, string emertimiKF, string emerKerkimiKF, string niptKF, int qytetiKF, string shtetiKF, string telKF, string faxKF, string celKF, string emailKF, string webpageKF, string ibanKF, string llogariBankareKF, bool aktivKF, int idLlogZbritje, int idLlogariDytesore, int idKushtePagese, int idMetoda, int maturimiKF, int idKatZbritje, int limitParalajmerues, int limitBllokues, int idKategoriKlienti, string kushteDergimi, string menyraTransportit, bool ofertaAutomatike, decimal vleraLimitPorositur, int prioriteti, decimal cmimUlet, int idNivelCmimi, int idPerfaqesuesShitje, int idQenderKosto, int idFushata, int zbritjeAnalitike, decimal zbritjeTotal, int idperdoruesi, int idKonfig, int idstatusdok, string licenca, string swift, int emriBanka, string adresaBanka, int grupim1kf, int grupim2kf, int grupim3kf, string nrtvsh, int idobjektivakosto, int idkrijuesi, int idndermarjebij, int llojporosie, bool kupon, string koordinata, int idPerfaqesuesShitje2, bool klientspecifik, bool fermer, bool autongarkese, bool shitjepatvsh, decimal perqindjeagjent, decimal perqindjeagjent2, bool prospekt, string emailPajisje, string Shenime, DateTime dteDatelindjaKF,int idPerfaqesuesShitje3, decimal perqindjeagjent3, int idtvsh, string emertimFature ,bool llogaritKomision ,  string kodIntegrimi, string kodiisksh, bool meDogane,string tipiId,bool klientFiskalizimi, int idkfkryesor = 0)
         {
             //modifikimi i klient furnitorit
 
             dbManager.Open();
             if(klientFiskalizimi)
-                dbManager.CreateParameters(79);
-            else
                 dbManager.CreateParameters(78);
+            else
+                dbManager.CreateParameters(77);
             dbManager.AddParameters(0, "@IDKLIENTFURNITOR", idKlientFurnitor, ParameterDirection.Input);
             dbManager.AddParameters(1, "@KODKLIENTFURNITOR", kodKliFurn, ParameterDirection.Input);
             if (idLlog == 0 || idLlog == -1) dbManager.AddParameters(2, "@IDLLOGARI", DBNull.Value, ParameterDirection.Input);
@@ -5056,24 +5055,23 @@ namespace DbCore.DbKontabiliteti
             if (perqindjeagjent2 == 0) dbManager.AddParameters(63, "@PERQINDJEAGJENTI2", DBNull.Value, ParameterDirection.Input);
             else dbManager.AddParameters(63, "@PERQINDJEAGJENTI2", perqindjeagjent2, ParameterDirection.Input);
             dbManager.AddParameters(64, "@PROSPEKT", prospekt, ParameterDirection.Input);
-            dbManager.AddParameters(65, "@KODIMOBILE", kodiMobile, ParameterDirection.Input);
-            dbManager.AddParameters(66, "@EMAILPERPAJISJE", emailPajisje, ParameterDirection.Input);
-            dbManager.AddParameters(67, "@IDKLIENTFURNITORKRYESOR", idkfkryesor, ParameterDirection.Input);
-            dbManager.AddParameters(68, "@Shenime", Shenime, ParameterDirection.Input);
-            dbManager.AddParameters(69, "@DatelindjaKF", dteDatelindjaKF, ParameterDirection.Input);
-            if (idPerfaqesuesShitje3 == 0) dbManager.AddParameters(70, "@IDPERFAQESUESSHITJE3", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(70, "@IDPERFAQESUESSHITJE3", idPerfaqesuesShitje3, ParameterDirection.Input);
-            if (perqindjeagjent3 == 0) dbManager.AddParameters(71, "@PERQINDJEAGJENTI3", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(71, "@PERQINDJEAGJENTI3", perqindjeagjent3, ParameterDirection.Input);
-            if (idtvsh == 0) dbManager.AddParameters(72, "@IDTVSH", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(72, "@IDTVSH", idtvsh, ParameterDirection.Input);
-            dbManager.AddParameters(73, "@EMERTIMFATURE", emertimFature, ParameterDirection.Input);
-            dbManager.AddParameters(74, "@LLOGARITKOMISION", llogaritKomision, ParameterDirection.Input);
-            dbManager.AddParameters(75, "@KODINTEGRIMI", kodIntegrimi, ParameterDirection.Input);
-            dbManager.AddParameters(76, "@KODIISKSH", kodiisksh, ParameterDirection.Input);
-            dbManager.AddParameters(77, "@MEDOGANE", meDogane, ParameterDirection.Input);
+            dbManager.AddParameters(65, "@EMAILPERPAJISJE", emailPajisje, ParameterDirection.Input);
+            dbManager.AddParameters(66, "@IDKLIENTFURNITORKRYESOR", idkfkryesor, ParameterDirection.Input);
+            dbManager.AddParameters(67, "@Shenime", Shenime, ParameterDirection.Input);
+            dbManager.AddParameters(68, "@DatelindjaKF", dteDatelindjaKF, ParameterDirection.Input);
+            if (idPerfaqesuesShitje3 == 0) dbManager.AddParameters(69, "@IDPERFAQESUESSHITJE3", DBNull.Value, ParameterDirection.Input);
+            else dbManager.AddParameters(69, "@IDPERFAQESUESSHITJE3", idPerfaqesuesShitje3, ParameterDirection.Input);
+            if (perqindjeagjent3 == 0) dbManager.AddParameters(70, "@PERQINDJEAGJENTI3", DBNull.Value, ParameterDirection.Input);
+            else dbManager.AddParameters(70, "@PERQINDJEAGJENTI3", perqindjeagjent3, ParameterDirection.Input);
+            if (idtvsh == 0) dbManager.AddParameters(71, "@IDTVSH", DBNull.Value, ParameterDirection.Input);
+            else dbManager.AddParameters(71, "@IDTVSH", idtvsh, ParameterDirection.Input);
+            dbManager.AddParameters(72, "@EMERTIMFATURE", emertimFature, ParameterDirection.Input);
+            dbManager.AddParameters(73, "@LLOGARITKOMISION", llogaritKomision, ParameterDirection.Input);
+            dbManager.AddParameters(74, "@KODINTEGRIMI", kodIntegrimi, ParameterDirection.Input);
+            dbManager.AddParameters(75, "@KODIISKSH", kodiisksh, ParameterDirection.Input);
+            dbManager.AddParameters(76, "@MEDOGANE", meDogane, ParameterDirection.Input);
             if(klientFiskalizimi)
-                dbManager.AddParameters(78, "@TIPIID", tipiId, ParameterDirection.Input);
+                dbManager.AddParameters(77, "@TIPIID", tipiId, ParameterDirection.Input);
             ImportCache.Shtuar(ImportCache.KlientFurnitor, kodKliFurn); // pergjigjet "nuk ekziston" te importit nuk vlejne me
             dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_KLIENTFURNITOR_upd");
             idKlientFurnitor = int.Parse(dbManager.Parameters[0].Value.ToString());

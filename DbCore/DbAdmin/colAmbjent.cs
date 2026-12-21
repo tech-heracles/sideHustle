@@ -27,10 +27,10 @@ namespace DbCore.DbAdmin
         /// mbush gjithe llojet e buxheteve
         /// </summary>
         /// <returns>kthen true nese mbushja kryhet me sukses ne te kundert false</returns>
-        public bool mbushGjitheAmbjente(int idllojlicenca, int idGjuha, bool ambjentpermobile)
+        public bool mbushGjitheAmbjente(int idllojlicenca, int idGjuha)
         {
             clsDatabaseAdmin dbAdmin = new clsDatabaseAdmin();
-            bool sukses = mbushAmbjente(dbAdmin.ktheGjitheAmbjente(idllojlicenca, idGjuha, ambjentpermobile));
+            bool sukses = mbushAmbjente(dbAdmin.ktheGjitheAmbjente(idllojlicenca, idGjuha));
             dbAdmin.Dispose();
             return sukses;
         }

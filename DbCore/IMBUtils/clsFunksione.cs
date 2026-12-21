@@ -11549,7 +11549,7 @@ namespace DbCore
 
 		public static string ktheKomponenteDefaultPerPerdorues(int idPerdorues, int idNdermarrje, string ambjentDefaultParacaktuar, string KodViti)
 		{
-			string ambjentiDef = clsKomponente.merrKomponenteDefaultPerdoruesiSipasLlojit(idPerdorues, false);
+			string ambjentiDef = clsKomponente.merrKomponenteDefaultPerdoruesiSipasLlojit(idPerdorues);
 			// versioni mobile, Dashboard, CRM dhe GIS nuk ekzistojne me: perdoret ambjenti default
 			if (ambjentiDef == "Mobile" || ambjentiDef == "Dashboard.aspx" || ambjentiDef == "CRMDefault.aspx" || ambjentiDef == "GISDefault.aspx")
 				ambjentiDef = "";

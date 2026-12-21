@@ -23,15 +23,13 @@ namespace DbCore.DbShare
         private int idNrAutomatik;
         private string vlereDefaultEng;
         private string vlereDefault_fr;
-        private bool shfaqMobile;
-        private double renditjaMobile;
         private bool unike;
 
         #endregion
 
         #region Konstruktoret
 
-        public clsAtributeTrupi(int idkontroll, int idkonfigambjente, string vleredefault, bool vis, bool enab, int lupa, string kodLupa, string pershkrimkontroll, int identif, int rresht, int kolon, bool detyruesh, int idnrautomatik, string vleredefaulteng, string vleredefault_fr, bool shfaqmobile, double renditjamobile, bool unike)
+        public clsAtributeTrupi(int idkontroll, int idkonfigambjente, string vleredefault, bool vis, bool enab, int lupa, string kodLupa, string pershkrimkontroll, int identif, int rresht, int kolon, bool detyruesh, int idnrautomatik, string vleredefaulteng, string vleredefault_fr, bool unike)
         {
             idKontroll = idkontroll;
             idKonfigAmbjente = idkonfigambjente;
@@ -48,8 +46,6 @@ namespace DbCore.DbShare
             idNrAutomatik = idnrautomatik;
             vlereDefaultEng = vleredefaulteng;
             vlereDefault_fr = vleredefault_fr;
-            shfaqMobile = shfaqmobile;
-            renditjaMobile = renditjamobile;
             this.unike = unike;
         }
 
@@ -156,17 +152,7 @@ namespace DbCore.DbShare
             set { idNrAutomatik = value; }
         }
 
-        public bool ShfaqMobile
-        {
-            get { return shfaqMobile; }
-            set { shfaqMobile = value; }
-        }
 
-        public double RenditjaMobile
-        {
-            get { return renditjaMobile; }
-            set { renditjaMobile = value; }
-        }
 
         public bool Unike
         {
@@ -223,10 +209,6 @@ namespace DbCore.DbShare
             else Detyrueshme = false;
             if (rresht["IdNrAutomatik"] != null)
                 int.TryParse(rresht["IdNrAutomatik"].ToString(), out idNrAutomatik);
-            if (rresht["ShfaqMobile"].ToString() == "Checked" || rresht["ShfaqMobile"].ToString() == "True")
-                ShfaqMobile = true;
-            else ShfaqMobile = false;
-            RenditjaMobile = double.Parse(rresht["RenditjaMobile"].ToString());
             if (rresht["Unike"].ToString() == "Checked" || rresht["Unike"].ToString() == "True")
                 unike = true;
             else unike = false;
@@ -351,8 +333,6 @@ namespace DbCore.DbShare
                     int.TryParse(dbDataRowAtributTrupi["IDNRAUTOMATIK"].ToString(), out idNrAutomatik);
                     bool.TryParse(dbDataRowAtributTrupi["DETYRUESHME"].ToString(), out detyrueshme);
                     pershkrimKontroll = dbDataRowAtributTrupi["PERSHKRIMKONTROLL"].ToString();
-                    bool.TryParse(dbDataRowAtributTrupi["SHFAQMOBILE"].ToString(), out shfaqMobile);
-                    double.TryParse(dbDataRowAtributTrupi["RENDITJAMOBILE"].ToString(), out renditjaMobile);
                     bool.TryParse(dbDataRowAtributTrupi["UNIKE"].ToString(), out unike);
                     return true;
                 }
@@ -387,8 +367,6 @@ namespace DbCore.DbShare
                     pershkrimKontroll = dbDataRowAtributTrupi["PERSHKRIMKONTROLL"].ToString();
                     vlereDefaultEng = dbDataRowAtributTrupi["VLEREDEFAULT_en"].ToString();
                     vlereDefault_fr = dbDataRowAtributTrupi["VLEREDEFAULT_fr"].ToString();
-                    bool.TryParse(dbDataRowAtributTrupi["SHFAQMOBILE"].ToString(), out shfaqMobile);
-                    double.TryParse(dbDataRowAtributTrupi["RENDITJAMOBILE"].ToString(), out renditjaMobile);
                     bool.TryParse(dbDataRowAtributTrupi["UNIKE"].ToString(), out unike);
                     return true;
                 }

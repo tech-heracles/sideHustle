@@ -74,7 +74,7 @@ namespace PlatinumWeb.WebServiceLicencat
         private DbCore.DbAdmin.clsPerdorues shtoPerdorues(int idPerdoruesi, String emri, String username, int idRoli, string email)
         {
             Shto_Perdorues shto_perdorues = new Shto_Perdorues();
-            return shto_perdorues.krijoPerdorues(emri, "", username, "", "", email, "", -1, true, true, PasswordHelper.GjeneroPassword(10), idPerdoruesi, 1, 2, false, false, 0, 0, true, false, true, false,false, DbCore.DbAdmin.clsPerdorues.ruajRole(idRoli), 0, "", "", "", "", "", "", "", "", "", 0, DateTime.Now, DateTime.Now, DateTime.Now, DateTime.Now, DateTime.Now, DateTime.Now, DateTime.Now, DateTime.Now, "", "", "", 0, "", "", "", "", DateTime.Now, "", "", "", "", "", 0, 0, 0, "", 0, false,0);
+            return shto_perdorues.krijoPerdorues(emri, "", username, "", "", email, "", -1, true, true, PasswordHelper.GjeneroPassword(10), idPerdoruesi, 1, 2, false, false, 0, 0, true, false, false,false, DbCore.DbAdmin.clsPerdorues.ruajRole(idRoli), "", "", "", "", "", "", "", "", "", 0, DateTime.Now, DateTime.Now, DateTime.Now, DateTime.Now, DateTime.Now, DateTime.Now, DateTime.Now, DateTime.Now, "", "", "", 0, "", "", "", "", DateTime.Now, "", "", "", "", "", 0, 0, 0, "", 0, false,0);
         }
     }
 }

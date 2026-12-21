@@ -537,9 +537,6 @@ namespace PlatinumWeb
             col12.DataItemTemplate = new MyIntTemplate(false);
             GridViewDataTextColumn col18 = grid_kontrollet.Columns["IdNrAutomatik"] as GridViewDataTextColumn;
             col18.DataItemTemplate = new MyComboTemplate();
-            // kolonat per versionin mobile nuk shfaqen me (vlerat e ruajtura mbeten te paprekura)
-            grid_kontrollet.Columns["ShfaqMobile"].Visible = false;
-            grid_kontrollet.Columns["RenditjaMobile"].Visible = false;
             GridViewDataCheckColumn col22 = grid_kontrollet.Columns["Unike"] as GridViewDataCheckColumn;
             col22.DataItemTemplate = new MyComboTemplate();
         }
@@ -581,8 +578,6 @@ namespace PlatinumWeb
                 GridViewDataColumn col14 = ((ASPxGridView)sender).Columns["IdNrAutomatik"] as GridViewDataColumn;
                 GridViewDataColumn col15 = ((ASPxGridView)sender).Columns["VlereDefaultEng"] as GridViewDataColumn;
                 GridViewDataColumn col19 = ((ASPxGridView)sender).Columns["VlereDefault_fr"] as GridViewDataColumn;
-                GridViewDataCheckColumn col20 = ((ASPxGridView)sender).Columns["ShfaqMobile"] as GridViewDataCheckColumn;
-                GridViewDataColumn col21 = ((ASPxGridView)sender).Columns["RenditjaMobile"] as GridViewDataColumn;
                 GridViewDataCheckColumn col22 = ((ASPxGridView)sender).Columns["Unike"] as GridViewDataCheckColumn;
                 ASPxComboBox cmb1 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col4, "cmbBox") as ASPxComboBox;
                 ASPxComboBox cmb2 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col9, "cmbBox") as ASPxComboBox;
@@ -593,8 +588,6 @@ namespace PlatinumWeb
                 ASPxTextBox txt11 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col11, "txtBox") as ASPxTextBox;
                 ASPxTextBox txt12 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col12, "txtBox") as ASPxTextBox;
                 ASPxComboBox cmb14 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col14, "cmbBox") as ASPxComboBox;
-                ASPxComboBox cmb16 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col20, "cmbBox") as ASPxComboBox;
-                ASPxTextBox txt17 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col21, "txtBox") as ASPxTextBox;
                 ASPxComboBox cmb18 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col22, "cmbBox") as ASPxComboBox;
 
                 var ugjet = false;
@@ -1063,44 +1056,7 @@ namespace PlatinumWeb
 
                         }
                     }
-                    if (cmb16 != null)
-                    {
-                        cmb16.ClientInstanceName = "cmbShfaqMobile" + e.VisibleIndex;
-                        cmb16.Native = true;
-                        cmb16.Items.Add("Jo", "Unchecked", "~/images/white.png");
-                        cmb16.Items.Add("Po", "Checked", "~/images/red.png");
-                        if (e.VisibleIndex == ((ASPxGridView)sender).VisibleRowCount - 2)
-                        {
-                            if (ugjet)
-                            {
-                                tempcombo = cmb16;
-                                ugjet = false;
-                            }
 
-                        }
-                        if (int.Parse(Lloji_cmb.Value.ToString()) == 1)
-                        {
-                            cmb16.ClientEnabled = false;
-                        }
-                    }
-
-                    if (txt17 != null)
-                    {
-                        txt17.ClientInstanceName = "txtRenditjaMobile" + e.VisibleIndex;
-                        if (e.VisibleIndex == ((ASPxGridView)sender).VisibleRowCount - 2)
-                        {
-                            if (ugjet)
-                            {
-                                temptxt = txt17;
-                                ugjet = false;
-                            }
-
-                        }
-                        if (int.Parse(Lloji_cmb.Value.ToString()) == 1)
-                        {
-                            txt17.ClientEnabled = false;
-                        }
-                    }
 
                     if (cmb18 != null)
                     {
@@ -1290,7 +1246,6 @@ namespace PlatinumWeb
                         int rreshti = int.Parse(grid_kontrollet.GetRowValues(i, "Rreshti").ToString());
                         bool visible = bool.Parse(grid_kontrollet.GetRowValues(i, "Visible").ToString());
                         bool unike = bool.Parse(grid_kontrollet.GetRowValues(i, "Unike").ToString());
-                        bool shfaqeMobile = bool.Parse(grid_kontrollet.GetRowValues(i, "ShfaqMobile").ToString());
                         int idKontroll = int.Parse(grid_kontrollet.GetRowValues(i, "IdKontroll").ToString());
                         for(var j = 1; j < _colAtribut.Count; j++)
                         {
@@ -1304,7 +1259,6 @@ namespace PlatinumWeb
                                 _colAtribut[j].Kolona = kolona;
                                 _colAtribut[j].Rreshti = rreshti;
                                 _colAtribut[j].Unike = unike;
-                                _colAtribut[j].ShfaqMobile = shfaqeMobile;
                                 _colAtribut[j].Visible = visible;
                             }
                         }
@@ -1350,8 +1304,6 @@ namespace PlatinumWeb
             grid_trupi.Columns["PershkrimiTrupi_en"].Caption = "Description";
             grid_trupi.Columns["PershkrimiTrupi_fr"].Visible = false;
             grid_trupi.Columns["Tipi"].Visible = false;
-            grid_trupi.Columns["ShfaqMobile"].Caption = "Shfaq Mobile";
-            grid_trupi.Columns["RenditjaMobile"].Caption = "Renditja Mobile";
             grid_trupi.Columns["GridKokaEmri"].Caption = "Emer Gride";
             grid_trupi.Columns["LlojFormatFushe"].Caption = "Lloj Format Fushe";
             grid_trupi.Columns["LlojFormatFushe"].Visible = false;
@@ -1444,8 +1396,6 @@ namespace PlatinumWeb
             col171.DataItemTemplate = new MyTemplateLupa();
             col171.Width = 250;
 
-            grid_trupi.Columns["ShfaqMobile"].Visible = false;
-            grid_trupi.Columns["RenditjaMobile"].Visible = false;
         }
 
         protected void grid_trupi_HtmlRowCreated(object sender, ASPxGridViewTableRowEventArgs e)
@@ -1461,8 +1411,6 @@ namespace PlatinumWeb
                 GridViewDataColumn col171 = ((ASPxGridView)sender).Columns["KodLupa"] as GridViewDataColumn;
                 GridViewDataColumn col18 = ((ASPxGridView)sender).Columns["IndexTrupi"] as GridViewDataColumn;
                 GridViewDataCheckColumn col19 = ((ASPxGridView)sender).Columns["VisibleTrupi"] as GridViewDataCheckColumn;
-                GridViewDataCheckColumn col20 = ((ASPxGridView)sender).Columns["ShfaqMobile"] as GridViewDataCheckColumn;
-                GridViewDataColumn col21 = ((ASPxGridView)sender).Columns["RenditjaMobile"] as GridViewDataColumn;
 
                 ASPxTextBox cmb13 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col13, "txtBox") as ASPxTextBox;
                 ASPxComboBox cmb11 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col14, "cmbBox") as ASPxComboBox;
@@ -1471,8 +1419,6 @@ namespace PlatinumWeb
 
                 TextBox txt171 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col171, "txt") as TextBox;
                 ASPxButton btn171 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col171, "btn") as ASPxButton;
-                ASPxComboBox cmb16 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col20, "cmbBox") as ASPxComboBox;
-                ASPxTextBox txt17 = ((ASPxGridView)sender).FindRowCellTemplateControl(e.VisibleIndex, col21, "txtBox") as ASPxTextBox;
 
                 ugjet = false;
 
@@ -1536,44 +1482,7 @@ namespace PlatinumWeb
                     }
                 }
 
-                if (cmb16 != null)
-                {
-                    cmb16.ClientInstanceName = "cmbShfaqMobileGrida" + e.VisibleIndex;
-                    cmb16.Native = true;
-                    cmb16.Items.Add("Jo", "Unchecked", "~/images/white.png");
-                    cmb16.Items.Add("Po", "Checked", "~/images/red.png");
-                    if (e.VisibleIndex == ((ASPxGridView)sender).VisibleRowCount - 2)
-                    {
-                        if (ugjet)
-                        {
-                            tempcombo = cmb16;
-                            ugjet = false;
-                        }
 
-                    }
-                    if (int.Parse(Lloji_cmb.Value.ToString()) == 1)
-                    {
-                        cmb16.ClientEnabled = false;
-                    }
-                }
-
-                if (txt17 != null)
-                {
-                    txt17.ClientInstanceName = "txtRenditjaMobileGrida" + e.VisibleIndex;
-                    if (e.VisibleIndex == ((ASPxGridView)sender).VisibleRowCount - 2)
-                    {
-                        if (ugjet)
-                        {
-                            temptxt = txt17;
-                            ugjet = false;
-                        }
-
-                    }
-                    if (int.Parse(Lloji_cmb.Value.ToString()) == 1)
-                    {
-                        txt17.ClientEnabled = false;
-                    }
-                }
 
 
                 if (txt171 != null)

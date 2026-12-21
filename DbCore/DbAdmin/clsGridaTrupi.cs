@@ -27,8 +27,6 @@ namespace DbCore.DbAdmin
         private string idKonfigLupaMultiple;
         private string pershkrimiTrupi_en;
         private int tipi;
-        private bool shfaqMobile;
-        private double renditjaMobile;
         private string gridKokaEmri;
         private int llojFormatFushe;
         private string pershkrimiTrupi_fr;
@@ -48,7 +46,7 @@ namespace DbCore.DbAdmin
         /// Konstruktori i klases
         /// </summary>
         public clsGridaTrupi(int idtrupi, int idkoka, int indextrupi, bool visibletrupi, string koditrupi,
-                            string pershkrimitrupi, bool readonlytrupi, int widthtrupi, int indextrupiorigjinal, string idLpMult, int tipi, bool shfaqmobile, double renditjamobile, int llojformatfushe)
+                            string pershkrimitrupi, bool readonlytrupi, int widthtrupi, int indextrupiorigjinal, string idLpMult, int tipi, int llojformatfushe)
         {
             idTrupi = idtrupi;
             idKoka = idkoka;
@@ -61,8 +59,6 @@ namespace DbCore.DbAdmin
             indexTrupiOrigjinal = indextrupiorigjinal;
             idKonfigLupaMultiple = idLpMult;
             Tipi = tipi;
-            shfaqMobile = shfaqmobile;
-            renditjaMobile = renditjamobile;
             llojFormatFushe = llojformatfushe;
         }
 
@@ -232,17 +228,7 @@ namespace DbCore.DbAdmin
             get { return tipi; }
             set { tipi = value; }
         }
-        public bool ShfaqMobile
-        {
-            get { return shfaqMobile; }
-            set { shfaqMobile = value; }
-        }
 
-        public double RenditjaMobile
-        {
-            get { return renditjaMobile; }
-            set { renditjaMobile = value; }
-        }
 
         public String GridKokaEmri
         {
@@ -281,7 +267,7 @@ namespace DbCore.DbAdmin
 
         public clsMesazh ruajTrup(clsDatabaseAdmin db, int idGjuha)
         {
-            return db.modifikoGridaTrupi(idTrupi, idKoka, indexTrupi, visibleTrupi, kodiTrupi, pershkrimiTrupi, pershkrimiTrupi_en, pershkrimiTrupi_fr, readonlyTrupi, widthTrupi, indexTrupiOrigjinal, idKonfigAmbjenteLupa, visibleCostumize, idGjuha, tipi, shfaqMobile, renditjaMobile, llojFormatFushe);
+            return db.modifikoGridaTrupi(idTrupi, idKoka, indexTrupi, visibleTrupi, kodiTrupi, pershkrimiTrupi, pershkrimiTrupi_en, pershkrimiTrupi_fr, readonlyTrupi, widthTrupi, indexTrupiOrigjinal, idKonfigAmbjenteLupa, visibleCostumize, idGjuha, tipi, llojFormatFushe);
         }
 
         public static int merrKonfigurimLupeSipasKonfigAmbjentiDheKodit(int idKonfigAmbjenti, string kodi)
@@ -323,8 +309,6 @@ namespace DbCore.DbAdmin
                     idKonfigLupaMultiple = dbDataRowGridTrup["IDKONFIGLUPA1"].ToString();
                     bool.TryParse(dbDataRowGridTrup["VISIBLECOSTUMIZE"].ToString(), out visibleCostumize);
                     int.TryParse(dbDataRowGridTrup["TIPI"].ToString(), out tipi);
-                    bool.TryParse(dbDataRowGridTrup["SHFAQMOBILE"].ToString(), out shfaqMobile);
-                    Double.TryParse(dbDataRowGridTrup["RENDITJAMOBILE"].ToString(), out renditjaMobile);
                     gridKokaEmri = dbDataRowGridTrup["GRIDKOKAEMRI"].ToString();
                     int.TryParse(dbDataRowGridTrup["LLOJFORMATFUSHE"].ToString(), out llojFormatFushe);
                     return true;
@@ -367,8 +351,6 @@ namespace DbCore.DbAdmin
                         pershkrimiTrupi_en = dbDataRowGridTrup["GRIDATRUPIPERSHKRIMI_en"].ToString();
                     if (dbDataRowGridTrup["GRIDATRUPIPERSHKRIMI_fr"] != null)
                         pershkrimiTrupi_fr = dbDataRowGridTrup["GRIDATRUPIPERSHKRIMI_fr"].ToString();
-                    bool.TryParse(dbDataRowGridTrup["SHFAQMOBILE"].ToString(), out shfaqMobile);
-                    Double.TryParse(dbDataRowGridTrup["RENDITJAMOBILE"].ToString(), out renditjaMobile);
                     gridKokaEmri = dbDataRowGridTrup["GRIDKOKAEMRI"].ToString();
                     int.TryParse(dbDataRowGridTrup["LLOJFORMATFUSHE"].ToString(), out llojFormatFushe);
                     return true;
@@ -405,8 +387,6 @@ namespace DbCore.DbAdmin
                 idKonfigLupaMultiple = !Convert.IsDBNull(record["IDKONFIGLUPA1"]) ? Convert.ToString(record["IDKONFIGLUPA1"]) : null,
                 visibleCostumize = !Convert.IsDBNull(record["VISIBLECOSTUMIZE"]) ? Convert.ToBoolean(record["VISIBLECOSTUMIZE"]) : false,
                 tipi = !Convert.IsDBNull(record["TIPI"]) ? Convert.ToInt32(record["TIPI"]) : 0,
-                shfaqMobile = !Convert.IsDBNull(record["SHFAQMOBILE"]) ? Convert.ToBoolean(record["SHFAQMOBILE"]) : false,
-                renditjaMobile = !Convert.IsDBNull(record["RENDITJAMOBILE"]) ? Convert.ToInt32(record["RENDITJAMOBILE"]) : 0,
                 gridKokaEmri = !Convert.IsDBNull(record["GRIDKOKAEMRI"]) ? Convert.ToString(record["GRIDKOKAEMRI"]) : null,
                 llojFormatFushe = !Convert.IsDBNull(record["LLOJFORMATFUSHE"]) ? Convert.ToInt32(record["LLOJFORMATFUSHE"]) : 0,
             };

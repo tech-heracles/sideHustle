@@ -133,7 +133,7 @@ function setTabRoleVisibility(visible)
 }
 function SelektoPerdorues(indexi) {
     LoadingPanel.Show();
-    grid_ListPerdoruesit.GetRowValues(indexi, 'IdPerdorues;IdQyteti;EmriPerdorues;MbiemriPerdorues;PerdoruesAktiv;PerdoruesUsername;PerdoruesTel;PerdoruesFax;PerdoruesEmail;PerdoruesAdresa;IdGjuha;IdAmbjent;PassIPerkohshem;Kycur;KONTROLLOPASSWORD;SHFAQDTPRINTIMI;KycurMobile;SHFAQPERDORUESMENU;SHFAQMESAZHEPOPUP;IdAmbjentMobile;ShopCode;ShopName;DealerName;UseriCRM;UserEtopUP;IDETopUp;TypeOfDevice;SalesRepMobileNumber;SalesRepMPesaMSISDN;Gjinia;SalesRepStartDateVod;SalesRepTrainingStart;SalesRepStartDateShop;SalesRepMaternityLeaveStart;LeaveDateVod;LeaveDateShop;MaternityLeaveEndDate;TrainingEndDate;CommentsRetailSales;AccountExecutive;IDNumber;IsInsured;CommentsRetailOpSpecialist;RegionalSupervisor;RetailSalesAccountExecutive;RetailSalesAreaManager;Birthdate;SiteCode;District;ShopMainCode;Latitude;Longitude;PershkrimStatusi;PershkrimLeaveReason;PershkrimUniform;Shenime;StatusAprovimi;NjoftimEmailAprovim;IDKONFIGKASA', function (values) {
+    grid_ListPerdoruesit.GetRowValues(indexi, 'IdPerdorues;IdQyteti;EmriPerdorues;MbiemriPerdorues;PerdoruesAktiv;PerdoruesUsername;PerdoruesTel;PerdoruesFax;PerdoruesEmail;PerdoruesAdresa;IdGjuha;IdAmbjent;PassIPerkohshem;Kycur;KONTROLLOPASSWORD;SHFAQDTPRINTIMI;SHFAQPERDORUESMENU;SHFAQMESAZHEPOPUP;ShopCode;ShopName;DealerName;UseriCRM;UserEtopUP;IDETopUp;TypeOfDevice;SalesRepMobileNumber;SalesRepMPesaMSISDN;Gjinia;SalesRepStartDateVod;SalesRepTrainingStart;SalesRepStartDateShop;SalesRepMaternityLeaveStart;LeaveDateVod;LeaveDateShop;MaternityLeaveEndDate;TrainingEndDate;CommentsRetailSales;AccountExecutive;IDNumber;IsInsured;CommentsRetailOpSpecialist;RegionalSupervisor;RetailSalesAccountExecutive;RetailSalesAreaManager;Birthdate;SiteCode;District;ShopMainCode;Latitude;Longitude;PershkrimStatusi;PershkrimLeaveReason;PershkrimUniform;Shenime;StatusAprovimi;NjoftimEmailAprovim;IDKONFIGKASA', function (values) {
         if ($('#hfShtimModifikim').val() == "shtim")
             return;
        //setTabRoleVisibility(hfState.Get("MMRT") == "Jo" || hfState.Get("PerdoruesUsername") != values[5]);//nese po hapet perdoruesi te behet i padukshem tabi role
@@ -165,83 +165,83 @@ function SelektoPerdorues(indexi) {
         cbKycur.SetChecked(values[13]);
         kontrolloPassword_CheckBox.SetChecked(values[14]);
         dtPrintimi_CheckBox.SetChecked(values[15]);
-        shfaqPerdoruesMenu_CheckBox.SetChecked(values[17]);
-        cbShfaqNjoftime.SetChecked(values[18]);
+        shfaqPerdoruesMenu_CheckBox.SetChecked(values[16]);
+        cbShfaqNjoftime.SetChecked(values[17]);
 
-        txtKodiDyqanit.SetText(values[20]);
-        txtShopName.SetText(values[21]);
-        txtDealer.SetText(values[22]);
-        txtUserCRM.SetText(values[23]);
-        txtUserEtopUP.SetText(values[24]);
-        txtIDETopUp.SetText(values[25]);
-        txtTypeDeviceSalesRep.SetText(values[26]);
-        txtSalesRepMobile.SetText(values[27]);
-        txtSalesRepMPesaMSISDN.SetText(values[28]);
+        txtKodiDyqanit.SetText(values[18]);
+        txtShopName.SetText(values[19]);
+        txtDealer.SetText(values[20]);
+        txtUserCRM.SetText(values[21]);
+        txtUserEtopUP.SetText(values[22]);
+        txtIDETopUp.SetText(values[23]);
+        txtTypeDeviceSalesRep.SetText(values[24]);
+        txtSalesRepMobile.SetText(values[25]);
+        txtSalesRepMPesaMSISDN.SetText(values[26]);
 
-        if (values[29] != null || values[29] != "")
-            cmbGender.SetValue(values[29]);
+        if (values[27] != null || values[27] != "")
+            cmbGender.SetValue(values[27]);
         else cmbGender.SetSelectedIndex(0);
-        dteSalesRepStartDate.SetDate(values[30]);
-        if (values[30] != null)
+        dteSalesRepStartDate.SetDate(values[28]);
+        if (values[28] != null)
             dteSalesRepStartDate.SetEnabled(false);
         else {
             var id = Utils.findInArray(colKontrollet, function (item) { return item.KodKontrolli == "dteSalesRepStartDate"; }).IdKontrolli;
             dteSalesRepStartDate.SetEnabled(Utils.findInArray(colAtrTrupi, function (item) { return item.IdKontroll == id; }).Enabled);
         }
-        dteSalesRepTrainingDate.SetDate(values[31]);
-        dteSalesRepStartDateShop.SetDate(values[32]);
-        dteSalesRepStartMaternityLeave.SetDate(values[33]);
-        dteLeaveDateVodafoneVod.SetDate(values[34]);
-        if (values[34] != null)
+        dteSalesRepTrainingDate.SetDate(values[29]);
+        dteSalesRepStartDateShop.SetDate(values[30]);
+        dteSalesRepStartMaternityLeave.SetDate(values[31]);
+        dteLeaveDateVodafoneVod.SetDate(values[32]);
+        if (values[32] != null)
             dteLeaveDateVodafoneVod.SetEnabled(false);
         else {
             var id = Utils.findInArray(colKontrollet, function (item) { return item.KodKontrolli == "dteLeaveDateVodafoneVod"; }).IdKontrolli;
             dteLeaveDateVodafoneVod.SetEnabled(Utils.findInArray(colAtrTrupi, function (item) { return item.IdKontroll == id; }).Enabled);
         }
-        dteLeaveDateShop.SetDate(values[35]);
-        dteMaternityLeaveEndDate.SetDate(values[36]);
-        dteTrainingEndDate.SetDate(values[37]);
-        txtComRetSal.SetText(values[38]);
-        txtAccountExecutive.SetText(values[39]);
-        txtIDNumber.SetText(values[40]);
-        if (values[41] != null || values[41] != "")
-            cmbIsInsured.SetValue(values[41]);
+        dteLeaveDateShop.SetDate(values[33]);
+        dteMaternityLeaveEndDate.SetDate(values[34]);
+        dteTrainingEndDate.SetDate(values[35]);
+        txtComRetSal.SetText(values[36]);
+        txtAccountExecutive.SetText(values[37]);
+        txtIDNumber.SetText(values[38]);
+        if (values[39] != null || values[39] != "")
+            cmbIsInsured.SetValue(values[39]);
         else cmbIsInsured.SetSelectedIndex(0);
-        txtComROS.SetText(values[42]);
-        txtRegSup.SetText(values[43]);
-        txtRetailSAE.SetText(values[44]);
-        txtRetailSAM.SetText(values[45]);
-        dteBirthday.SetDate(values[46]);
-        txtSiteCode.SetText(values[47]);
-        txtDistrict.SetText(values[48]);
-        txtShopMainCode.SetText(values[49]);
-        txtLatitude.SetText(values[50]);
-        txtLongitude.SetText(values[51]);
-        if (values[52] != null) {
-            var status = cmbStatus.FindItemByText(values[52]);
+        txtComROS.SetText(values[40]);
+        txtRegSup.SetText(values[41]);
+        txtRetailSAE.SetText(values[42]);
+        txtRetailSAM.SetText(values[43]);
+        dteBirthday.SetDate(values[44]);
+        txtSiteCode.SetText(values[45]);
+        txtDistrict.SetText(values[46]);
+        txtShopMainCode.SetText(values[47]);
+        txtLatitude.SetText(values[48]);
+        txtLongitude.SetText(values[49]);
+        if (values[50] != null) {
+            var status = cmbStatus.FindItemByText(values[50]);
             cmbStatus.SetSelectedIndex(status != null ? status.index : -1);
         }
         else cmbStatus.SetSelectedIndex(-1);
 
-        if (values[53] != null) {
-            var leaveReason = cmbLeaveReason.FindItemByText(values[53]);
+        if (values[51] != null) {
+            var leaveReason = cmbLeaveReason.FindItemByText(values[51]);
             cmbLeaveReason.SetSelectedIndex(leaveReason != null ? leaveReason.index : -1);
         }
         else cmbLeaveReason.SetSelectedIndex(-1);
 
-        if (values[54] != null) {
-            var uniform = cmbUniform.FindItemByText(values[54]);
+        if (values[52] != null) {
+            var uniform = cmbUniform.FindItemByText(values[52]);
             cmbUniform.SetSelectedIndex(uniform != null ? uniform.index : -1);
         }
         else cmbUniform.SetSelectedIndex(-1);
 
-        txtShenime.SetText(values[55]);
-        if (values[56] != null)
-            cmbStatusAprovimi.SetValue(values[56]);
+        txtShenime.SetText(values[53]);
+        if (values[54] != null)
+            cmbStatusAprovimi.SetValue(values[54]);
         else cmbStatusAprovimi.SetSelectedIndex(0);
 
-        cbNjoftimEmailAprovim.SetChecked(values[57]);
-        cmbKonfigKase.SetValue(values[58]);
+        cbNjoftimEmailAprovim.SetChecked(values[55]);
+        cmbKonfigKase.SetValue(values[56]);
         gvRolet.PerformCallback(indexModifiko);
         //therret web service per te kontrolluar nese kjo llogari standarte eshte e lidhur apo jo
         $.ajax({

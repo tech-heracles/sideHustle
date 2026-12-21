@@ -120,12 +120,12 @@ namespace DbCore.DbAdmin
         /// <param name="info"></param>
         internal clsMesazh ruajPerdorues(out int idperdorues, int idqyteti, int idgjuha, String emriperdorues, String mbiemriperdorues, bool perdoruesaktiv, String perdoruesusername, String perdoruespassword,
             String perdoruestel, String perdoruesfax, String perdoruesemail, String perdoruesadresa, int idperdoruesi, int idStilRaporti, int idstatusdok, float zoomFactor, bool info, int idambjent,
-            string KerkeseResetPass, bool PassIPerkohshem, bool kycur, DateTime dateKrijimiPassword, bool kontrolloPasswordin, int exportFormat, int exportMode, bool shfaqdtprintimi, bool KycurMobile, bool shfaqPerdoruesMenu, bool shfaqMesazhePopup, int idambjentmobile, String shopcode, String shopname, String dealername, String usericrm, String userEtopuP, String iDEtopUp, String typeofDevice, String salesrepMobileNumber, String salesrepMPesaMSISDN, int gjini, DateTime salesrepStartDateVod, DateTime salesrepTrainingStart, DateTime salesrepStartDateShop, DateTime salesrepMaternityLeaveStart, DateTime leavedateVod, DateTime leavedateShop, DateTime maternityleaveEndDate, DateTime trainingendDate, string commentsretailSales, string accountexecutive, string idNumber, int isinsured, string commentsretailOpSpecialist, string regionalsupervisor, string retailsalesAccountExecutive, string retailsalesAreaManager, DateTime birthDate, string sitecode, string districti, string shopmainCode, string latitude, string longitude, int status, int leaveReason, int uniform, string shenime, int statusAprovimi, bool njoftimEmailAprovim, int idkonfigkase)
+            string KerkeseResetPass, bool PassIPerkohshem, bool kycur, DateTime dateKrijimiPassword, bool kontrolloPasswordin, int exportFormat, int exportMode, bool shfaqdtprintimi, bool shfaqPerdoruesMenu, bool shfaqMesazhePopup, String shopcode, String shopname, String dealername, String usericrm, String userEtopuP, String iDEtopUp, String typeofDevice, String salesrepMobileNumber, String salesrepMPesaMSISDN, int gjini, DateTime salesrepStartDateVod, DateTime salesrepTrainingStart, DateTime salesrepStartDateShop, DateTime salesrepMaternityLeaveStart, DateTime leavedateVod, DateTime leavedateShop, DateTime maternityleaveEndDate, DateTime trainingendDate, string commentsretailSales, string accountexecutive, string idNumber, int isinsured, string commentsretailOpSpecialist, string regionalsupervisor, string retailsalesAccountExecutive, string retailsalesAreaManager, DateTime birthDate, string sitecode, string districti, string shopmainCode, string latitude, string longitude, int status, int leaveReason, int uniform, string shenime, int statusAprovimi, bool njoftimEmailAprovim, int idkonfigkase)
         {
             idperdorues = -1;
 
             dbManager.Open();
-            dbManager.CreateParameters(66);
+            dbManager.CreateParameters(64);
             dbManager.AddParameters(0, "@IDPERDORUES", idperdorues, ParameterDirection.Output);
             dbManager.AddParameters(1, "@IDGJUHA", idgjuha, ParameterDirection.Input);
             if (idqyteti == 0 || idqyteti == -1) dbManager.AddParameters(2, "@IDQYTETI", DBNull.Value, ParameterDirection.Input);
@@ -155,54 +155,50 @@ namespace DbCore.DbAdmin
             dbManager.AddParameters(23, "@EXPORTFORMAT", exportFormat, ParameterDirection.Input);
             dbManager.AddParameters(24, "@EXPORTMODE", exportMode, ParameterDirection.Input);
             dbManager.AddParameters(25, "@SHFAQDTPRINTIMI", shfaqdtprintimi, ParameterDirection.Input);
-            dbManager.AddParameters(26, "@KYCURMOBILE", KycurMobile, ParameterDirection.Input);
-            dbManager.AddParameters(27, "@SHFAQPERDORUESMENU", shfaqPerdoruesMenu, ParameterDirection.Input);
-            dbManager.AddParameters(28, "@SHFAQMESAZHEPOPUP", shfaqMesazhePopup, ParameterDirection.Input);
-            if (idambjentmobile == 0 || idambjentmobile == -1) dbManager.AddParameters(29, "@IDAMBJENTMOBILE", DBNull.Value, ParameterDirection.Input);
-            else
-                dbManager.AddParameters(29, "@IDAMBJENTMOBILE", idambjentmobile, ParameterDirection.Input);
-            dbManager.AddParameters(30, "@UseriCRM", usericrm, ParameterDirection.Input);
-            dbManager.AddParameters(31, "@UserEtopUP", userEtopuP, ParameterDirection.Input);
-            dbManager.AddParameters(32, "@IDETopUp", iDEtopUp, ParameterDirection.Input);
-            dbManager.AddParameters(33, "@TypeOfDevice", typeofDevice, ParameterDirection.Input);
-            dbManager.AddParameters(34, "@SalesRepMPesaMSISDN", salesrepMPesaMSISDN, ParameterDirection.Input);
-            dbManager.AddParameters(35, "@SalesRepMobileNumber", salesrepMobileNumber, ParameterDirection.Input);
-            dbManager.AddParameters(36, "@Gjinia", gjini, ParameterDirection.Input);
-            dbManager.AddParameters(37, "@SalesRepStartDateVod", salesrepStartDateVod, ParameterDirection.Input);
-            dbManager.AddParameters(38, "@SalesRepTrainingStart", salesrepTrainingStart, ParameterDirection.Input);
-            dbManager.AddParameters(39, "@SalesRepStartDateShop", salesrepStartDateShop, ParameterDirection.Input);
-            dbManager.AddParameters(40, "@SalesRepMaternityLeaveStart", salesrepMaternityLeaveStart, ParameterDirection.Input);
-            dbManager.AddParameters(41, "@LeaveDateVod", leavedateVod, ParameterDirection.Input);
-            dbManager.AddParameters(42, "@LeaveDateShop", leavedateShop, ParameterDirection.Input);
-            dbManager.AddParameters(43, "@MaternityLeaveEndDate", maternityleaveEndDate, ParameterDirection.Input);
-            dbManager.AddParameters(44, "@TrainingEndDate", trainingendDate, ParameterDirection.Input);
-            dbManager.AddParameters(45, "@CommentsRetailSales", commentsretailSales, ParameterDirection.Input);
-            dbManager.AddParameters(46, "@AccountExecutive", accountexecutive, ParameterDirection.Input);
-            dbManager.AddParameters(47, "@IDNumber", idNumber, ParameterDirection.Input);
-            dbManager.AddParameters(48, "@IsInsured", isinsured, ParameterDirection.Input);
-            dbManager.AddParameters(49, "@CommentsRetailOpSpecialist", commentsretailOpSpecialist, ParameterDirection.Input);
-            dbManager.AddParameters(50, "@RegionalSupervisor", regionalsupervisor, ParameterDirection.Input);
-            dbManager.AddParameters(51, "@RetailSalesAccountExecutive", retailsalesAccountExecutive, ParameterDirection.Input);
-            dbManager.AddParameters(52, "@RetailSalesAreaManager", retailsalesAreaManager, ParameterDirection.Input);
-            dbManager.AddParameters(53, "@Birthdate", birthDate, ParameterDirection.Input);
-            dbManager.AddParameters(54, "@SiteCode", sitecode, ParameterDirection.Input);
-            dbManager.AddParameters(55, "@District", districti, ParameterDirection.Input);
-            dbManager.AddParameters(56, "@ShopMainCode", shopmainCode, ParameterDirection.Input);
-            dbManager.AddParameters(57, "@Latitude", latitude, ParameterDirection.Input);
-            dbManager.AddParameters(58, "@Longitude", longitude, ParameterDirection.Input);
-            if (status == 0 || status == -1) dbManager.AddParameters(59, "@IDHIERARKISTATUS", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(59, "@IDHIERARKISTATUS", status, ParameterDirection.Input);
-            if (leaveReason == 0 || leaveReason == -1) dbManager.AddParameters(60, "@IDHIERARKILEAVEREASON", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(60, "@IDHIERARKILEAVEREASON", leaveReason, ParameterDirection.Input);
-            if (uniform == 0 || uniform == -1) dbManager.AddParameters(61, "@IDHIERARKIUNIFORM", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(61, "@IDHIERARKIUNIFORM", uniform, ParameterDirection.Input);
-            dbManager.AddParameters(62, "@Shenime", shenime, ParameterDirection.Input);
-            dbManager.AddParameters(63, "@StatusAprovimi", statusAprovimi, ParameterDirection.Input);
-            dbManager.AddParameters(64, "@NjoftimEmailAprovim", njoftimEmailAprovim, ParameterDirection.Input);
+            dbManager.AddParameters(26, "@SHFAQPERDORUESMENU", shfaqPerdoruesMenu, ParameterDirection.Input);
+            dbManager.AddParameters(27, "@SHFAQMESAZHEPOPUP", shfaqMesazhePopup, ParameterDirection.Input);
+            dbManager.AddParameters(28, "@UseriCRM", usericrm, ParameterDirection.Input);
+            dbManager.AddParameters(29, "@UserEtopUP", userEtopuP, ParameterDirection.Input);
+            dbManager.AddParameters(30, "@IDETopUp", iDEtopUp, ParameterDirection.Input);
+            dbManager.AddParameters(31, "@TypeOfDevice", typeofDevice, ParameterDirection.Input);
+            dbManager.AddParameters(32, "@SalesRepMPesaMSISDN", salesrepMPesaMSISDN, ParameterDirection.Input);
+            dbManager.AddParameters(33, "@SalesRepMobileNumber", salesrepMobileNumber, ParameterDirection.Input);
+            dbManager.AddParameters(34, "@Gjinia", gjini, ParameterDirection.Input);
+            dbManager.AddParameters(35, "@SalesRepStartDateVod", salesrepStartDateVod, ParameterDirection.Input);
+            dbManager.AddParameters(36, "@SalesRepTrainingStart", salesrepTrainingStart, ParameterDirection.Input);
+            dbManager.AddParameters(37, "@SalesRepStartDateShop", salesrepStartDateShop, ParameterDirection.Input);
+            dbManager.AddParameters(38, "@SalesRepMaternityLeaveStart", salesrepMaternityLeaveStart, ParameterDirection.Input);
+            dbManager.AddParameters(39, "@LeaveDateVod", leavedateVod, ParameterDirection.Input);
+            dbManager.AddParameters(40, "@LeaveDateShop", leavedateShop, ParameterDirection.Input);
+            dbManager.AddParameters(41, "@MaternityLeaveEndDate", maternityleaveEndDate, ParameterDirection.Input);
+            dbManager.AddParameters(42, "@TrainingEndDate", trainingendDate, ParameterDirection.Input);
+            dbManager.AddParameters(43, "@CommentsRetailSales", commentsretailSales, ParameterDirection.Input);
+            dbManager.AddParameters(44, "@AccountExecutive", accountexecutive, ParameterDirection.Input);
+            dbManager.AddParameters(45, "@IDNumber", idNumber, ParameterDirection.Input);
+            dbManager.AddParameters(46, "@IsInsured", isinsured, ParameterDirection.Input);
+            dbManager.AddParameters(47, "@CommentsRetailOpSpecialist", commentsretailOpSpecialist, ParameterDirection.Input);
+            dbManager.AddParameters(48, "@RegionalSupervisor", regionalsupervisor, ParameterDirection.Input);
+            dbManager.AddParameters(49, "@RetailSalesAccountExecutive", retailsalesAccountExecutive, ParameterDirection.Input);
+            dbManager.AddParameters(50, "@RetailSalesAreaManager", retailsalesAreaManager, ParameterDirection.Input);
+            dbManager.AddParameters(51, "@Birthdate", birthDate, ParameterDirection.Input);
+            dbManager.AddParameters(52, "@SiteCode", sitecode, ParameterDirection.Input);
+            dbManager.AddParameters(53, "@District", districti, ParameterDirection.Input);
+            dbManager.AddParameters(54, "@ShopMainCode", shopmainCode, ParameterDirection.Input);
+            dbManager.AddParameters(55, "@Latitude", latitude, ParameterDirection.Input);
+            dbManager.AddParameters(56, "@Longitude", longitude, ParameterDirection.Input);
+            if (status == 0 || status == -1) dbManager.AddParameters(57, "@IDHIERARKISTATUS", DBNull.Value, ParameterDirection.Input);
+            else dbManager.AddParameters(57, "@IDHIERARKISTATUS", status, ParameterDirection.Input);
+            if (leaveReason == 0 || leaveReason == -1) dbManager.AddParameters(58, "@IDHIERARKILEAVEREASON", DBNull.Value, ParameterDirection.Input);
+            else dbManager.AddParameters(58, "@IDHIERARKILEAVEREASON", leaveReason, ParameterDirection.Input);
+            if (uniform == 0 || uniform == -1) dbManager.AddParameters(59, "@IDHIERARKIUNIFORM", DBNull.Value, ParameterDirection.Input);
+            else dbManager.AddParameters(59, "@IDHIERARKIUNIFORM", uniform, ParameterDirection.Input);
+            dbManager.AddParameters(60, "@Shenime", shenime, ParameterDirection.Input);
+            dbManager.AddParameters(61, "@StatusAprovimi", statusAprovimi, ParameterDirection.Input);
+            dbManager.AddParameters(62, "@NjoftimEmailAprovim", njoftimEmailAprovim, ParameterDirection.Input);
             if (idkonfigkase == 0)
-                dbManager.AddParameters(65, "@IDKONFIGKASA", DBNull.Value, ParameterDirection.Input);
+                dbManager.AddParameters(63, "@IDKONFIGKASA", DBNull.Value, ParameterDirection.Input);
             else
-                dbManager.AddParameters(65, "@IDKONFIGKASA", idkonfigkase, ParameterDirection.Input);
+                dbManager.AddParameters(63, "@IDKONFIGKASA", idkonfigkase, ParameterDirection.Input);
 
             dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_PERDORUESI_ins");
             idperdorues = int.Parse(dbManager.Parameters[0].Value.ToString());
@@ -262,11 +258,11 @@ namespace DbCore.DbAdmin
         /// <param name="info"></param>
         internal clsMesazh modifikoPerdorues(int idperdorues, int idqyteti, int idgjuha, String emriperdorues, String mbiemriperdorues, bool perdoruesaktiv, String perdoruesusername, String perdoruespassword,
             String perdoruestel, String perdoruesfax, String perdoruesemail, String perdoruesadresa, int idperdoruesi, int idStilRaporti, int idstatusdok, float zoomFactor, bool info, int idambjent,
-            string KerkeseResetPass, bool PassIPerkohshem, bool kycur, DateTime dateKrijimiPassword, bool kontrolloPassword, int exportFormat, int exportMode, bool shfaqdtprintimi, bool KycurMobile, bool shfaqPerdoruesMenu, bool shfaqMesazhePopup, int idambjentmobile, String shopcode, String shopname, String dealername, String usericrm, String userEtopuP, String iDEtopUp, String typeofDevice, String salesrepMobileNumber, String salesrepMPesaMSISDN, int gjini, DateTime salesrepStartDateVod, DateTime salesrepTrainingStart, DateTime salesrepStartDateShop, DateTime salesrepMaternityLeaveStart, DateTime leavedateVod, DateTime leavedateShop, DateTime maternityleaveEndDate, DateTime trainingendDate, string commentsretailSales, string accountexecutive, string idNumber, int isinsured, string commentsretailOpSpecialist, string regionalsupervisor, string retailsalesAccountExecutive, string retailsalesAreaManager, DateTime birthDate, string sitecode, string districti, string shopmainCode, string latitude, string longitude, int status, int leaveReason, int uniform, string shenime, int statusAprovimi, bool njoftimEmailAprovim, int idkonfigkase)
+            string KerkeseResetPass, bool PassIPerkohshem, bool kycur, DateTime dateKrijimiPassword, bool kontrolloPassword, int exportFormat, int exportMode, bool shfaqdtprintimi, bool shfaqPerdoruesMenu, bool shfaqMesazhePopup, String shopcode, String shopname, String dealername, String usericrm, String userEtopuP, String iDEtopUp, String typeofDevice, String salesrepMobileNumber, String salesrepMPesaMSISDN, int gjini, DateTime salesrepStartDateVod, DateTime salesrepTrainingStart, DateTime salesrepStartDateShop, DateTime salesrepMaternityLeaveStart, DateTime leavedateVod, DateTime leavedateShop, DateTime maternityleaveEndDate, DateTime trainingendDate, string commentsretailSales, string accountexecutive, string idNumber, int isinsured, string commentsretailOpSpecialist, string regionalsupervisor, string retailsalesAccountExecutive, string retailsalesAreaManager, DateTime birthDate, string sitecode, string districti, string shopmainCode, string latitude, string longitude, int status, int leaveReason, int uniform, string shenime, int statusAprovimi, bool njoftimEmailAprovim, int idkonfigkase)
         {
 
             dbManager.Open();
-            dbManager.CreateParameters(66);
+            dbManager.CreateParameters(64);
             dbManager.AddParameters(0, "@IDPERDORUES", idperdorues, ParameterDirection.Input);
             dbManager.AddParameters(1, "@IDGJUHA", idgjuha, ParameterDirection.Input);
             if (idqyteti == 0 || idqyteti == -1)
@@ -298,55 +294,50 @@ namespace DbCore.DbAdmin
             dbManager.AddParameters(23, "@EXPORTFORMAT", exportFormat, ParameterDirection.Input);
             dbManager.AddParameters(24, "@EXPORTMODE", exportMode, ParameterDirection.Input);
             dbManager.AddParameters(25, "@SHFAQDTPRINTIMI", shfaqdtprintimi, ParameterDirection.Input);
-            dbManager.AddParameters(26, "@KYCURMOBILE", KycurMobile, ParameterDirection.Input);
-            dbManager.AddParameters(27, "@SHFAQPERDORUESMENU", shfaqPerdoruesMenu, ParameterDirection.Input);
-            dbManager.AddParameters(28, "@SHFAQMESAZHEPOPUP", shfaqMesazhePopup, ParameterDirection.Input);
-            if (idambjentmobile == 0 || idambjentmobile == -1)
-                dbManager.AddParameters(29, "@IDAMBJENTMOBILE", DBNull.Value, ParameterDirection.Input);
-            else
-                dbManager.AddParameters(29, "@IDAMBJENTMOBILE", idambjentmobile, ParameterDirection.Input);
-            dbManager.AddParameters(30, "@UseriCRM", usericrm, ParameterDirection.Input);
-            dbManager.AddParameters(31, "@UserEtopUP", userEtopuP, ParameterDirection.Input);
-            dbManager.AddParameters(32, "@IDETopUp", iDEtopUp, ParameterDirection.Input);
-            dbManager.AddParameters(33, "@TypeOfDevice", typeofDevice, ParameterDirection.Input);
-            dbManager.AddParameters(34, "@SalesRepMPesaMSISDN", salesrepMPesaMSISDN, ParameterDirection.Input);
-            dbManager.AddParameters(35, "@SalesRepMobileNumber", salesrepMobileNumber, ParameterDirection.Input);
-            dbManager.AddParameters(36, "@Gjinia", gjini, ParameterDirection.Input);
-            dbManager.AddParameters(37, "@SalesRepStartDateVod", salesrepStartDateVod, ParameterDirection.Input);
-            dbManager.AddParameters(38, "@SalesRepTrainingStart", salesrepTrainingStart, ParameterDirection.Input);
-            dbManager.AddParameters(39, "@SalesRepStartDateShop", salesrepStartDateShop, ParameterDirection.Input);
-            dbManager.AddParameters(40, "@SalesRepMaternityLeaveStart", salesrepMaternityLeaveStart, ParameterDirection.Input);
-            dbManager.AddParameters(41, "@LeaveDateVod", leavedateVod, ParameterDirection.Input);
-            dbManager.AddParameters(42, "@LeaveDateShop", leavedateShop, ParameterDirection.Input);
-            dbManager.AddParameters(43, "@MaternityLeaveEndDate", maternityleaveEndDate, ParameterDirection.Input);
-            dbManager.AddParameters(44, "@TrainingEndDate", trainingendDate, ParameterDirection.Input);
-            dbManager.AddParameters(45, "@CommentsRetailSales", commentsretailSales, ParameterDirection.Input);
-            dbManager.AddParameters(46, "@AccountExecutive", accountexecutive, ParameterDirection.Input);
-            dbManager.AddParameters(47, "@IDNumber", idNumber, ParameterDirection.Input);
-            dbManager.AddParameters(48, "@IsInsured", isinsured, ParameterDirection.Input);
-            dbManager.AddParameters(49, "@CommentsRetailOpSpecialist", commentsretailOpSpecialist, ParameterDirection.Input);
-            dbManager.AddParameters(50, "@RegionalSupervisor", regionalsupervisor, ParameterDirection.Input);
-            dbManager.AddParameters(51, "@RetailSalesAccountExecutive", retailsalesAccountExecutive, ParameterDirection.Input);
-            dbManager.AddParameters(52, "@RetailSalesAreaManager", retailsalesAreaManager, ParameterDirection.Input);
-            dbManager.AddParameters(53, "@Birthdate", birthDate, ParameterDirection.Input);
-            dbManager.AddParameters(54, "@SiteCode", sitecode, ParameterDirection.Input);
-            dbManager.AddParameters(55, "@District", districti, ParameterDirection.Input);
-            dbManager.AddParameters(56, "@ShopMainCode", shopmainCode, ParameterDirection.Input);
-            dbManager.AddParameters(57, "@Latitude", latitude, ParameterDirection.Input);
-            dbManager.AddParameters(58, "@Longitude", longitude, ParameterDirection.Input);
-            if (status == 0 || status == -1) dbManager.AddParameters(59, "@IDHIERARKISTATUS", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(59, "@IDHIERARKISTATUS", status, ParameterDirection.Input);
-            if (leaveReason == 0 || leaveReason == -1) dbManager.AddParameters(60, "@IDHIERARKILEAVEREASON", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(60, "@IDHIERARKILEAVEREASON", leaveReason, ParameterDirection.Input);
-            if (uniform == 0 || uniform == -1) dbManager.AddParameters(61, "@IDHIERARKIUNIFORM", DBNull.Value, ParameterDirection.Input);
-            else dbManager.AddParameters(61, "@IDHIERARKIUNIFORM", uniform, ParameterDirection.Input);
-            dbManager.AddParameters(62, "@Shenime", shenime, ParameterDirection.Input);
-            dbManager.AddParameters(63, "@StatusAprovimi", statusAprovimi, ParameterDirection.Input);
-            dbManager.AddParameters(64, "@NjoftimEmailAprovim", njoftimEmailAprovim, ParameterDirection.Input);
+            dbManager.AddParameters(26, "@SHFAQPERDORUESMENU", shfaqPerdoruesMenu, ParameterDirection.Input);
+            dbManager.AddParameters(27, "@SHFAQMESAZHEPOPUP", shfaqMesazhePopup, ParameterDirection.Input);
+            dbManager.AddParameters(28, "@UseriCRM", usericrm, ParameterDirection.Input);
+            dbManager.AddParameters(29, "@UserEtopUP", userEtopuP, ParameterDirection.Input);
+            dbManager.AddParameters(30, "@IDETopUp", iDEtopUp, ParameterDirection.Input);
+            dbManager.AddParameters(31, "@TypeOfDevice", typeofDevice, ParameterDirection.Input);
+            dbManager.AddParameters(32, "@SalesRepMPesaMSISDN", salesrepMPesaMSISDN, ParameterDirection.Input);
+            dbManager.AddParameters(33, "@SalesRepMobileNumber", salesrepMobileNumber, ParameterDirection.Input);
+            dbManager.AddParameters(34, "@Gjinia", gjini, ParameterDirection.Input);
+            dbManager.AddParameters(35, "@SalesRepStartDateVod", salesrepStartDateVod, ParameterDirection.Input);
+            dbManager.AddParameters(36, "@SalesRepTrainingStart", salesrepTrainingStart, ParameterDirection.Input);
+            dbManager.AddParameters(37, "@SalesRepStartDateShop", salesrepStartDateShop, ParameterDirection.Input);
+            dbManager.AddParameters(38, "@SalesRepMaternityLeaveStart", salesrepMaternityLeaveStart, ParameterDirection.Input);
+            dbManager.AddParameters(39, "@LeaveDateVod", leavedateVod, ParameterDirection.Input);
+            dbManager.AddParameters(40, "@LeaveDateShop", leavedateShop, ParameterDirection.Input);
+            dbManager.AddParameters(41, "@MaternityLeaveEndDate", maternityleaveEndDate, ParameterDirection.Input);
+            dbManager.AddParameters(42, "@TrainingEndDate", trainingendDate, ParameterDirection.Input);
+            dbManager.AddParameters(43, "@CommentsRetailSales", commentsretailSales, ParameterDirection.Input);
+            dbManager.AddParameters(44, "@AccountExecutive", accountexecutive, ParameterDirection.Input);
+            dbManager.AddParameters(45, "@IDNumber", idNumber, ParameterDirection.Input);
+            dbManager.AddParameters(46, "@IsInsured", isinsured, ParameterDirection.Input);
+            dbManager.AddParameters(47, "@CommentsRetailOpSpecialist", commentsretailOpSpecialist, ParameterDirection.Input);
+            dbManager.AddParameters(48, "@RegionalSupervisor", regionalsupervisor, ParameterDirection.Input);
+            dbManager.AddParameters(49, "@RetailSalesAccountExecutive", retailsalesAccountExecutive, ParameterDirection.Input);
+            dbManager.AddParameters(50, "@RetailSalesAreaManager", retailsalesAreaManager, ParameterDirection.Input);
+            dbManager.AddParameters(51, "@Birthdate", birthDate, ParameterDirection.Input);
+            dbManager.AddParameters(52, "@SiteCode", sitecode, ParameterDirection.Input);
+            dbManager.AddParameters(53, "@District", districti, ParameterDirection.Input);
+            dbManager.AddParameters(54, "@ShopMainCode", shopmainCode, ParameterDirection.Input);
+            dbManager.AddParameters(55, "@Latitude", latitude, ParameterDirection.Input);
+            dbManager.AddParameters(56, "@Longitude", longitude, ParameterDirection.Input);
+            if (status == 0 || status == -1) dbManager.AddParameters(57, "@IDHIERARKISTATUS", DBNull.Value, ParameterDirection.Input);
+            else dbManager.AddParameters(57, "@IDHIERARKISTATUS", status, ParameterDirection.Input);
+            if (leaveReason == 0 || leaveReason == -1) dbManager.AddParameters(58, "@IDHIERARKILEAVEREASON", DBNull.Value, ParameterDirection.Input);
+            else dbManager.AddParameters(58, "@IDHIERARKILEAVEREASON", leaveReason, ParameterDirection.Input);
+            if (uniform == 0 || uniform == -1) dbManager.AddParameters(59, "@IDHIERARKIUNIFORM", DBNull.Value, ParameterDirection.Input);
+            else dbManager.AddParameters(59, "@IDHIERARKIUNIFORM", uniform, ParameterDirection.Input);
+            dbManager.AddParameters(60, "@Shenime", shenime, ParameterDirection.Input);
+            dbManager.AddParameters(61, "@StatusAprovimi", statusAprovimi, ParameterDirection.Input);
+            dbManager.AddParameters(62, "@NjoftimEmailAprovim", njoftimEmailAprovim, ParameterDirection.Input);
             if (idkonfigkase == 0)
-                dbManager.AddParameters(65, "@IDKONFIGKASA", DBNull.Value, ParameterDirection.Input);
+                dbManager.AddParameters(63, "@IDKONFIGKASA", DBNull.Value, ParameterDirection.Input);
             else
-                dbManager.AddParameters(65, "@IDKONFIGKASA", idkonfigkase, ParameterDirection.Input);
+                dbManager.AddParameters(63, "@IDKONFIGKASA", idkonfigkase, ParameterDirection.Input);
 
             dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_PERDORUESI_upd");
 
@@ -2932,10 +2923,10 @@ namespace DbCore.DbAdmin
 
         }
 
-        public clsMesazh modifikoGridaTrupi(int idTrupi, int idKoka, int indexTrupi, bool visibleTrupi, string kodiTrupi, string pershkrimi_sq, string pershkrimi_en, string pershkrimi_fr, bool readonlyTrupi, int widthTrupi, int indexOrigjinal, int idKonfigambienteLupa, bool visiblecostumize, int idGjuha, int tipi, bool shfaqmobile, double renditjamobile, int llojformatfushe)
+        public clsMesazh modifikoGridaTrupi(int idTrupi, int idKoka, int indexTrupi, bool visibleTrupi, string kodiTrupi, string pershkrimi_sq, string pershkrimi_en, string pershkrimi_fr, bool readonlyTrupi, int widthTrupi, int indexOrigjinal, int idKonfigambienteLupa, bool visiblecostumize, int idGjuha, int tipi, int llojformatfushe)
         {
             dbManager.Open();
-            dbManager.CreateParameters(18);
+            dbManager.CreateParameters(16);
             dbManager.AddParameters(0, "@GRIDATRUPIID", idTrupi, ParameterDirection.Input);
             dbManager.AddParameters(1, "@GRIDAKOKAID", idKoka, ParameterDirection.Input);
             dbManager.AddParameters(2, "@GRIDATRUPIINDEX", indexTrupi, ParameterDirection.Input);
@@ -2949,11 +2940,9 @@ namespace DbCore.DbAdmin
             dbManager.AddParameters(10, "@VISIBLECOSTUMIZE", visiblecostumize, ParameterDirection.Input);
             dbManager.AddParameters(11, "@IDGJUHA", idGjuha, ParameterDirection.Input);
             dbManager.AddParameters(12, "@TIPI", tipi, ParameterDirection.Input);
-            dbManager.AddParameters(13, "@SHFAQMOBILE", shfaqmobile, ParameterDirection.Input);
-            dbManager.AddParameters(14, "@RENDITJAMOBILE", renditjamobile, ParameterDirection.Input);
-            dbManager.AddParameters(15, "@LLOJFORMATFUSHE", llojformatfushe, ParameterDirection.Input);
-            dbManager.AddParameters(16, "@GRIDATRUPIPERSHKRIMI_en", pershkrimi_en, ParameterDirection.Input);
-            dbManager.AddParameters(17, "@GRIDATRUPIPERSHKRIMI_fr", pershkrimi_fr, ParameterDirection.Input);
+            dbManager.AddParameters(13, "@LLOJFORMATFUSHE", llojformatfushe, ParameterDirection.Input);
+            dbManager.AddParameters(14, "@GRIDATRUPIPERSHKRIMI_en", pershkrimi_en, ParameterDirection.Input);
+            dbManager.AddParameters(15, "@GRIDATRUPIPERSHKRIMI_fr", pershkrimi_fr, ParameterDirection.Input);
 
             dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_GRIDATRUPI_upd");
             idTrupi = int.Parse(dbManager.Parameters[0].Value.ToString());
@@ -8915,12 +8904,11 @@ namespace DbCore.DbAdmin
             return pergjigje;
         }
 
-        internal string merrKomponenteDefaultPerdoruesiSipasLlojit(int idperdoruesi, bool ambjentMobile)
+        internal string merrKomponenteDefaultPerdoruesiSipasLlojit(int idperdoruesi)
         {
             dbManager.Open();
-            dbManager.CreateParameters(2);
+            dbManager.CreateParameters(1);
             dbManager.AddParameters(0, "@IDPERDORUESI", idperdoruesi, ParameterDirection.Input);
-            dbManager.AddParameters(1, "@AMBJENTMOBILE", ambjentMobile, ParameterDirection.Input);
             string pergjigje = Convert.ToString(dbManager.ExecuteScalar(CommandType.StoredProcedure, "prc_T_KOMPONENTE_merrKomponenteDefaultPerdoruesiSipasLlojit"));
             return pergjigje;
         }
@@ -13108,15 +13096,14 @@ namespace DbCore.DbAdmin
             else return nr.ToString();
         }
 
-        internal DataTable ktheGjitheAmbjente(int idllojlicence, int idgjuha, bool ambjentpermobile)
+        internal DataTable ktheGjitheAmbjente(int idllojlicence, int idgjuha)
         {
 
 
             dbManager.Open();
-            dbManager.CreateParameters(3);
+            dbManager.CreateParameters(2);
             dbManager.AddParameters(0, "@idllojlicence", idllojlicence, ParameterDirection.Input);
             dbManager.AddParameters(1, "@idgjuha", idgjuha, ParameterDirection.Input);
-            dbManager.AddParameters(2, "@ambjentpermobile", ambjentpermobile, ParameterDirection.Input);
             DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_AMBJENTE_merrGjitheAmbjenteSipasLlojLicence");
             return ds.Tables[0];
 

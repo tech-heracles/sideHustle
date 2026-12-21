@@ -1024,7 +1024,6 @@ namespace PlatinumWeb
             }
 
             gvKF.Columns["Prospekt"].Visible = false;
-            gvKF.Columns["KodiMobile"].Visible = false;
             gvKF.Columns["#"].VisibleIndex = 0;
         }
 

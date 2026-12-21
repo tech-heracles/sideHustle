@@ -137,7 +137,7 @@ namespace PlatinumWeb
             GridViewDataComboBoxColumn colnew = new GridViewDataComboBoxColumn();
             DbCore.DbShare.colKonfigurimAmbjenti colKonfig = new DbCore.DbShare.colKonfigurimAmbjenti();
             DbCore.DbShare.clsKonfigurimAmbjenti konf = new DbCore.DbShare.clsKonfigurimAmbjenti() { IdKategori = 44 };
-            colKonfig.Add(new DbCore.DbShare.clsKonfigurimAmbjenti(0, "", "", 1, 0, true, 0, 0, 0, 0, 0, 0, 0, "", 0, 1));
+            colKonfig.Add(new DbCore.DbShare.clsKonfigurimAmbjenti(0, "", "", 1, 0, true, 0, 0, 0, 0, 0, 0, 0, "", 1));
             colKonfig.mbushKonfigAmbjSipasIdKategori(konf.IdKategori, DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session), DbCore.mySessionObjects.ktheIdPerdoruesi(Session), idGjuha);
             colnew.PropertiesComboBox.DataSource = colKonfig;
             colnew.PropertiesComboBox.TextField = "KodKonfigAmbjente";

@@ -42,7 +42,6 @@ namespace DbCore.DbAdmin
         private bool ngarkoRoletKurKerkohen;
         private float zoomFactor;
         private int idAmbjent;
-        private int idAmbjentMobile;
         private bool passwordIPerkohshem;
         private bool perdoruesIKycur;
         /// <summary>
@@ -55,7 +54,6 @@ namespace DbCore.DbAdmin
         private bool shfaqDtPrintimi;
         private int exportFormat;
         private int exportMode;
-        private bool kycurMobile;
         private bool shfaqPerdoruesMenu;
         private bool shfaqMesazhePopup;
         private DataRow rreshti;
@@ -205,14 +203,6 @@ namespace DbCore.DbAdmin
         }
 
         /// <summary>
-        /// Kthen/Vendos nese perdoruesi duhet te lejohet te logohet ne aplikacionin mobile 
-        /// </summary>
-        public bool KycurMobile
-        {
-            get { return kycurMobile; }
-            set { kycurMobile = value; }
-        }
-        /// <summary>
         /// Kthen/Vendos indexin e combos se menyres se exportit te stili i raportit
         /// </summary>
         public int ExportMode
@@ -272,20 +262,6 @@ namespace DbCore.DbAdmin
             }
         }
 
-        /// <summary>
-        /// ambjenti mobile default i perdoruesit
-        /// </summary>
-        public int IdAmbjentMobile
-        {
-            get
-            {
-                return idAmbjentMobile;
-            }
-            set
-            {
-                idAmbjentMobile = value;
-            }
-        }
 
         /// <summary>
         /// Kthen/Vendos ID-ne qe gjenerohet automatikisht.
@@ -977,7 +953,7 @@ namespace DbCore.DbAdmin
                         return new MesazhGabimi("Ekziston nje grup me te njejtin kod!");
 
                     int idP;
-                    mesazh = dbAdmin.ruajPerdorues(out idP, perdorues.IdQyteti, perdorues.IdGjuha, perdorues.EmriPerdorues, perdorues.MbiemriPerdorues, perdorues.PerdoruesAktiv, perdorues.PerdoruesUsername, perdorues.PerdoruesPassword, perdorues.PerdoruesTel, perdorues.PerdoruesFax, perdorues.PerdoruesEmail, perdorues.PerdoruesAdresa, perdorues.IdPerdoruesi, perdorues.idStilRaporti, perdorues.idStatusDok, perdorues.zoomFactor, perdorues.InfoHapur, perdorues.idAmbjent, perdorues.kerkeseResetPass, perdorues.passwordIPerkohshem, perdorues.perdoruesIKycur, perdorues.dateKrijimiPassword, perdorues.KontrollPassword, perdorues.exportFormat, perdorues.exportMode, perdorues.ShfaqDtPrintimi, perdorues.KycurMobile, perdorues.ShfaqPerdoruesMenu, perdorues.ShfaqMesazhePopup, perdorues.idAmbjentMobile, perdorues.shopCode, perdorues.shopName, perdorues.dealerName, perdorues.useriCRM, perdorues.userEtopUP, perdorues.iDETopUp, perdorues.typeOfDevice, perdorues.salesRepMobileNumber, perdorues.salesRepMPesaMSISDN, perdorues.gjinia, perdorues.salesRepStartDateVod, perdorues.salesRepTrainingStart, perdorues.salesRepStartDateShop, perdorues.salesRepMaternityLeaveStart, perdorues.leaveDateVod, perdorues.leaveDateShop, perdorues.maternityLeaveEndDate, perdorues.trainingEndDate, perdorues.commentsRetailSales, perdorues.accountExecutive, perdorues.iDNumber, perdorues.isInsured, perdorues.commentsRetailOpSpecialist, perdorues.regionalSupervisor, perdorues.retailSalesAccountExecutive, perdorues.retailSalesAreaManager, perdorues.birthdate, perdorues.siteCode, perdorues.district, perdorues.shopMainCode, perdorues.latitude, perdorues.longitude, perdorues.status, perdorues.leaveReason, perdorues.uniform, perdorues.shenime, perdorues.statusAprovimi, perdorues.njoftimEmailAprovim, perdorues.idKonfigKasa);
+                    mesazh = dbAdmin.ruajPerdorues(out idP, perdorues.IdQyteti, perdorues.IdGjuha, perdorues.EmriPerdorues, perdorues.MbiemriPerdorues, perdorues.PerdoruesAktiv, perdorues.PerdoruesUsername, perdorues.PerdoruesPassword, perdorues.PerdoruesTel, perdorues.PerdoruesFax, perdorues.PerdoruesEmail, perdorues.PerdoruesAdresa, perdorues.IdPerdoruesi, perdorues.idStilRaporti, perdorues.idStatusDok, perdorues.zoomFactor, perdorues.InfoHapur, perdorues.idAmbjent, perdorues.kerkeseResetPass, perdorues.passwordIPerkohshem, perdorues.perdoruesIKycur, perdorues.dateKrijimiPassword, perdorues.KontrollPassword, perdorues.exportFormat, perdorues.exportMode, perdorues.ShfaqDtPrintimi, perdorues.ShfaqPerdoruesMenu, perdorues.ShfaqMesazhePopup, perdorues.shopCode, perdorues.shopName, perdorues.dealerName, perdorues.useriCRM, perdorues.userEtopUP, perdorues.iDETopUp, perdorues.typeOfDevice, perdorues.salesRepMobileNumber, perdorues.salesRepMPesaMSISDN, perdorues.gjinia, perdorues.salesRepStartDateVod, perdorues.salesRepTrainingStart, perdorues.salesRepStartDateShop, perdorues.salesRepMaternityLeaveStart, perdorues.leaveDateVod, perdorues.leaveDateShop, perdorues.maternityLeaveEndDate, perdorues.trainingEndDate, perdorues.commentsRetailSales, perdorues.accountExecutive, perdorues.iDNumber, perdorues.isInsured, perdorues.commentsRetailOpSpecialist, perdorues.regionalSupervisor, perdorues.retailSalesAccountExecutive, perdorues.retailSalesAreaManager, perdorues.birthdate, perdorues.siteCode, perdorues.district, perdorues.shopMainCode, perdorues.latitude, perdorues.longitude, perdorues.status, perdorues.leaveReason, perdorues.uniform, perdorues.shenime, perdorues.statusAprovimi, perdorues.njoftimEmailAprovim, perdorues.idKonfigKasa);
                     if (!mesazh.Status)
                         return mesazh;
 
@@ -1051,7 +1027,7 @@ namespace DbCore.DbAdmin
                     // rolet qe do ruhen merren tani, para se te fshihen ato ekzistuese me poshte
                     colRolPerdorues roletPerTuRuajtur = perdorues.OColRolPerdoruesi;
 
-                    mesazh = dbAdmin.modifikoPerdorues(perdorues.IdPerdorues, perdorues.IdQyteti, perdorues.IdGjuha, perdorues.EmriPerdorues, perdorues.MbiemriPerdorues, perdorues.PerdoruesAktiv, perdorues.PerdoruesUsername, perdorues.PerdoruesPassword, perdorues.PerdoruesTel, perdorues.PerdoruesFax, perdorues.PerdoruesEmail, perdorues.PerdoruesAdresa, perdorues.IdPerdoruesi, perdorues.idStilRaporti, perdorues.idStatusDok, perdorues.zoomFactor, perdorues.infoHapur, perdorues.idAmbjent, perdorues.kerkeseResetPass, perdorues.passwordIPerkohshem, perdorues.perdoruesIKycur, perdorues.dateKrijimiPassword, perdorues.KontrollPassword, perdorues.ExportFormat, perdorues.ExportMode, perdorues.ShfaqDtPrintimi, perdorues.KycurMobile, perdorues.ShfaqPerdoruesMenu, perdorues.ShfaqMesazhePopup, perdorues.idAmbjentMobile, perdorues.shopCode, perdorues.shopName, perdorues.dealerName, perdorues.useriCRM, perdorues.userEtopUP, perdorues.iDETopUp, perdorues.typeOfDevice, perdorues.salesRepMobileNumber, perdorues.salesRepMPesaMSISDN, perdorues.gjinia, perdorues.salesRepStartDateVod, perdorues.salesRepTrainingStart, perdorues.salesRepStartDateShop, perdorues.salesRepMaternityLeaveStart, perdorues.leaveDateVod, perdorues.leaveDateShop, perdorues.maternityLeaveEndDate, perdorues.trainingEndDate, perdorues.commentsRetailSales, perdorues.accountExecutive, perdorues.iDNumber, perdorues.isInsured, perdorues.commentsRetailOpSpecialist, perdorues.regionalSupervisor, perdorues.retailSalesAccountExecutive, perdorues.retailSalesAreaManager, perdorues.birthdate, perdorues.siteCode, perdorues.district, perdorues.shopMainCode, perdorues.latitude, perdorues.longitude, perdorues.status, perdorues.leaveReason, perdorues.uniform, perdorues.shenime, perdorues.statusAprovimi, perdorues.njoftimEmailAprovim, perdorues.idKonfigKasa);
+                    mesazh = dbAdmin.modifikoPerdorues(perdorues.IdPerdorues, perdorues.IdQyteti, perdorues.IdGjuha, perdorues.EmriPerdorues, perdorues.MbiemriPerdorues, perdorues.PerdoruesAktiv, perdorues.PerdoruesUsername, perdorues.PerdoruesPassword, perdorues.PerdoruesTel, perdorues.PerdoruesFax, perdorues.PerdoruesEmail, perdorues.PerdoruesAdresa, perdorues.IdPerdoruesi, perdorues.idStilRaporti, perdorues.idStatusDok, perdorues.zoomFactor, perdorues.infoHapur, perdorues.idAmbjent, perdorues.kerkeseResetPass, perdorues.passwordIPerkohshem, perdorues.perdoruesIKycur, perdorues.dateKrijimiPassword, perdorues.KontrollPassword, perdorues.ExportFormat, perdorues.ExportMode, perdorues.ShfaqDtPrintimi, perdorues.ShfaqPerdoruesMenu, perdorues.ShfaqMesazhePopup, perdorues.shopCode, perdorues.shopName, perdorues.dealerName, perdorues.useriCRM, perdorues.userEtopUP, perdorues.iDETopUp, perdorues.typeOfDevice, perdorues.salesRepMobileNumber, perdorues.salesRepMPesaMSISDN, perdorues.gjinia, perdorues.salesRepStartDateVod, perdorues.salesRepTrainingStart, perdorues.salesRepStartDateShop, perdorues.salesRepMaternityLeaveStart, perdorues.leaveDateVod, perdorues.leaveDateShop, perdorues.maternityLeaveEndDate, perdorues.trainingEndDate, perdorues.commentsRetailSales, perdorues.accountExecutive, perdorues.iDNumber, perdorues.isInsured, perdorues.commentsRetailOpSpecialist, perdorues.regionalSupervisor, perdorues.retailSalesAccountExecutive, perdorues.retailSalesAreaManager, perdorues.birthdate, perdorues.siteCode, perdorues.district, perdorues.shopMainCode, perdorues.latitude, perdorues.longitude, perdorues.status, perdorues.leaveReason, perdorues.uniform, perdorues.shenime, perdorues.statusAprovimi, perdorues.njoftimEmailAprovim, perdorues.idKonfigKasa);
                     if (!mesazh.Status)
                         throw new Exception(mesazh.PershkrimMesazhi);
 
@@ -1565,12 +1541,9 @@ namespace DbCore.DbAdmin
                         exportFormat = Convert.ToInt32(dbDataRowPerdorues["EXPORTFORMAT"]);
                     if (dbDataRowPerdorues["EXPORTMODE"] != DBNull.Value)
                         exportMode = Convert.ToInt32(dbDataRowPerdorues["EXPORTMODE"]);
-                    if (!(dbDataRowPerdorues["KYCURMOBILE"] is System.DBNull))
-                        kycurMobile = Convert.ToBoolean(dbDataRowPerdorues["KYCURMOBILE"]);
                     bool.TryParse(dbDataRowPerdorues["SHFAQPERDORUESMENU"].ToString(), out shfaqPerdoruesMenu);
                     if (!(dbDataRowPerdorues["SHFAQMESAZHEPOPUP"] is System.DBNull))
                         shfaqMesazhePopup = Convert.ToBoolean(dbDataRowPerdorues["SHFAQMESAZHEPOPUP"]);
-                    int.TryParse(dbDataRowPerdorues["IDAMBJENTMOBILE"].ToString(), out idAmbjentMobile);
                     userEtopUP = dbDataRowPerdorues["UserEtopUP"].ToString();
                     iDETopUp = dbDataRowPerdorues["IDETopUp"].ToString();
                     typeOfDevice = dbDataRowPerdorues["TypeOfDevice"].ToString();
@@ -1669,8 +1642,6 @@ namespace DbCore.DbAdmin
                         exportFormat = Convert.ToInt32(dbDataRowPerdoruesGjitheNderm["EXPORTFORMAT"]);
                     if (dbDataRowPerdoruesGjitheNderm["EXPORTMODE"] != DBNull.Value)
                         exportMode = Convert.ToInt32(dbDataRowPerdoruesGjitheNderm["EXPORTMODE"]);
-                    if (!(dbDataRowPerdoruesGjitheNderm["KYCURMOBILE"] is System.DBNull))
-                        kycurMobile = Convert.ToBoolean(dbDataRowPerdoruesGjitheNderm["KYCURMOBILE"]);
                     if (!(dbDataRowPerdoruesGjitheNderm["SHFAQMESAZHEPOPUP"] is System.DBNull))
                         shfaqMesazhePopup = Convert.ToBoolean(dbDataRowPerdoruesGjitheNderm["SHFAQMESAZHEPOPUP"]);
                     useriCRM = dbDataRowPerdoruesGjitheNderm["UseriCRM"].ToString();
@@ -1757,10 +1728,8 @@ namespace DbCore.DbAdmin
             ShfaqDtPrintimi = perdoruesi.ShfaqDtPrintimi;
             ExportFormat = perdoruesi.ExportFormat;
             ExportMode = perdoruesi.ExportMode;
-            KycurMobile = perdoruesi.KycurMobile;
             ShfaqPerdoruesMenu = perdoruesi.ShfaqPerdoruesMenu;
             ShfaqMesazhePopup = perdoruesi.ShfaqMesazhePopup;
-            IdAmbjentMobile = perdoruesi.IdAmbjentMobile;
             ShopCode = perdoruesi.ShopCode;
             ShopName=perdoruesi.ShopName;
             DealerName=perdoruesi.DealerName;

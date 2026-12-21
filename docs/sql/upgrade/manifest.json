@@ -459,6 +459,12 @@
       "skedari": "draft/39-heqja-sinkronizimi-vjeter-kasa.sql",
       "lloji": "auto",
       "prova": "OBJECT_ID('hequr.T_OBJEKTE_39') IS NOT NULL"
+    },
+    {
+      "id": "draft-40",
+      "skedari": "draft/40-heqja-kolonave-mobile.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('hequr.T_KOLONAT_40') IS NOT NULL"
     }
   ]
 }
