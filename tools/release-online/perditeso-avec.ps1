@@ -174,6 +174,8 @@ function Get-Databazat {
 }
 # Rezultati per app-in e licencave (avecInstallations/{id}.lastUpdate); nje gabim ketu nuk ndal asgje
 function Send-Raport([bool]$ok, [string]$veprimi, [string]$versioni, [string]$ngaVersioni, [string]$gabimi) {
+    # "raportoLicencat": false ne config (p.sh. sajt testi qe huazon avecLicense.config te nje serveri tjeter)
+    if ($cfg.PSObject.Properties.Name -contains 'raportoLicencat' -and -not $cfg.raportoLicencat) { return }
     try {
         [void](Invoke-Licencat @{ update = @{ ok = $ok; action = $veprimi; version = $versioni; fromVersion = $ngaVersioni; error = "$gabimi" } })
     } catch { Write-Log "  (raporti per serverin e licencave nuk u dergua: $($_.Exception.Message))" }

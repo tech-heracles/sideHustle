@@ -62,6 +62,36 @@ foreach ($f in 'WebService_mobile.asmx') {
     if (Test-Path "$site\$f") { Remove-Item "$site\$f"; "Removed $f" }
 }
 
+# versioni i sajtit te zhvillimit: bin\avec-release.json (sajti ia dergon serverit te licencave me cdo thirrje,
+# kolona "Versioni" ne app-in e licencave) + raport "deploy-local" te avecInstallations/{id}.lastUpdate, qe statusi
+# te tregoje gjendjen reale te ketij serveri (jo nje raport te vjeter te perditesuesit te nates).
+try {
+    $commit = (git -C $repo rev-parse --short=8 HEAD).Trim()
+    $ndryshime = @(git -C $repo status --porcelain --untracked-files=no -- . ..\DbCore ..\AvecCommon ..\Web.Framework).Count -gt 0
+    $relFile = "$site\bin\avec-release.json"
+    $vjeter = if (Test-Path $relFile) { "$((Get-Content $relFile -Raw | ConvertFrom-Json).versioni)" } else { '' }
+    $versioni = "dev-$((Get-Date).ToString('yyyy.MM.dd.HHmm'))-$commit$(if ($ndryshime) { '+' })"
+    [ordered]@{ versioni = $versioni; commit = $commit; data = (Get-Date).ToString('s'); kompilimi = 'deploy-local'; ndryshimePaCommit = $ndryshime } |
+        ConvertTo-Json | Set-Content $relFile -Encoding UTF8
+    "Versioni i sajtit: $versioni"
+
+    [xml]$lx = Get-Content -LiteralPath "$site\avecLicense.config" -Raw
+    $lv = @{}; foreach ($a in @($lx.SelectNodes('//appSettings/add'))) { $lv[$a.key] = $a.value }
+    $celesi = "$($lv['AvecInstallationKey'])"
+    if ($celesi.StartsWith('dpapi:')) {
+        Add-Type -AssemblyName System.Security
+        $celesi = [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect(
+            [Convert]::FromBase64String($celesi.Substring(6)), [Text.Encoding]::UTF8.GetBytes('AVEC.Sekretet.v1'), 'LocalMachine'))
+    }
+    if ($lv['AvecLicenseUrl'] -and $lv['AvecInstallationId'] -and $celesi) {
+        $trupi = @{ installationId = $lv['AvecInstallationId']; appVersion = $versioni
+                    update = @{ ok = $true; action = 'deploy-local'; version = $versioni; fromVersion = $vjeter; error = '' } } | ConvertTo-Json -Depth 4 -Compress
+        [void](Invoke-RestMethod -Method Post -Uri $lv['AvecLicenseUrl'] -Headers @{ 'X-Avec-Key' = $celesi } -ContentType 'application/json; charset=utf-8' `
+            -Body ([Text.Encoding]::UTF8.GetBytes($trupi)) -TimeoutSec 30)
+        "Raportuar te serveri i licencave ($($lv['AvecInstallationId']))"
+    }
+} catch { Write-Warning "Versioni/raporti per serverin e licencave: $($_.Exception.Message)" }
+
 # kompilimi i faqeve menjehere, qe perdoruesi i pare te mos prese minuta
 if (-not $PaPrecompile) {
     & (Join-Path $PSScriptRoot 'precompile-sajtin.ps1') -Rruga $site
