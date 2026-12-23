@@ -1,4 +1,4 @@
-<%@ Page Language="C#" Async="true" AutoEventWireup="true" CodeBehind="Prezantohu.aspx.cs" Inherits="PlatinumWeb.login" %>
+﻿<%@ Page Language="C#" Async="true" AutoEventWireup="true" CodeBehind="Prezantohu.aspx.cs" Inherits="PlatinumWeb.login" %>
 
 <%@ Register Assembly="DevExpress.Web.v18.2, Version=18.2.7.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a"
     Namespace="DevExpress.Web" TagPrefix="dx" %>
@@ -109,7 +109,25 @@
         <dx:ASPxHiddenField ID="clientDate" ClientInstanceName="clientDate" runat="server">
         </dx:ASPxHiddenField>
         <asp:HiddenField ID="step1Complete" Value="false" runat="server"></asp:HiddenField>
+        <div class="avec-bgfx" aria-hidden="true"><div class="avec-grid"></div><div class="avec-o1"></div><div class="avec-o2"></div></div>
+        <nav class="avec-nav">
+            <div class="avec-wrap">
+                <img class="avec-nav-logo" src="images/brand/avec-logo.png" alt="AVEC" />
+                <span class="avec-nav-product">Accounting</span>
+                <a class="avec-nav-link" href="https://avec.al/" target="_blank" rel="noopener">avec.al</a>
+            </div>
+        </nav>
         <main class="avec-login-page">
+            <section class="avec-hero">
+                <span class="avec-eyebrow"><i></i>Ekosistemi AVEC</span>
+                <h1>Kontabiliteti, <span class="avec-grad">gjithmonë i përditësuar.</span></h1>
+                <p class="avec-lead">Çdo shitje, faturë dhe lëvizje stoku nga pikat e shitjes dhe AVEC Manager rrjedh vetë në libra, pa rihedhje dhe pa vonesë.</p>
+                <ul class="avec-pika">
+                    <li>Libra kontabël, TVSH dhe pasqyra financiare</li>
+                    <li>Inventar, arka, banka dhe paga në një vend</li>
+                    <li>Raporte në kohë reale për çdo ndërmarrje</li>
+                </ul>
+            </section>
             <section class="avec-card">
                 <header class="avec-card-header">
                     <img class="avec-logo" src="images/brand/avec-logo.png" alt="AVEC" />
