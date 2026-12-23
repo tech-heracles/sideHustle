@@ -1,5 +1,10 @@
 /* AVEC Accounting - login page (Prezantohu.aspx). Colours from manager_flutter lib/app/theme.dart. */
 html, body.avec-login {
+    height: 100%;
+    margin: 0;
+}
+
+body.avec-login {
     background: #07080a;
     color: #eef0f3;
     font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
