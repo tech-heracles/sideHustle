@@ -24,6 +24,7 @@ param(
     [string]$Ora = '02:30',
     [string]$Root = 'C:\ProgramData\AvecUpdate',
     [switch]$PaDetyre,
+    [switch]$PaZbritje,      # server zhvillimi: mos e zevendeso nje build me te ri me versionin me te vjeter te kanalit
     [switch]$OverwriteConfig
 )
 $ErrorActionPreference = 'Stop'
@@ -44,12 +45,14 @@ if (-not (Test-Path $configPath) -or $OverwriteConfig) {
     $c = Get-Content (Join-Path $here 'config.example.json') -Raw | ConvertFrom-Json
     $c.bucket = $Bucket; $c.kanali = $Kanali; $c.keyFile = $key; $c.sajti = $Sajti; $c.appPool = $AppPool
     $c.urlKontrolli = $UrlKontrolli; $c.workDir = $Root
+    if ($PaZbritje) { $c | Add-Member -Force NoteProperty paZbritje $true }
     $c | ConvertTo-Json | Set-Content $configPath -Encoding UTF8
     Write-Host "Config: $configPath"
 } else {
     # instalim i ri i sajtit (INSTALO-AVEC.bat nga nje pakete e re): rruga/pool/porta ndryshojne, kanali dhe versioniFiks mbeten
     $c = Get-Content $configPath -Raw | ConvertFrom-Json
     $c.keyFile = $key; $c.sajti = $Sajti; $c.appPool = $AppPool; $c.urlKontrolli = $UrlKontrolli
+    if ($PaZbritje) { $c | Add-Member -Force NoteProperty paZbritje $true }
     $c | ConvertTo-Json | Set-Content $configPath -Encoding UTF8
     Write-Host "Config ekzistues u perditesua (sajti, pool, url; kanali '$($c.kanali)' mbetet): $configPath"
 }
