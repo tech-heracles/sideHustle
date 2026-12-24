@@ -199,6 +199,7 @@ xrPictureBox1.Image = AvecReports.raporteUtil.MerrLogoNdermarrje(this.Extensions
 
 
 private void xrBarCode1_BeforePrint(object sender, System.Drawing.Printing.PrintEventArgs e) {
+if (Convert.ToString(GetCurrentColumnValue("URL")) == "") { e.Cancel = true; return; }
 if (GetCurrentColumnValue("URL") != null )
 
 xrBarCode1.Text=Convert.ToString(GetCurrentColumnValue("URL"));

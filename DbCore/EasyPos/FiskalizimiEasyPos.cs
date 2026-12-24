@@ -589,7 +589,15 @@ WHERE d.IDNDERMARJE = @nd AND d.DTKRIJIMI >= @nga AND d.DTKRIJIMI < DATEADD(DAY,
                     string vjeter = r[url] as string;
                     Match m = Regex.Match(vjeter ?? "", "[?&]iic=([0-9A-Fa-f]+)");
                     if (!m.Success)
+                    {
+                        // dokument i pafiskalizuar: linku pa IIC nuk vlen, formati nuk nxjerr QR
+                        if (Regex.IsMatch(vjeter ?? "", "[?&]iic=(&|$)"))
+                        {
+                            url.ReadOnly = false;
+                            r[url] = "";
+                        }
                         continue;
+                    }
                     if (!linqet.TryGetValue(vjeter, out string iRi))
                         linqet[vjeter] = iRi = Linku(m.Groups[1].Value) ?? vjeter.Replace("efiskalizimi-app-test.", "efiskalizimi-app.");
                     if (iRi == vjeter)

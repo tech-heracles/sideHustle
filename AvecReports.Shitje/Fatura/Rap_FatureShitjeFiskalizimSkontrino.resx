@@ -172,6 +172,7 @@ private void xrTableCell14_BeforePrint(object sender, System.Drawing.Printing.Pr
 
 
 private void barCode1_BeforePrint(object sender, System.Drawing.Printing.PrintEventArgs e) {
+if (Convert.ToString(GetCurrentColumnValue("URL")) == "") { e.Cancel = true; return; }
 if (GetCurrentColumnValue("URL") != null )
 if(kontrollLinku.DisplayName == "false"){
 barCode1.Text = barCode1.Text.Replace("-test", "");

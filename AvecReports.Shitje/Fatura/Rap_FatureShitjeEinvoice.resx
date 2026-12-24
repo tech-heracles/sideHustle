@@ -193,6 +193,7 @@ totalimetvshkursi += Convert.ToDouble(GetCurrentColumnValue("VLEFTAMETVSH"));
 }
 
 private void xrBarCode1_BeforePrint(object sender, System.Drawing.Printing.PrintEventArgs e) {
+if (Convert.ToString(GetCurrentColumnValue("URL")) == "") { e.Cancel = true; return; }
 if (GetCurrentColumnValue("URL") != null )
 
 xrBarCode1.Text=Convert.ToString(GetCurrentColumnValue("URL"));
@@ -203,6 +204,7 @@ xrBarCode1.Text = xrBarCode1.Text.Replace("-test","");
 
 }
 private void xrBarCode2_BeforePrint(object sender, System.Drawing.Printing.PrintEventArgs e) {
+if (Convert.ToString(GetCurrentColumnValue("URL")) == "") { e.Cancel = true; return; }
 if (GetCurrentColumnValue("QRCODE2") != null )
 	xrBarCode2.Text=Convert.ToString(GetCurrentColumnValue("QRCODE2"));
 }
