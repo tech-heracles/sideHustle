@@ -263,9 +263,9 @@ namespace PlatinumWeb
 				foreach (var css in p.Header.Controls.OfType<System.Web.UI.HtmlControls.HtmlLink>())
 				{
 					var href = (css.Href ?? "").Split('?')[0];
-					if (href.IndexOf("App_Themes/Avec/", StringComparison.OrdinalIgnoreCase) < 0) continue;
+					if (href.IndexOf("App_Themes/Avec/", StringComparison.OrdinalIgnoreCase) < 0 && href.IndexOf("css/avec-", StringComparison.OrdinalIgnoreCase) < 0) continue;
 					css.EnableViewState = false; // the version must not come back from the view state of an older page
-					css.Href = MeVersion(href);
+					css.Href = MeVersion(p.ResolveUrl(href));
 				}
 				try
 				{

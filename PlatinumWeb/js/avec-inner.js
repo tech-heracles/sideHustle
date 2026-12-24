@@ -631,6 +631,42 @@
             if (kol && kol.some(function (c) { return c.name === 'cbTVSH' && c.hidden === false && c.avecBaza === undefined; })) g.fixGridWidth(grid, jq('#divgride2'));
         }
 
+        // Totals with the decimals of the configuration (2). The field keeps its exact text, because the save, the
+        // conversions and the server read it from there: a label lies over the field and only that is rounded.
+        var TOTALET = ['txtTotalMeZbritje', 'txtTotaliPaTVSH', 'txtTotaliMeZbritjePaTVSH', 'txtTVSH', 'txtTotal'];
+        function totalet() {
+            for (var i = 0; i < TOTALET.length * 2; i++) {
+                var ctl = window[TOTALET[i >> 1] + (i % 2 + 1)];
+                var inp = ctl && ctl.GetInputElement && ctl.GetInputElement();
+                if (!inp || !inp.parentElement || !fund.contains(inp)) continue;
+                var tekst = inp.value.replace(/,/g, '').trim(), numer = tekst !== '' && isFinite(tekst);
+                var lbl = inp.nextElementSibling;
+                if (!lbl || !lbl.classList.contains('avec-shuma')) {
+                    if (!numer) continue;
+                    lbl = document.createElement('span');
+                    lbl.className = 'avec-shuma';
+                    lbl.setAttribute('aria-hidden', 'true');
+                    inp.parentElement.classList.add('avec-shuma-td');
+                    inp.parentElement.insertBefore(lbl, inp.nextSibling);
+                }
+                if (inp.classList.contains('avec-me-shume') !== numer) inp.classList.toggle('avec-me-shume', numer);
+                var shifra = window.jQuery ? +jQuery(ctl).data('formatNumri') : 2;
+                if (!(shifra >= 0 && shifra <= 6)) shifra = 2;
+                var pamja = numer ? (+tekst).toLocaleString('en-US', { minimumFractionDigits: shifra, maximumFractionDigits: shifra }) : '';
+                var celesi = pamja + '|' + lbl.clientWidth;
+                if (lbl.avecCelesi === celesi) continue;
+                lbl.textContent = pamja;
+                // a long amount gets a smaller font instead of being cut
+                lbl.style.fontSize = '';
+                if (lbl.clientWidth && lbl.scrollWidth > lbl.clientWidth) {
+                    var fs = parseFloat(getComputedStyle(lbl).fontSize), mb = 20;
+                    var anash = mb && (lbl.clientWidth - mb) / Math.max(1, lbl.scrollWidth - mb);
+                    lbl.style.fontSize = Math.max(10, Math.floor(fs * anash)) + 'px';
+                }
+                lbl.avecCelesi = celesi;
+            }
+        }
+
         // Pershkrimi and Adresa show one line like the other fields: the whole text as a tooltip
         function tekstetEGjata() {
             var m = koke.querySelectorAll('.dxeMemo_Material textarea');
@@ -679,6 +715,7 @@
             for (var i = 0; i < list.length; i++) {
                 var t = list[i].target;
                 if (list[i].type === 'attributes' && (t === koke || t === fund)) continue;   // our own column counts
+                if (/avec-shuma|avec-me-shume/.test(t.className || '')) continue;             // our own totals
                 kerko(120);
                 return;
             }
@@ -694,6 +731,8 @@
             [pane, butonat, seksioniFund].forEach(function (e) { if (e) ro.observe(e); });
         }
         koke.addEventListener('change', tekstetEGjata);
+        // the page sets the totals by script, which fires no event
+        setInterval(function () { if (!document.hidden) try { totalet(); } catch (e) { } }, 250);
         [600, 2000, 4000].forEach(function (v) { setTimeout(function () { try { lidhGriden(); tekstetEGjata(); } catch (e) { } }, v); });
         setTimeout(mbushPanelin, 600);
         setTimeout(mbushPanelin, 2000);

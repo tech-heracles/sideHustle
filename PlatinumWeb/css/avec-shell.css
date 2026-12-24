@@ -74,9 +74,13 @@ html, body, #form1, #backDiv {
     align-items: center;
     gap: 8px;
     min-width: 0;
+    flex: 0 1 auto;
 }
 
 .avec-ktx {
+    flex: 0 1 auto;
+    min-width: 0;
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -130,8 +134,23 @@ html, body, #form1, #backDiv {
     border-color: #2e2e2e;
 }
 
-@media (max-width: 1150px) {
-    .avec-ktx.avec-perdoruesi .avec-ktx-etk {
+/* nje dritare me e ngushte: hiqen etiketat (ikona dhe vlera mbeten), qe butoni "Dalje" te mos mbivendoset */
+@media (max-width: 1750px) {
+    .avec-ktx.avec-perdoruesi .avec-ktx-etk,
+    .avec-ktx.avec-integrimi .avec-ktx-etk,
+    .avec-ktx.avec-licenca .avec-ktx-etk {
+        display: none;
+    }
+}
+
+@media (max-width: 1550px) {
+    .avec-ktx .avec-ktx-etk {
+        display: none;
+    }
+}
+
+@media (max-width: 1300px) {
+    .avec-brand-product {
         display: none;
     }
 }

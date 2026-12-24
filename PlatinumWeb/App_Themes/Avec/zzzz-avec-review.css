@@ -823,3 +823,42 @@ body.avec-3b a[id*="_ASPxNavBar1_GHTC"] img[src*="flash.png"] {
     height: 16px !important;
     vertical-align: middle;
 }
+
+/* totalet me dy shifra: etiketa mbi fushen; fusha mban vleren e plote (js/avec-inner.js, totalet) */
+body.avec-3b #tblFund td.avec-shuma-td {
+    position: relative;
+}
+
+body.avec-3b #tblFund span.avec-shuma {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 6px 0 13px;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 13px;
+    color: #a9a9a4;
+    pointer-events: none;
+}
+
+body.avec-3b #tblFund td.avec-total span.avec-shuma {
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffb08c;
+}
+
+body.avec-3b #tblFund td.avec-val2 span.avec-shuma {
+    font-size: 12px;
+}
+
+body.avec-3b #tblFund input.avec-me-shume:not(:focus):not(#avec) {
+    color: transparent !important;
+}
+
+body.avec-3b #tblFund input.avec-me-shume:focus + span.avec-shuma {
+    display: none;
+}
