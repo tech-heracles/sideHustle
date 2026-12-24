@@ -477,6 +477,12 @@
       "skedari": "draft/42-pastrimi-fiskalizimi-vjeter.sql",
       "lloji": "auto",
       "prova": "OBJECT_ID('hequr.T_RENDI_42') IS NOT NULL"
+    },
+    {
+      "id": "draft-43",
+      "skedari": "draft/43-menyra-e-pageses-ne-printim.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_DEFINITION(OBJECT_ID('dbo.PRC_RAP_FATURA')) LIKE '%IDMENYREPAGESE=8 OR%'"
     }
   ]
 }
