@@ -205,7 +205,7 @@ namespace DbCore.EasyPos
             return k;
         }
 
-        /// <summary>A pa TVSH (biznesi), B 20%, C i perjashtuar, D 10%, E 6%, J eksport. Te tjerat kerkojne konfirmim nga easyPOS.</summary>
+        /// <summary>A pa TVSH (biznesi), B norma standarde, C i perjashtuar, D 10%, E 6%, J eksport. Te tjerat kerkojne konfirmim nga easyPOS.</summary>
         internal static string KodiTvsh(RreshtiFiskal r, FaturaFiskale f)
         {
             if (f.Eksport)
@@ -216,7 +216,14 @@ namespace DbCore.EasyPos
                 return "A";
             if (r.Tvsh == 0 || !string.IsNullOrEmpty(r.Perjashtimi))
                 return "C";
-            if (r.Tvsh == 20) return "B";
+            // "B" eshte norma standarde e dites se leshimit (easyPOS nuk pranon date tjeter): 20%, dhe 21% nga 1 janari 2027 (ligji 126/2026)
+            decimal standarde = f.Data < new DateTime(2027, 1, 1) ? 20 : 21;
+            if (r.Tvsh == standarde) return "B";
+            if (r.Tvsh == 20)
+                throw new GabimFature($"Artikulli {r.Kodi}: nga 1 janari 2027 norma standarde e TVSH-së është 21%, jo 20%." + (string.IsNullOrEmpty(f.IicOrigjinale) ? ""
+                    : " Kthimi i pjesshëm i një fature me 20% nuk mbështetet nga easyPOS: kthejeni të gjithë faturën."));
+            if (r.Tvsh == 21)
+                throw new GabimFature($"Artikulli {r.Kodi}: norma 21% e TVSH-së vlen nga 1 janari 2027.");
             if (r.Tvsh == 10) return "D";
             if (r.Tvsh == 6) return "E";
             throw new GabimFature($"Artikulli {r.Kodi}: norma {r.Tvsh:0.##}% e TVSH-së nuk mbështetet nga easyPOS.");

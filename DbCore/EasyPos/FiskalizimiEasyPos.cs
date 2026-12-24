@@ -286,6 +286,13 @@ IF @s <> '' INSERT dbo.T_FISKAL_BANKA (IDBANKA, SWIFT) SELECT IDBANKA, @s FROM d
             decimal ndryshimi = f.Rreshtat.Sum(r => Math.Round(r.Vlefta, 2, MidpointRounding.AwayFromZero)) - Dec(koka.TotaliMeZbritjeMeTVSH);
             if (Math.Abs(ndryshimi) > 1 + 0.01m * f.Rreshtat.Count)
                 throw new GabimFature($"Shuma e rreshtave nuk përputhet me totalin e faturës (ndryshim {ndryshimi:0.00}).");
+            // qindarkat e rrumbullakimit te zbritjes i merr rreshti me i madh, qe totali fiskal te jete ai i fatures
+            if (ndryshimi != 0 && Math.Abs(ndryshimi) <= 0.01m * f.Rreshtat.Count)
+            {
+                RreshtiFiskal meIMadhi = f.Rreshtat.Where(r => r.Sasia != 0).OrderByDescending(r => Math.Abs(r.Vlefta)).FirstOrDefault();
+                if (meIMadhi != null)
+                    meIMadhi.Vlefta = Math.Round(meIMadhi.Vlefta, 2, MidpointRounding.AwayFromZero) - Math.Round(ndryshimi, 2, MidpointRounding.AwayFromZero);
+            }
 
             LexoOrigjinalen(db, koka, idNdermarrje, f);
             return f;
@@ -611,7 +618,7 @@ WHERE d.IDNDERMARJE = @nd AND d.DTKRIJIMI >= @nga AND d.DTKRIJIMI < DATEADD(DAY,
 
             DateTime sot = Sot();
             var xml = new XElement("Einvoices");
-            foreach (JObject f in FaturatCis(k, shitje, new DateTime(sot.Year, 1, 1), sot).Where(f => !string.IsNullOrEmpty((string)f["EIC"])))
+            foreach (JObject f in Enumerable.Range(1, sot.Month).SelectMany(muaji => FaturatEMuajit(k, idNdermarrje, shitje, new DateTime(sot.Year, muaji, 1), sot)))
                 xml.Add(new XElement("Einvoice",
                     new XAttribute("Amount", (string)f["TotPrice"] ?? ""),
                     new XAttribute("DocNumber", (string)f["InvNum"] ?? ""),
@@ -622,6 +629,21 @@ WHERE d.IDNDERMARJE = @nd AND d.DTKRIJIMI >= @nga AND d.DTKRIJIMI < DATEADD(DAY,
                     DataXml("DueDateTime", f["PayDeadline"]),
                     DataXml("RecDateTime", f["IssueDateTime"])));
             clsKokaShitje.RuajFaturatElektronike(xml.ToString(SaveOptions.DisableFormatting));
+        }
+
+        // faturat elektronike te muajve te mbyllur nuk ndryshojne me: merren nje here per proces, qe raporti te mos i prese çdo here
+        private static readonly ConcurrentDictionary<string, List<JObject>> muajtEMbyllur = new ConcurrentDictionary<string, List<JObject>>();
+
+        private static List<JObject> FaturatEMuajit(KredencialetEasyPos k, int idNdermarrje, bool shitje, DateTime fillimi, DateTime sot)
+        {
+            DateTime fundi = fillimi.AddMonths(1).AddDays(-1);
+            string celesi = MyConnectionsManager.GetSelectedConNameServer() + "|" + idNdermarrje + "|" + k.Mjedisi + "|" + shitje + "|" + fillimi.ToString("yyyyMM");
+            if (muajtEMbyllur.TryGetValue(celesi, out List<JObject> faturat))
+                return faturat;
+            faturat = FaturatCis(k, shitje, fillimi, fundi < sot ? fundi : sot).Where(f => !string.IsNullOrEmpty((string)f["EIC"])).ToList();
+            if (fundi < sot.AddDays(-15))
+                muajtEMbyllur[celesi] = faturat;
+            return faturat;
         }
 
         /// <summary>Te gjitha faqet e nje periudhe; kur tatimet e refuzojne sepse ka shume fatura (kodi 87), periudha ndahet ne dysh.</summary>
