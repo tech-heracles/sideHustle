@@ -9,7 +9,9 @@
     - shkruan config.json (nese nuk ekziston, ose me -OverwriteConfig)
     - mbyll dosjen: vetem SYSTEM dhe Administrators
     - regjistron burimin 'AvecUpdate' ne Event Log (2000 ok, 2001 deshtoi dhe sajti u rikthye, 2002 rikthimi deshtoi)
-    - detyra 'AVEC Perditesimi' ne Task Scheduler, cdo dite ne -Ora, si SYSTEM (me -PaDetyre: vetem me dore)
+    - detyra 'AVEC Perditesimi' ne Task Scheduler, cdo dite ne -Ora, si SYSTEM (me -PaDetyre: vetem me dore);
+      PC i fikur ne ate ore: nis sapo ndizet (StartWhenAvailable); ne gjume: e zgjon (WakeToRun, kerkon
+      'Allow wake timers' te Power Options); edhe me bateri
     - provon menjehere leximin e versionit ne dispozicion (-VetemKontrollo)
 #>
 param(
@@ -57,7 +59,7 @@ if (-not [Diagnostics.EventLog]::SourceExists('AvecUpdate')) { New-EventLog -Log
 
 if (-not $PaDetyre) {
     $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
-    $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 2) -MultipleInstances IgnoreNew
+    $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -WakeToRun -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2) -MultipleInstances IgnoreNew
     $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$scripts\perditeso-avec.ps1`""
     Register-ScheduledTask -TaskName 'AVEC Perditesimi' -Action $action -Principal $principal -Settings $settings `
         -Trigger (New-ScheduledTaskTrigger -Daily -At $Ora) -Description 'Perditesimi automatik i AVEC Accounting nga GCS (tools/release-online)' -Force | Out-Null
