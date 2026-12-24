@@ -542,31 +542,6 @@
                                         runat="server" ClientInstanceName="txtkodbiznesi">
                                     </dx:ASPxTextBox>
                                       
-                                    <dx:ASPxLabel Wrap="False" AssociatedControlID="ucEmerSkedari" ID="lblCertifikata" 
-                                    ClientInstanceName="lblCertifikata" runat="server" Text="Ngarko Certifikaten">
-                                    </dx:ASPxLabel>
-                                       <asp:UpdatePanel ID="uploadpnl" runat="server">
-                                        <ContentTemplate>
-                                    <dx:ASPxUploadControl ID="ucEmerSkedari" runat="server" ClientInstanceName="ucEmerSkedari"  Width="70%" ClientVisible="false"
-                                                                                ShowProgressPanel="True" OnFileUploadComplete="ucEmerSkedari_FileUploadComplete" AdvancedModeSettings-EnableMultiSelect="false">
-                                                                                    <%--FilesUploadComplete="function(s, e) { }"--%>
-                                                                                <ValidationSettings MaxFileSizeErrorText="File qe keni zgjedhur eshte shume i madh!"
-                                                                                    MaxFileSize="1048576" AllowedFileExtensions=".p12,.txt"   MaxFileCount="1" >
-                                                                                </ValidationSettings>
-                                         <DisabledStyle BackColor="#EEEEEE" Font-Bold="False" ForeColor="Red">
-                                        </DisabledStyle>
-                                    </dx:ASPxUploadControl>
-                                    
-                                     <dx:ASPxButton ID="upload" runat="server" AutoPostBack="False" Text="Ngarko"
-                                      ClientInstanceName="upload" Width="100px" ClientEnabled="True" OnClick="upload_Clilck">
-                                       <ClientSideEvents Click="function(s, e) { ucEmerSkedari.Upload() ; }" />
-                                     </dx:ASPxButton>
-                                     <dx:ASPxButton ID="pastro" runat="server" AutoPostBack="True" Text="Pastro Folder" ClientVisible="false"
-                                      ClientInstanceName="pastro" Width="100px" ClientEnabled="True" OnClick="pastro_Clilck">
-                                       <ClientSideEvents Click="function(s, e) {  }" />
-                                     </dx:ASPxButton>
-                                     </ContentTemplate>
-                                     </asp:UpdatePanel>
                                     <dx:ASPxLabel Wrap="False" AssociatedControlID="txtGrupi" ID="lblGrupi" runat="server"
                                         Text="Grupim ndermarrje:" ClientInstanceName="lblGrupi">
                                     </dx:ASPxLabel>

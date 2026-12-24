@@ -5445,8 +5445,9 @@ namespace DbCore.DbRegjistrim
             shfaqmesazhapolupemag = "jo";
             shfaqmesazhapolupe = "jo";
             mesazhmevonshem = "";
-            var nivel = new clsNivelRegjistrimi();
-            nivel.mbushNivelRegjistrimiSipasIdMeKonvertime(IdNivel);
+            string kycja = EasyPos.FiskalizimiEasyPos.ArsyejaKycjes(kokaEkzistuese.IdShitjeKoka);
+            if (kycja != null)
+                return new clsMesazh(false, kycja);
             //obj koka qe i kalohet si parameter eshte si duhet te modifikohet
             bool kaveprimepas = false;
             int idKategori = clsNivelRegjistrimi.ktheIdKategoriaNivelRegjistrimi(kokaEkzistuese.IdNivel, dbRegj);
@@ -5456,16 +5457,6 @@ namespace DbCore.DbRegjistrim
             koka.Gjeneruar = kokaEkzistuese.Gjeneruar;
             kokaEkzistuese.OFleteKontabel = new clsKokaFleteKontabel();
             kokaEkzistuese.oGjendjeKF = new colGjendjeKlientFurnitor();
-            clsNdermarrje nderm = new clsNdermarrje(IdNdermarrje);
-            string kodSoftueri = WebConfigurationManager.AppSettings["kodSoftueri"];
-            if (idStatusIVjeter == 0 && isshitje == true && nivel.Kodi == "FSH" && nderm.Fiskalizimi && this.iic == "")
-            {
-                koka.iic = clsFunksione.GjeneroIIC(nderm, nrDok, koka.TotaliMeZbritjeMeTVSH.ToString(), "ur271so291", kodSoftueri);
-                if (koka.iic == "Ju lutem ngarkoni filen e passwordit!")
-                    return new clsMesazh(false, "Ju lutem ngarkoni filen e passwordit!");
-                else if (koka.iic == "Ju lutem ngarkoni certifikaten e sigurise!")
-                    return new clsMesazh(false, "Ju lutem ngarkoni certifikaten e sigurise!");
-            }
             if (mekontabilizim)
                 kokaEkzistuese.OGjendjeKF = new colGjendjeKlientFurnitor(kokaEkzistuese.IdShitjeKoka, kokaEkzistuese.IdNivel, dbRegj);
             clsDatabaseInventari dbinv = new clsDatabaseInventari(dbRegj);
@@ -5781,6 +5772,9 @@ namespace DbCore.DbRegjistrim
         public clsMesazh fshiShitje(int idPerdoruesi, clsKokaShitje koka, bool isshitje, clsDatabaseRegjistrim dbRegj, int idstatusfshirje)
         {
             ImbLogger.LogTraceShitje($"Filloi clsMesazh fshiShitje me parametra idPerdoruesi:{idPerdoruesi}, koka:{JsonConvert.SerializeObject(koka)}, isshitje:{isshitje}, idstatusfshirje:{idstatusfshirje}");
+            string kycja = EasyPos.FiskalizimiEasyPos.ArsyejaKycjes(koka.IdShitjeKoka, fshirje: true);
+            if (kycja != null)
+                return new clsMesazh(false, kycja);
             clsMesazh mesazh = new clsMesazh(true);
             clsDatabaseKontabilitet dbkontab = new clsDatabaseKontabilitet(dbRegj);
             clsKokaShitje kokaEkzistuese = new clsKokaShitje();
@@ -7553,17 +7547,11 @@ namespace DbCore.DbRegjistrim
                     return new clsKokaShitje(id);
             }
         }
-        public static bool shtoKodinNivfTeShitja(int nrDok, string nivf, int idNdermarje, string eic, string iic)
+        /// <summary>Zevendeson listen e faturave elektronike te raporteve (T_FATURAEINVOICE) me ato te marra nga easyPOS.</summary>
+        internal static void RuajFaturatElektronike(string xml)
         {
             using (clsDatabaseRegjistrim dbRegj = new clsDatabaseRegjistrim())
-            {
-                return dbRegj.shtoKodinNivfTeShitja(nrDok, nivf, idNdermarje, eic, iic);
-            }
-        }
-        public void shtoFaturatUbl(string xml, bool veprimi)
-        {
-            using (clsDatabaseRegjistrim dbRegj = new clsDatabaseRegjistrim())
-                dbRegj.ShtoFaturatUbl(xml, veprimi);
+                dbRegj.ShtoFaturatUbl(xml);
         }
         public object[] krijoObjektPerWebhook(clsKokaShitje koka, string eventi, string objekti)
         {

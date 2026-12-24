@@ -2211,14 +2211,6 @@ namespace DbCore
             else return null;
 
         }
-        public static string merrPathNgaSesioni(HttpSessionState session)
-        {
-
-            if (MySessionCache["Pathi"] != null)
-                return (string)MySessionCache["Pathi"];
-            else return null;
-
-        }
 
         /// <summary>
         /// Ruan imazhin e logos se ndermarrjes ne sesion
@@ -2229,11 +2221,6 @@ namespace DbCore
         public static bool ruajImazhNeSesion(HttpSessionState session, Byte[] img)
         {
             MySessionCache["Imazhi"] = img;
-            return true;
-        }
-        public static bool ruajpathneSession(HttpSessionState session,string path)
-        {
-            MySessionCache["Pathi"] = path;
             return true;
         }
         public static bool ruajNdermarjeselectSession(HttpSessionState session, string  id)

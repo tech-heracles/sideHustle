@@ -93,14 +93,11 @@ Do this on a test server or a second database on their server, **not** on the li
 1. Tell users to log out; everyone is logged out by the deploy anyway.
 2. **Full backup** of the live database (`BACKUP DATABASE ... WITH COPY_ONLY, CHECKSUM`) and a copy of the current
    site folder. **STOP** until both exist and the backup verifies (`RESTORE VERIFYONLY`).
-3. **Their production settings.** Our `Web.config` points fiscalization to the tax authority's **test** services
-   (`einvoice-test`, `efiskalizimi-test`) and has our software/maintainer codes. Their current `Web.config` has their
-   production values, and the package overwrites it. Before copying anything, put these six keys, with the values
-   from **their current** `Web.config`, into their `avecLicense.config` (values there take precedence over
-   `Web.config`; see the commented block in `avecLicense.example.config`): `urlEinvoice`, `urlFiskalizimi`,
-   `urlFiskalizimiApp`, `kodSoftueri`, `kodMirembajtesi`, `webhookAuthToken`. Also compare their `Web.config` with ours
-   and carry over any other `appSettings` value that differs (e.g. mail settings) the same way. **STOP** if any of
-   their URLs still contains `test` and they fiscalize for real.
+3. **Their production settings.** The package overwrites `Web.config`. Copy `webhookAuthToken` and any other
+   `appSettings` value that differs from ours (e.g. mail settings) from **their current** `Web.config` into their
+   `avecLicense.config` (values there take precedence). Fiscalization has no settings in the config files any more: after
+   the upgrade enter the easyPOS token and the environment (dev/prod) of every administrative branch in
+   Administrimi > Fiskalizimi (easyPOS). **STOP** if they fiscalize for real and have no production token yet.
 4. Run `apply-optimisation.ps1` on the live database. **STOP** if any script fails. Keep the `.log` it writes.
 
 ## 5. Deploy the site

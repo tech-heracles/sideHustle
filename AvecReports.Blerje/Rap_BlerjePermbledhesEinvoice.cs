@@ -10,8 +10,7 @@ using DbCore;
 using DbCore.DbAdmin;
 using DbCore.DbRegjistrim;
 using System.IO;
-using DbCore.IMBUtils.Fiskalizimi.API;
-using DbCore.IMBUtils.Fiskalizimi.Controls;
+using DbCore.EasyPos;
 
 namespace AvecReports.RaportetDs.Blerje
 {
@@ -27,30 +26,14 @@ namespace AvecReports.RaportetDs.Blerje
         }
         public Rap_BlerjePermbledhesEinvoice(CultureInfo ci, int idNdermarrje, int idViti, int idPerdoruesi, DevExpress.XtraReports.UI.XtraReport raport)
         {
-            // sinkronizimi me sherbimin e fiskalizimit: nese deshton (lidhja, certifikata, pergjigja), raporti hapet me
-            // faturat e ruajtura me pare ne vend qe te deshtoje i gjithi ("Exception has been thrown by the target of an invocation")
+            // Pa pergjigje nga easyPOS raporti hapet me faturat e ruajtura me pare.
             try
             {
-            if (clsKontrollePerFiskalizimin.ktheNeseKlientiEshteAzhornuarPerFiskalizim())
-            {
-                if (clsFunksioneFiskalizimi.kontrolloCertifikat(new clsNdermarrje(idNdermarrje)))
-                {
-                    var xml = clsFunksioneFiskalizimi.merrFaturatEinvoice(new clsNdermarrje(idNdermarrje), "blerje", DateTime.UtcNow);
-                    var faturat = clsFunksioneFiskalizimi.merrVleratEFaturaveEinvoice(xml, "ns2:Einvoices", true);
-                    var kokashitje = new clsKokaShitje();
-                    faturat = faturat.Replace("+01:00", ".000");
-                    kokashitje.shtoFaturatUbl(faturat, true);
-                }
-                else
-                {
-                    var kokashitje = new clsKokaShitje();
-                    kokashitje.shtoFaturatUbl("<Einvoices></Einvoices>", true);
-                }
-            }
+                FiskalizimiEasyPos.SinkronizoFaturatElektronike(idNdermarrje, shitje: false);
             }
             catch (Exception ex)
             {
-                DbCore.IMBUtils.Logging.ImbLogger.Error("E-invoice blerje: faturat nuk u moren nga sherbimi i fiskalizimit, raporti shfaq te ruajturat. " + ex);
+                DbCore.IMBUtils.Logging.ImbLogger.Error("Faturat elektronike nuk u moren nga easyPOS, raporti shfaq te ruajturat. " + ex);
             }
 
             InitializeComponent();

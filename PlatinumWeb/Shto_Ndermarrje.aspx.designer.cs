@@ -519,51 +519,6 @@ namespace PlatinumWeb
         protected global::DevExpress.Web.ASPxTextBox txtkodbiznesi;
 
         /// <summary>
-        /// lblCertifikata control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::DevExpress.Web.ASPxLabel lblCertifikata;
-
-        /// <summary>
-        /// uploadpnl control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.UpdatePanel uploadpnl;
-
-        /// <summary>
-        /// ucEmerSkedari control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::DevExpress.Web.ASPxUploadControl ucEmerSkedari;
-
-        /// <summary>
-        /// upload control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::DevExpress.Web.ASPxButton upload;
-
-        /// <summary>
-        /// pastro control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::DevExpress.Web.ASPxButton pastro;
-
-        /// <summary>
         /// lblGrupi control.
         /// </summary>
         /// <remarks>

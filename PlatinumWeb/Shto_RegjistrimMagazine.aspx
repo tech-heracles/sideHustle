@@ -644,20 +644,6 @@
                                                 <RequiredField IsRequired="true" />
                                             </ValidationSettings>
                                         </dx:ASPxCheckBox>
-                                        <dx:ASPxLabel Wrap="False" ID="lblFiskalizo" AssociatedControlID="cbFiskalizo"
-                                            runat="server"  ClientVisible="false" ClientInstanceName="lblFiskalizo">
-                                        </dx:ASPxLabel>
-                                        <dx:ASPxCheckBox ID="cbFiskalizo" runat="server"  ClientVisible="false" ClientInstanceName="cbFiskalizo" Width="100%">
-                                            <DisabledStyle BackColor="#EEEEEE" Font-Bold="False" ForeColor="Black">
-                                            </DisabledStyle>
-                                            <ValidationSettings Display="Dynamic" ErrorDisplayMode="ImageWithTooltip" CausesValidation="false"
-                                                ValidationGroup="entries1" ValidateOnLeave="false">
-                                                <ErrorFrameStyle ImageSpacing="4px">
-                                                    <ErrorTextPaddings PaddingLeft="4px" />
-                                                </ErrorFrameStyle>
-                                                <RequiredField IsRequired="true" />
-                                            </ValidationSettings>
-                                        </dx:ASPxCheckBox>
                                         <dx:ASPxLabel Wrap="False" AssociatedControlID="btnTransportuesi" ID="lbltransportuesi" runat="server" ClientInstanceName="lbltransportuesi" ClientVisible="false">
                                         </dx:ASPxLabel>
                                         <dx:ASPxComboBox ID="btnTransportuesi" Width="100%" runat="server"  ClientVisible="false"

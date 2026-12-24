@@ -576,24 +576,6 @@ namespace PlatinumWeb {
         protected global::DevExpress.Web.ASPxTextBox txtTipi;
         
         /// <summary>
-        /// lblbtnTCR control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::DevExpress.Web.ASPxLabel lblbtnTCR;
-        
-        /// <summary>
-        /// btnTCR control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::DevExpress.Web.ASPxButton btnTCR;
-        
-        /// <summary>
         /// lbltxtTCR control.
         /// </summary>
         /// <remarks>

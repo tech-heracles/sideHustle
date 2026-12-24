@@ -21,11 +21,11 @@ using DbCore.DbArkaBanka;
 using DbCore.DbInventari;
 using DbCore.DbKontabiliteti;
 using DbCore.DbRegjistrim;
+using DbCore.EasyPos;
 using DbCore.DbShare;
 using DbCore.IMBUtils;
 using DbCore.IMBUtils.DataBase;
 using DbCore.IMBUtils.Extensions;
-using DbCore.IMBUtils.Fiskalizimi.API;
 using DbCore.IMBUtils.Fiskalizimi.Controls;
 using DbCore.IMBUtils.Logging;
 using DbCore.IMBUtils.Messages;
@@ -2227,29 +2227,6 @@ namespace PlatinumWeb
                 return;
             }
 
-            string kodSoftueris = WebConfigurationManager.AppSettings["kodSoftueri"];
-            if ((cbEinvoice.Checked && shtimModifikim == "modifikim" && txtNIVF.Text != "") || (cbFiskalizo.Checked && shtimModifikim == "modifikim" && txtIIC.Text != ""))
-                txtIIC.Text = txtIIC.Text;
-            else
-            {
-                if (txtIIC.Text == "" && new clsNdermarrje(IdNdermarrja).Fiskalizimi)
-                {
-                    var txtIICS = clsFunksione.GjeneroIIC(new clsNdermarrje(idNdermarrje), txtNumer.Text, txtTotal1.Text, "ur271so291", kodSoftueris);
-                    if (txtIICS == "Ju lutem ngarkoni filen e passwordit!")
-                    {
-                        clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Ju lutem ngarkoni filen e passwordit!", pnlMesazhi);
-                        return;
-
-                    }
-                    else if (txtIICS == "Ju lutem ngarkoni certifikaten e sigurise!")
-                    {
-                        clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Ju lutem ngarkoni certifikaten e sigurise!", pnlMesazhi);
-                        return;
-
-                    }
-                }
-
-            }
             System.Diagnostics.Stopwatch myWatchRegjistrimShitje = System.Diagnostics.Stopwatch.StartNew();
             clsKokaShitje kokeShitje;
             bool printofature = false;
@@ -2447,9 +2424,6 @@ namespace PlatinumWeb
                 {
                     try
                     {
-                        string kodSoftueri = WebConfigurationManager.AppSettings["kodSoftueri"];
-                        if (txtIIC.Text == "" && nderm.Fiskalizimi)
-                            txtIIC.Text = clsFunksioneFiskalizimi.GjeneroIIC(new clsNdermarrje(idNdermarrje), txtNumer.Text, txtTotal1.Text, "ur271so291", kodSoftueri, Convert.ToDateTime(kokeShitje.DtDok.ToString().Split(' ')[0] + ' ' + kokeShitje.DtKrijimiPajisje.ToString().Split(' ')[1]));
                         DbData dbData = new DbData();
                         //filloi ruajtja me nr date idndermarjre
                         mesazh = kokeShitje.ruaj(idGjuha, serverUrl, true, hfNrAutoShitje, periudha.IdPeriudha, colkonvetimi, gjenerodokmag, out veprimebanka, idskema, statusAprovimi, idetapa,
@@ -2459,102 +2433,7 @@ namespace PlatinumWeb
                             !cmbModeli.Text.Contains("USHmag"), ref dbData, krijoartri, out mesazhmevonshem, false, String.IsNullOrEmpty(txtNrDokMagazine.Text), txtIIC.Text, txtNIVF.Text);
                         if (mesazh.Status)
                         {
-                            var viti = new clsViti(periudha.IdViti).KodiViti;
-                            if (clsKontrollePerFiskalizimin.ktheNeseKlientiEshteAzhornuarPerFiskalizim())
-                            {
-                                if (nderm.Fiskalizimi && cbFiskalizo.Checked && statusDokumenti == 1 && veprimi == "shitje" && (shtimModifikim == "shtim" || shtimModifikim == "klonim" || shtimModifikim == "konvertim" || hfState.Get("idstatusdok").ToString() == "0" || shtimModifikim == "kthim") && cmbNiveli.SelectedItem.GetFieldValue("Kodi").ToString() == "FSH")
-                                {
-                                    clsKlientFurnitor kF = new clsKlientFurnitor(kokeShitje.IdKlientFurnitor);
-                                    var arka = new clsBanka();
-                                    if (btneArka.Text == "")
-                                        arka = new clsBanka(kF.EmriBanka);
-                                    else
-                                        arka.mbushBankeSipasKodit(btneArka.Text, idNdermarrje);
-                                    var dateMaturimi = dateMaturimi_DateEdit.Date.ToString().Split()[0];
-                                    clsKokaShitje kokeshitjeje = new clsKokaShitje(kokeShitje.IdShitjeKoka);
-                                    dateMaturimi = dateMaturimi.Replace('/', '-');
-                                    string[] dateMaturimiList = dateMaturimi.Split(new[] { '-' }, 3);
-                                    var dateMaturimiFormatuar = $"{dateMaturimiList[2]}-{dateMaturimiList[1]}-{dateMaturimiList[0]}";
-                                    string[] emriMbiemriOperatori = cmbOperatori.Text.Split(' ');
-                                    var operatori = clsOperator.MerrKodOperatoriSipasId(kokeShitje.IdOperator, nderm.IdNdermarrje);
-                                    var degeAdministrative = clsDegeAdministrative.ktheDegeAdministrativeSipasiD(kokeShitje.IdDegeAdministrative);
-                                    var iicSignature = clsFunksioneFiskalizimi.ktheIICSignature(nderm, txtNumer.Text, txtTotal1.Text, "ur271so291", kodSoftueri, kokeshitjeje.DtKrijimi);
-                                    DateTimeOffset dtKrijimiPajisjeOffset = new DateTimeOffset(kokeshitjeje.DtKrijimiPajisje);
-                                    var timeZone = TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time");
-                                    var dtKrijimiOffset = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
-                                    bool isEinvoice = cbEinvoice.Checked;
-                                    if (new clsKlientFurnitor(kokeshitjeje.IdKlientFurnitor).TipiId != "NUIS")
-                                        isEinvoice = false;
-                                    var mesazhInvoice = clsFunksioneFiskalizimi.GjeneroMesazhInvoice(nderm, kokeShitje.NrDok, kokeshitjeje.Totali.ToString(), "ur271so291", kodSoftueri, kokeShitje.IIC, iicSignature,
-                                        txtAdresaFaturimit.Text, txtPershkrimi.Text, kokeshitjeje.Totali.ToString(), dateMaturimiFormatuar, kokeshitjeje.Totali.ToString(), txtTVSH1.Text, txtPerqindje.Text, btnKlienti.Text.Split(' ')[0], txtNipt.Text, txtTotaliMeZbritjePaTVSH1.Text,
-                                        txtQytetiK.Text, txtQytetiK.Text, "", "", kokeShitje.merrTrupShitje(), arka.KodiTCR, cmbMenyrePagese.Text, nderm, kf.KodKlientFurnitor, kokeShitje.Zbritje.ToString(), txtTotaliMeZbritjePaTVSH1.Text, txtNivfKthim.Text,
-                                        Convert.ToDateTime(kokeshitjeje.DtDok.ToString().Split(' ')[0] + ' ' + dtKrijimiPajisjeOffset.UtcDateTime.ToString().Split(' ')[1]), cmbOperatori.Text, false, kokeShitje.Kursi.ToString(), isEinvoice,
-                                        degeAdministrative["KODNJESIEBIZNES"].ToString(), cmbTipiIVetefaturimit.Text, operatori.ItemArray[0].ToString(), isShitje, false, kokeshitjeje.Dogana, kokeshitjeje.DtMbarimi.ToString(), kokeshitjeje.DtFillimi.ToString(), kokeshitjeje.DtDok.ToString(), dtKrijimiOffset, idNdermarrje, idPerdoruesi, viti);
-                                    var nivfFature = clsFunksioneFiskalizimi.InvokeService(mesazhInvoice[0], "FIC", false);
-                                    if (nivfFature[0] == "Buyer TIN doesn't exist in RTP." || nivfFature[0] == "Buyer is not active in the RTP.")
-                                    {
-                                        clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Fatura nuk u fiskalizua:Klienti nuk eshte aktiv ne regjistrin e tatimeve", pnlMesazhi);
-
-                                    }
-                                    else if (nivfFature[0] == "Buyers TIN is not in the correct format.")
-                                    {
-
-                                        clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Fatura nuk u fiskalizua: Formati i NIPT-it nuk eshte i rregullt", pnlMesazhi);
-                                    }
-                                    else if (nivfFature[1] != null)
-                                    {
-
-                                        clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Ndodhi nje gabim me fiskalizimin, fatura nuk u fiskalizua!" + $"Error:{nivfFature[1]}" + $" Pershkrimi i errorit:{nivfFature[0]}", pnlMesazhi);
-                                    }
-
-                                    else
-                                    {
-
-                                        string[] EIC = new string[1];
-                                        if (cbEinvoice.Checked)
-                                        {
-
-                                            EIC = DergoEinvoice(kokeshitjeje, kf, nderm, iicSignature, nivfFature[0], operatori, viti);
-                                            if (EIC[1] != null)
-                                            {
-                                                if (EIC[1] == "Fatura nuk u be Einvoice")
-                                                {
-                                                    clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Servisi i E-invoice nuk pergjigjet, ju lutem provoni perseri me vone!", pnlMesazhi);
-                                                    EIC[0] = "";
-                                                }
-                                                else
-                                                {
-                                                    clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Ndodhi nje gabim me krijimin e fatures elektronike!" + $"Error:{EIC[1]}" + $" Pershkrimi i errorit:{EIC[0]}", pnlMesazhi);
-                                                    EIC[0] = "";
-                                                }
-
-                                            }
-
-                                            else
-                                            {
-
-                                                clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, "Fatura elektronike u krijua me sukses!", pnlMesazhi);
-
-                                                if (cbPrinto.Checked)
-                                                {
-                                                    var fatura = clsFunksioneFiskalizimi.merrEinvoice(nderm, EIC[0], DateTime.UtcNow);
-                                                    var base64 = clsFunksioneFiskalizimi.InvokeService(fatura, "Pdf", true);
-                                                    string b64string = base64[0];
-                                                    blob.Value = JsonConvert.SerializeObject(new { b64 = b64string });
-                                                }
-
-                                                //ketu e dim qe fatura ka shkuar me sukses te einvoice dhe kemi marr pergjigje suksesi, kshu qe mund te behet ktu kodi ku do hapet pdf
-                                            }
-
-
-                                        }
-                                        clsKokaShitje.shtoKodinNivfTeShitja(kokeShitje.IdShitjeKoka, nivfFature[0], nderm.IdNdermarrje, EIC[0], txtIIC.Text);
-                                        clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, "Fatura u fiskalizua me sukses!", pnlMesazhi);
-
-                                    }
-
-                                }
-                            }
+                            FiskalizoDokumentin(kokeShitje.IdShitjeKoka, nderm, statusDokumenti, veprimi, idPerdoruesi);
 
                             hfStatusRuajtje.Value = mesazh.PershkrimMesazhi;
                             clsKokaShitje kokaEshitjes = new clsKokaShitje(kokeShitje.IdShitjeKoka);
@@ -2602,73 +2481,11 @@ namespace PlatinumWeb
                 {
                     try
                     {
-                        string kodSoftueri = WebConfigurationManager.AppSettings["kodSoftueri"];
                         DbData dbData = new DbData();
-                        if (txtIIC.Text == "" && nderm.Fiskalizimi)
-                            txtIIC.Text = clsFunksioneFiskalizimi.GjeneroIIC(new clsNdermarrje(idNdermarrje), txtNumer.Text, txtTotal1.Text, "ur271so291", kodSoftueri, Convert.ToDateTime(kokeShitje.DtDok.ToString().Split(' ')[0] + ' ' + kokeShitje.DtKrijimiPajisje.ToString().Split(' ')[1]));
                         mesazh = kokeShitje.ruaj(idGjuha, serverUrl, false, hfNrAutoShitje, periudha.IdPeriudha, colkonvetimi, gjenerodokmag, out veprimebanka, idskema, statusAprovimi, idetapa, out shfaqmesazhapolupemagazina, out shfaqmesazhapolupebanka, out shfaqmesazhapolupeVDK, kokaMema, 0, 0, dergoemail, eshteOwn, serialemag, konfamortizimi, faturashitjengaurdhershitjamekupontatimor, out printofature, out printogarancifature, out pageseFature, mekontabilizim, out shfaqmesazhapolupe, cmbModeli.Text, false, string.Empty, shtimModifikim == "kthim" ? idNgaQueryString : 0, false, false, "", "", "", cbRenditje.Checked, kontrolloSasiKonvertimiDheKthimi, new colKokaShitje(), kontrolloIMEIFifo, false, ref dbData, krijoartri, out mesazhmevonshem, false, String.IsNullOrEmpty(txtNrDokMagazine.Text), txtIIC.Text, txtNIVF.Text);
                         if (mesazh.Status)
                         {
-                            if (clsKontrollePerFiskalizimin.ktheNeseKlientiEshteAzhornuarPerFiskalizim())
-                            {
-                                if (nderm.Fiskalizimi && cbFiskalizo.Checked && statusDokumenti == 1 && veprimi == "blerje" && (shtimModifikim == "shtim" || shtimModifikim == "klonim" || shtimModifikim == "konvertim" || hfState.Get("idstatusdok").ToString() == "0" || shtimModifikim == "kthim") && cmbNiveli.SelectedItem.GetFieldValue("Kodi").ToString() == "FB")
-                                {
-                                    clsKlientFurnitor kF = new clsKlientFurnitor(kokeShitje.IdKlientFurnitor);
-                                    var arka = new clsBanka();
-                                    if (btneArka.Text == "")
-                                        arka = new clsBanka(kF.EmriBanka);
-                                    else
-                                        arka.mbushBankeSipasKodit(btneArka.Text, idNdermarrje);
-                                    var dateMaturimi = dateMaturimi_DateEdit.Date.ToString().Split()[0];
-                                    clsKokaShitje kokeshitjeje = new clsKokaShitje(kokeShitje.IdShitjeKoka);
-                                    dateMaturimi = dateMaturimi.Replace('/', '-');
-                                    string[] dateMaturimiList = dateMaturimi.Split(new[] { '-' }, 3);
-                                    var dateMaturimiFormatuar = $"{dateMaturimiList[2]}-{dateMaturimiList[1]}-{dateMaturimiList[0]}";
-                                    string[] emriMbiemriOperatori = cmbOperatori.Text.Split(' ');
-                                    var operatori = clsOperator.MerrKodOperatoriSipasId(kokeShitje.IdOperator, nderm.IdNdermarrje);
-                                    var degeAdministrative = clsDegeAdministrative.ktheDegeAdministrativeSipasiD(kokeShitje.IdDegeAdministrative);
-                                    var timeZone = TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time");
-                                    var dtKrijimiOffset = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
-                                    DateTimeOffset dtKrijimiPajisjeOffset = new DateTimeOffset(kokeshitjeje.DtKrijimiPajisje);
-                                    if (txtIIC.Text == "")
-                                        txtIIC.Text = clsFunksioneFiskalizimi.GjeneroIIC(new clsNdermarrje(idNdermarrje), txtNumer.Text, txtTotal1.Text, "ur271so291", kodSoftueri, Convert.ToDateTime(kokeshitjeje.DtDok.ToString().Split(' ')[0] + ' ' + kokeshitjeje.DtKrijimi.ToString().Split(' ')[1]));
-                                    var iicSignature = clsFunksioneFiskalizimi.ktheIICSignature(nderm, txtNumer.Text, txtTotal1.Text, "ur271so291", kodSoftueri, kokeshitjeje.DtKrijimi);
-                                    var viti = new clsViti(periudha.IdViti).KodiViti;
-                                    bool isEinvoice = cbEinvoice.Checked;
-                                    if (new clsKlientFurnitor(kokeshitjeje.IdKlientFurnitor).TipiId != "NUIS")
-                                        isEinvoice = false;
-                                    var mesazhInvoice = clsFunksioneFiskalizimi.GjeneroMesazhInvoice(nderm, kokeShitje.NrDok, txtTotal1.Text, "ur271so291", kodSoftueri, kokeShitje.IIC, iicSignature,
-                                        txtAdresaFaturimit.Text, txtPershkrimi.Text, txtTotal1.Text, dateMaturimiFormatuar, txtTotal1.Text, txtTVSH1.Text, txtPerqindje.Text, btnKlienti.Text.Split(' ')[0], txtNipt.Text, txtTotaliMeZbritjePaTVSH1.Text,
-                                        txtQytetiK.Text, txtQytetiK.Text, "", "", kokeShitje.merrTrupShitje(), arka.KodiTCR, cmbMenyrePagese.Text, nderm, kf.KodKlientFurnitor, kokeShitje.Zbritje.ToString(), txtTotaliMeZbritjePaTVSH1.Text, txtNivfKthim.Text, Convert.ToDateTime(kokeshitjeje.DtDok.ToString().Split(' ')[0] + ' ' + dtKrijimiPajisjeOffset.UtcDateTime.ToString().Split(' ')[1]), cmbOperatori.Text, false, kokeShitje.Kursi.ToString(), isEinvoice, degeAdministrative["KODNJESIEBIZNES"].ToString(), cmbTipiIVetefaturimit.Text, operatori.ItemArray[0].ToString(), isShitje, false, kokeshitjeje.Dogana, kokeshitjeje.DtMbarimi.ToString(), kokeshitjeje.DtFillimi.ToString(), kokeshitjeje.DtDok.ToString(), dtKrijimiOffset, idNdermarrje, idPerdoruesi, viti);
-
-                                    var nivfFature = clsFunksioneFiskalizimi.InvokeService(mesazhInvoice[0], "FIC", false);
-                                    if (nivfFature[0] == "Buyer TIN doesn't exist in RTP." || nivfFature[0] == "Buyer is not active in the RTP.")
-                                    {
-                                        clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Fatura nuk u fiskalizua:Klienti nuk eshte aktiv ne regjistrin e tatimeve", pnlMesazhi);
-
-                                    }
-                                    else if (nivfFature[0] == "Buyers TIN is not in the correct format.")
-                                    {
-
-                                        clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Fatura nuk u fiskalizua: Formati i NIPT-it nuk eshte i rregullt", pnlMesazhi);
-                                    }
-                                    else if (nivfFature[1] != null)
-                                    {
-
-                                        clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Ndodhi nje gabim me fiskalizimin, fatura nuk u fiskalizua!" + $"Error:{nivfFature[1]}" + $" Pershkrimi i errorit:{nivfFature[0]}", pnlMesazhi);
-                                    }
-
-                                    else
-                                    {
-
-
-                                        clsKokaShitje.shtoKodinNivfTeShitja(kokeShitje.IdShitjeKoka, nivfFature[0], nderm.IdNdermarrje, txtEIC.Text, txtIIC.Text);
-                                        clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, "Fatura u fiskalizua me sukses!", pnlMesazhi);
-
-                                    }
-
-                                }
-                            }
+                            FiskalizoDokumentin(kokeShitje.IdShitjeKoka, nderm, statusDokumenti, veprimi, idPerdoruesi);
                             hfStatusRuajtje.Value = mesazh.PershkrimMesazhi;
                             clsKokaShitje kokaEshitjes = new clsKokaShitje(kokeShitje.IdShitjeKoka);
                             object[] koka = kokeShitje.krijoObjektPerWebhook(kokaEshitjes, "Shtim", "Blerje");
@@ -2801,153 +2618,14 @@ namespace PlatinumWeb
                 kokeShitje.DtKrijimiPajisje = kokaekzistuese.DtKrijimiPajisje;
                 try
                 {
-                    string kodSoftueri = WebConfigurationManager.AppSettings["kodSoftueri"];
                     DbData dbData = new DbData();
-                    if (txtIIC.Text == "" && nderm.Fiskalizimi)
-                    {
-                        txtIIC.Text = clsFunksioneFiskalizimi.GjeneroIIC(new clsNdermarrje(idNdermarrje), txtNumer.Text, txtTotal1.Text, "ur271so291", kodSoftueri, Convert.ToDateTime(kokeShitje.DtDok.ToString().Split(' ')[0] + ' ' + kokeShitje.DtKrijimiPajisje.ToString().Split(' ')[1]));
-                        kokeShitje.IIC = txtIIC.Text;
-                    }
                     mesazh = kokeShitje.modifikoSh(idGjuha, serverUrl, lidhur, hfNrAutoShitje, periudha.IdPeriudha, colkonvetimi, gjenerodokmag, idskema, statusAprovimi, idetapa, out shfaqmesazhapolupemagazina,
                         kokaMema, dergoemail, eshteOwn, serialemag, konfamortizimi, isShitje, faturashitjengaurdhershitjamekupontatimor, out printofature, out printogarancifature,
                         out shfaqmesazhapolupe, mekontabilizim, qend.ColTrupi, cmbModeli.Text, rm, cultinf,
                         cbRenditje.Checked, kontrolloSasiKonvertimiDheKthimi, out veprimebanka, out shfaqmesazhapolupebanka, out shfaqmesazhapolupeVDK, out pageseFature, false, kontrolloIMEIFifo, !cmbModeli.Text.Contains("USHmag"), ref dbData, out mesazhmevonshem, false, "", "", "", "");
                     if (mesazh.Status)
                     {
-                        var viti = new clsViti(periudha.IdViti).KodiViti;
-                        if (clsKontrollePerFiskalizimin.ktheNeseKlientiEshteAzhornuarPerFiskalizim())
-                        {
-                            if (nderm.Fiskalizimi && cbFiskalizo.Checked && statusDokumenti == 1 && veprimi == "shitje" && (shtimModifikim == "shtim" || shtimModifikim == "klonim" || shtimModifikim == "konvertim" || hfState.Get("idstatusdok").ToString() == "0" || shtimModifikim == "kthim" || shtimModifikim == "modifikim") && cmbNiveli.SelectedItem.GetFieldValue("Kodi").ToString() == "FSH")
-                            {
-                                clsKlientFurnitor kF = new clsKlientFurnitor(kokeShitje.IdKlientFurnitor);
-                                var arka = new clsBanka();
-                                if (btneArka.Text == "")
-                                    arka = new clsBanka(kF.EmriBanka);
-                                else
-                                    arka.mbushBankeSipasKodit(btneArka.Text, idNdermarrje);
-                                var dateMaturimi = dateMaturimi_DateEdit.Date.ToString().Split()[0];
-                                clsKokaShitje kokeshitjeje = new clsKokaShitje(kokeShitje.IdShitjeKoka);
-                                dateMaturimi = dateMaturimi.Replace('/', '-');
-                                string[] dateMaturimiList = dateMaturimi.Split(new[] { '-' }, 3);
-                                var dateMaturimiFormatuar = $"{dateMaturimiList[2]}-{dateMaturimiList[1]}-{dateMaturimiList[0]}";
-                                string[] emriMbiemriOperatori = cmbOperatori.Text.Split(' ');
-                                var operatori = clsOperator.MerrKodOperatoriSipasId(kokeShitje.IdOperator, nderm.IdNdermarrje);
-                                var degeAdministrative = clsDegeAdministrative.ktheDegeAdministrativeSipasiD(kokeShitje.IdDegeAdministrative);
-                                var iicSignature = clsFunksioneFiskalizimi.ktheIICSignature(nderm, txtNumer.Text, txtTotal1.Text, "ur271so291", kodSoftueri, kokeshitjeje.DtKrijimi);
-                                if (txtNIVF.Text == "" && cbFiskalizo.Checked)
-                                {
-                                    var timeZone = TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time");
-                                    var dtKrijimiOffset = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
-                                    DateTimeOffset dtKrijimiPajisjeOffset = new DateTimeOffset(kokeshitjeje.DtKrijimiPajisje);
-                                    if (txtIIC.Text == "")
-                                        txtIIC.Text = clsFunksioneFiskalizimi.GjeneroIIC(new clsNdermarrje(idNdermarrje), txtNumer.Text, txtTotal1.Text, "ur271so291", kodSoftueri, Convert.ToDateTime(kokeshitjeje.DtDok.ToString().Split(' ')[0] + ' ' + kokeshitjeje.DtKrijimi.ToString().Split(' ')[1]));
-                                    bool isEinvoice = cbEinvoice.Checked;
-                                    if (new clsKlientFurnitor(kokeshitjeje.IdKlientFurnitor).TipiId != "NUIS")
-                                        isEinvoice = false;
-                                    var mesazhInvoice = clsFunksioneFiskalizimi.GjeneroMesazhInvoice(nderm, kokeShitje.NrDok, txtTotal1.Text, "ur271so291", kodSoftueri, kokeshitjeje.IIC, iicSignature,
-                                           txtAdresaFaturimit.Text, txtPershkrimi.Text, txtTotal1.Text, dateMaturimiFormatuar, txtTotal1.Text, txtTVSH1.Text, txtPerqindje.Text, btnKlienti.Text.Split(' ')[0], txtNipt.Text, txtTotaliMeZbritjePaTVSH1.Text,
-                                           txtQytetiK.Text, txtQytetiK.Text, "", "", kokeShitje.merrTrupShitje(), arka.KodiTCR, cmbMenyrePagese.Text, nderm, kf.KodKlientFurnitor, kokeShitje.Zbritje.ToString(), txtTotaliMeZbritjePaTVSH1.Text, txtNivfKthim.Text, Convert.ToDateTime(kokeshitjeje.DtDok.ToString().Split(' ')[0] + ' ' + dtKrijimiPajisjeOffset.UtcDateTime.ToString().Split(' ')[1]), cmbOperatori.Text, false, kokeShitje.Kursi.ToString(), isEinvoice, degeAdministrative["KODNJESIEBIZNES"].ToString(), cmbTipiIVetefaturimit.Text, operatori.ItemArray[0].ToString(), isShitje, true, kokeshitjeje.Dogana, kokeshitjeje.DtMbarimi.ToString(), kokeshitjeje.DtFillimi.ToString(), kokeshitjeje.DtDok.ToString(), dtKrijimiOffset, idNdermarrje, idPerdoruesi, viti);
-
-                                    var nivfFature = clsFunksioneFiskalizimi.InvokeService(mesazhInvoice[0], "FIC", false);
-                                    if (nivfFature[0] == "Buyer TIN doesn't exist in RTP." || nivfFature[0] == "Buyer is not active in the RTP.")
-                                    {
-                                        clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Fatura nuk u fiskalizua:Klienti nuk eshte aktiv ne regjistrin e tatimeve", pnlMesazhi);
-
-                                    }
-                                    else if (nivfFature[0] == "Buyers TIN is not in the correct format.")
-                                    {
-
-                                        clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Fatura nuk u fiskalizua: Formati i NIPT-it nuk eshte i rregullt", pnlMesazhi);
-                                    }
-                                    else if (nivfFature[1] != null)
-                                    {
-
-                                        clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Ndodhi nje gabim me fiskalizimin, fatura nuk u fiskalizua!" + $"Error:{nivfFature[1]}" + $" Pershkrimi i errorit:{nivfFature[0]}", pnlMesazhi);
-                                    }
-
-                                    else
-                                    {
-                                        string[] EIC = new string[1];
-                                        if (cbEinvoice.Checked && txtEIC.Text == "")
-                                        {
-                                            EIC = DergoEinvoice(kokeshitjeje, kf, nderm, iicSignature, nivfFature[0], operatori, viti);
-                                            if (EIC[1] != null)
-                                            {
-                                                if (EIC[1] == "Fatura nuk u be Einvoice")
-                                                {
-                                                    clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Servisi i E-invoice nuk pergjigjet, ju lutem provoni perseri me vone!", pnlMesazhi);
-                                                    EIC[0] = "";
-                                                }
-                                                else
-                                                {
-                                                    clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Ndodhi nje gabim me krijimin e fatures elektronike!" + $"Error:{EIC[1]}" + $" Pershkrimi i errorit:{EIC[0]}", pnlMesazhi);
-                                                    EIC[0] = "";
-                                                }
-
-                                            }
-                                            else
-                                            {
-                                                clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, "Fatura elektronike u krijua me sukses!", pnlMesazhi);
-                                                if (cbPrinto.Checked)
-                                                {
-                                                    var fatura = clsFunksioneFiskalizimi.merrEinvoice(nderm, EIC[0], DateTime.UtcNow);
-                                                    var base64 = clsFunksioneFiskalizimi.InvokeService(fatura, "Pdf", true);
-                                                    string b64string = base64[0];
-                                                    blob.Value = JsonConvert.SerializeObject(new { b64 = b64string });
-                                                }
-                                                //ketu e dim qe fatura ka shkuar me sukses te einvoice dhe kemi marr pergjigje suksesi, kshu qe mund te behet ktu kodi ku do hapet pdf
-                                            }
-
-                                        }
-                                        clsKokaShitje.shtoKodinNivfTeShitja(kokeShitje.IdShitjeKoka, nivfFature[0], nderm.IdNdermarrje, EIC[0], txtIIC.Text);
-                                        clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, "Fatura u fiskalizua me sukses!", pnlMesazhi);
-
-                                    }
-
-                                }
-                                else if (cbEinvoice.Checked && txtNIVF.Text != "" && txtEIC.Text == "")
-                                {
-                                    string[] EIC = new string[1];
-                                    if (cbEinvoice.Checked)
-                                    {
-                                        EIC = DergoEinvoice(kokeshitjeje, kf, nderm, iicSignature, kokeShitje.NIVF, operatori, viti);
-                                        if (EIC[1] != null)
-                                        {
-                                            if (EIC[1] == "Fatura nuk u be Einvoice")
-                                            {
-                                                clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Servisi i E-invoice nuk pergjigjet, ju lutem provoni perseri me vone!", pnlMesazhi);
-                                                EIC[0] = "";
-                                            }
-                                            else
-                                            {
-                                                clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Ndodhi nje gabim me krijimin e fatures elektronike!" + $"Error:{EIC[1]}" + $" Pershkrimi i errorit:{EIC[0]}", pnlMesazhi);
-                                                EIC[0] = "";
-                                            }
-                                        }
-                                        else
-                                        {
-                                            clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, "Fatura elektronike u krijua me sukses!", pnlMesazhi);
-                                            //ketu e dim qe fatura ka shkuar me sukses te einvoice dhe kemi marr pergjigje suksesi, kshu qe mund te behet ktu kodi ku do hapet pdf
-                                            // mund te marrim pdf dhe ta ruajm ne nje nga keto fushat ate base64, ne js pastaj mund ta konvertojm ne blob
-                                            // dhe ifi i printimit, nese eshte checkboxi te behet ky funx dmth e till, do behjet ne te gjitha ato m sipper,thnx, asgje naten diten, ika
-                                            if (cbPrinto.Checked)
-                                            {
-                                                var fatura = clsFunksioneFiskalizimi.merrEinvoice(nderm, EIC[0], DateTime.UtcNow);
-                                                var base64 = clsFunksioneFiskalizimi.InvokeService(fatura, "Pdf", true);
-                                                string b64string = base64[0];
-                                                blob.Value = JsonConvert.SerializeObject(new { b64 = b64string });
-                                            }
-
-
-                                        }
-                                        clsKokaShitje.shtoKodinNivfTeShitja(kokeShitje.IdShitjeKoka, kokeShitje.NIVF, nderm.IdNdermarrje, EIC[0], txtIIC.Text);
-                                    }
-                                }
-
-
-                            }
-
-                        }
+                        FiskalizoDokumentin(kokeShitje.IdShitjeKoka, nderm, statusDokumenti, veprimi, idPerdoruesi);
                         string objektiShtije = "";
                         if (isShitje)
                             objektiShtije = "Shitje";
@@ -3312,12 +2990,6 @@ namespace PlatinumWeb
                 colKlienteFurnitoreVartes = JsonConvert.DeserializeObject<colKlienteFurnitore>(hfState.Get("colKlienteFurnitoreVartes").ToString());
             }
 
-            if (nderm.Fiskalizimi && statusDokumenti == 1 && veprimi == "shitje" && (shtimModifikim == "shtim" || shtimModifikim == "konvertim" || hfState.Get("idstatusdok").ToString() == "0") && cmbNiveli.SelectedItem.GetFieldValue("Kodi").ToString() == "FSH")
-
-            {
-                string kodSoftueri = WebConfigurationManager.AppSettings["kodSoftueri"];
-
-            }
             if (btnKushtPagese.Text != string.Empty)
                 kushtepagese = int.Parse(btnKushtPagese.Value.ToString());
             DateTime dttransporti = DateTime.Today;
@@ -3355,100 +3027,7 @@ namespace PlatinumWeb
             hfNrAutoShitje = (ASPxHiddenField)NrAuto.ShtoNeRegjistrime(hfNrAutoShitje, hfNrAuto, "txtNrDokMagazine", "NrDokMagazine");
 
 
-            if (nderm.Fiskalizimi && cbFiskalizo.Checked && statusDokumenti == 1 && (veprimi == "shitje" || veprimi == "blerje") && (shtimModifikim == "shtim" || shtimModifikim == "klonim" || shtimModifikim == "konvertim" || hfState.Get("idstatusdok").ToString() == "0" || shtimModifikim == "kthim") && (cmbNiveli.SelectedItem.GetFieldValue("Kodi").ToString() == "FSH" || cmbNiveli.SelectedItem.GetFieldValue("Kodi").ToString() == "FB") || (shtimModifikim == "modifikim" && txtEIC.Text == "" && cbEinvoice.Checked))
-            {
-                if (veprimi == "blerje" && cmbTipiIVetefaturimit.Text == "")
-                    throw new Exception("Plotesoni fushen Tipi i vetefaturimit!");
-                string kodSoftueri = WebConfigurationManager.AppSettings["kodSoftueri"];
-                if ((cbEinvoice.Checked && shtimModifikim == "modifikim" && txtNIVF.Text != "") || (cbFiskalizo.Checked && shtimModifikim == "modifikim" && txtIIC.Text != ""))
-                    txtIIC.Text = txtIIC.Text;
-                else
-                {
-                    if (txtIIC.Text == "")
-                    {
-                        var txtIICS = clsFunksione.GjeneroIIC(new clsNdermarrje(idNdermarrje), txtNumer.Text, txtTotal1.Text, "ur271so291", kodSoftueri);
-                        if (txtIICS == "Ju lutem ngarkoni filen e passwordit!")
-                        {
-                            throw new Exception("Ju lutem ngarkoni filen e passwordit!");
-                        }
-                        else if (txtIICS == "Ju lutem ngarkoni certifikaten e sigurise!")
-                        {
-                            throw new Exception("Ju lutem ngarkoni certifikaten e sigurise!");
-
-                        }
-                    }
-                }
-                clsKlientFurnitor kF = new clsKlientFurnitor();
-                kF.mbushKlientFurnitorSipasKodit(kodklienti, nderm.IdNdermarrje);
-                if (kF.TipiId != "NUIS" && cbEinvoice.Checked && cbFiskalizo.Checked)
-                    throw new Exception("Nuk mund te beni fature einvoice me klient qe nuk ka tip id NUIS!");
-                var arka = new clsBanka();
-                if (btneArka.Text == "" && kF.EmriBanka == 1 && txtNIVF.Text == "")
-                    throw new Exception("Arka e zgjedhur nuk ka kodin TCR!");
-                if (btneArka.Text == "")
-                    arka = new clsBanka(kF.EmriBanka);
-                else
-                    arka.mbushBankeSipasKodit(btneArka.Text, idNdermarrje);
-                if (arka.KodiTCR == "" || arka.KodiTCR == null && txtNIVF.Text == "")
-                {
-                    throw new Exception("Arka e zgjedhur nuk ka kodin TCR!");
-                }
-                if (cmbMenyrePagese.Text == "Pagese Automatike" || cmbMenyrePagese.Text == "Arke")
-                {
-                    if (clsKontrollePerFiskalizimin.ktheNeseKlientiEshteAzhornuarPerFiskalizimV6())
-                    {
-                        DateTime ditaSot = dtfature;
-                        var gjendjeArkeDitore = clsGjendjeArkeDitore.merrGjendjeDitoreSipasIdArkeDheDitesSot(arka.IdBanka, ditaSot);
-                        if (!gjendjeArkeDitore)
-                        {
-                            throw new Exception("Regjistroni me pare balancen ditore te arkes!");
-                        }
-                    }
-
-                }
-                DataTable error = new DataTable();
-                error.Columns.Add("Kodi");
-                error.Columns.Add("Gabimi");
-                error.Columns.Add("Rreshti");
-                if (cmbDegeAdministrative.Text == "" && cbFiskalizo.Checked && txtNIVF.Text == "")
-                {
-                    error.Rows.Add("Dega administrative", "Plotesoni degen administrative!");
-                }
-                string[] kodiDegaAdministrative = cmbDegeAdministrative.Text.Split(' ');
-                if (new clsDegeAdministrative(kodiDegaAdministrative[0], idNdermarrje).KodNjesieBiznesi == "" && txtNIVF.Text == "")
-                {
-                    error.Rows.Add("Dega administrative", "Plotesoni Kodin e njesise se biznesit te dega administrative!");
-                }
-                if (kF.TipiId != "" || kF.AutoNgarkese == true && txtNIVF.Text == "")
-                {
-                    if (kF.NiptiKF == "")
-                        error.Rows.Add("Nipt klienti", "Vendosni Nipt-in e klientit per fiskalizimin!");
-                    if (kF.OColAdresat[0].Adresa == "")
-                        error.Rows.Add("Adresa klienti", "Vendosni adresen e klientit per fiskalizimin!");
-                }
-                if (kF.ShtetiKF == "" && cbEinvoice.Checked && txtNIVF.Text == "")
-                    error.Rows.Add("Shteti klienti", "Vendosni shtetin e klientit per fiskalizimin!");
-                if (nderm.NdermarrjeNipt == "" && txtNIVF.Text == "")
-                    error.Rows.Add("Nipt ndermarrje", "Vendosni Nipt-in e ndermarrjes per fiskalizimin!");
-                if (txtNumer.Text.StartsWith("0") && txtNIVF.Text == "")
-                    error.Rows.Add("Numer fature", "Numri i fatures nuk mund te filloj me 0!");
-                if (cmbOperatori.Text == "" && txtNIVF.Text == "")
-                    error.Rows.Add("Operatori", "Operatori duhet zgjedhur per fiskalizimin!!");
-                if (txtNumer.Text.Any(Char.IsLetter) && txtNIVF.Text == "")
-                    error.Rows.Add("Numer fature", "Numri i fatures nuk duhet te permbaje shkronja per fiskalizimin!");
-                DbCore.clsMesazh mesazherror = new DbCore.clsMesazh();
-                clsKokaErrorImporti kokaErr = new clsKokaErrorImporti();
-                if (error.Rows.Count > 0)
-                {
-                    kokaErr = new clsKokaErrorImporti(0, "Nga Fiskalizimi ", 1, nderm.IdNdermarrje, nderm.IdPerdoruesi);
-                    kokaErr.ColTrupi.mbushErrorImportiNgaProgrami(error);
-                    mesazherror = kokaErr.ruajErrorImporti();
-                    DbCore.mySessionObjects.ruajTabeleGabimeshImporti(Session, error);
-                    Container1.Attributes["src"] = "RaportiShpejte.aspx?Sesioni=false&emriReal=gabimeImporti&printo=false&db=jo";
-                    throw new Exception("Ju lutem plotesoni fushat e kerkuara ne listen e gabimeve!");
-                }
-
-            }
+            KontrolloPerFiskalizim(nderm, statusDokumenti, veprimi, data_DateEdit.Date, kodklienti);
             double perqindjeZbritje;
             double.TryParse(txtPerqindje.Text, out perqindjeZbritje);
             double kursi;
@@ -4080,7 +3659,7 @@ namespace PlatinumWeb
                     clsKoka = new clsKokaShitje();
                     clsKoka.mbushKokaShitjeSipasIDPaTrup(id);
                     clsKoka.IdPerdoruesi = idPerdoruesi;
-                    if (txtNIVF.Text != "" && txtNIVF.ReadOnly == true && clsKoka.IdStatusDok == 0)
+                    if (!string.IsNullOrWhiteSpace(clsKoka.NIVF) && clsKoka.IdStatusDok == 0)
                     {
                         clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Nuk mund te fshini nje fature te fiskalizuar!", pnlMesazhi);
                         return;
@@ -4094,7 +3673,12 @@ namespace PlatinumWeb
                         return;
                     }
 
-                    clsKoka.fshi(idPerdoruesi, veprimi == "shitje" ? true : false);
+                    clsMesazh fshirja = clsKoka.fshi(idPerdoruesi, veprimi == "shitje");
+                    if (!fshirja.Status)
+                    {
+                        clsMenuInfo.ShtoMesazhGabimi(MenuInfo, fshirja.PershkrimMesazhi, pnlMesazhi);
+                        return;
+                    }
                     Response.Redirect("RegjistrimDokumentash.aspx?shitje_blerje=" + veprimi);
                     break;
                 case "Pezullo":
@@ -4761,121 +4345,75 @@ namespace PlatinumWeb
             });
         }
 
-        private string[] DergoEinvoice(clsKokaShitje kokeShitje, clsKlientFurnitor kf, clsNdermarrje nderm, string iicSignature, string nivfFature, DataRow operatori, string viti)
+        /// <summary>Fiskalizohet dokumenti qe po ruhet? (faturat e shitjes dhe autofaturat, jo draft, pa NIVF).</summary>
+        private bool DoFiskalizuar(clsNdermarrje nderm, int statusDokumenti, string veprimi)
         {
-
-            string[] EIC = new string[1];
-
-            var trupShitje = kokeShitje.merrTrupShitje();
-            string kodTVSH = "";
-            string arsyeKodTvsh = "";
-            if (kokeShitje.Dogana)
-            {
-                kodTVSH = "G";
-                arsyeKodTvsh = "vatex-eu-g";
-            }
-            else if (kokeShitje.Tvsh == 0 && !kf.AutoNgarkese && !kf.ShitjePaTvsh)
-            {
-                kodTVSH = "Z";
-                arsyeKodTvsh = "vatex-eu-z";
-            }
-            else if (kf.AutoNgarkese)
-            {
-                kodTVSH = "AE";
-                arsyeKodTvsh = "vatex-eu-ae";
-            }
-            else if (kf.ShitjePaTvsh)
-            {
-                kodTVSH = "O";
-                arsyeKodTvsh = "vatex-eu-o";
-            }
-            else if (!kf.AutoNgarkese && !kf.ShitjePaTvsh && kokeShitje.Tvsh != 0)
-            {
-                kodTVSH = "S";
-                arsyeKodTvsh = "vatex-eu-s";
-            }
-            clsMonedha monedhaKlientit = new clsMonedha(kf.idMonedha);
-            string kodMonedha = "";
-            string kodShtetiNdermarrje = "";
-            string kodShtetiKlienti = kf.ShtetiKF;
-            if (monedhaKlientit.KodiMonedha == "LEK")
-                kodMonedha = "ALL";
-            else
-                kodMonedha = monedhaKlientit.KodiMonedha;
-            if (nderm.NdermarrjeVendi == "ALB")
-                kodShtetiNdermarrje = "AL";
-            if (kf.ShtetiKF == "ALB")
-                kodShtetiKlienti = "AL";
-            var degeAdministrative = clsDegeAdministrative.ktheDegeAdministrativeSipasiD(kokeShitje.IdDegeAdministrative);
-            string kodiProcesi = cmbProcesi.Text;
-            string[] procesiString = kodiProcesi.Split(' ');
-            string kodiTipiEinvoice = cmbeInvoiceType.Text;
-            string[] tipiEinvoiceString = kodiTipiEinvoice.Split(' ');
-            string kodProcesi = procesiString[0];
-            string kodTipiEinvoice = tipiEinvoiceString[0];
-
-
-            clsQyteti qytetKlienti = new clsQyteti(kf.EmriQytetitKF, nderm.IdNdermarrje);
-            clsQyteti qytetiNdermarrje = new clsQyteti(nderm.NdermarrjeQytetiPershkrimi, nderm.IdNdermarrje);
-            var zbritjeTotale = Double.Parse(String.Format("{0:0.00}", txtTotaliPaTVSH1.Text));
-            clsKokaShitje kokeShitjeje = new clsKokaShitje(kokeShitje.IdShitjeKoka);
-            string kodSoftueri = WebConfigurationManager.AppSettings["kodSoftueri"];
-            string adresKlienti = txtAdresaFaturimit.Text;
-            double kursi = kokeShitje.Kursi;
-            DateTimeOffset dtKrijimiPajisjeOffset = new DateTimeOffset(kokeShitje.DtKrijimiPajisje);
-            string[] fatureUbl = new string[2];
-            if (kokeShitje.DtDok.ToString().Split(' ')[0] == DateTime.Now.ToString("dd/MM/yyyy") && Request.QueryString["shtim_modifikim"] != "modifikim")
-                fatureUbl = clsFunksioneFiskalizimi.gjeneroFatureUBL(nderm, kokeShitje.NrDok, viti, kokeShitje.DtDok.ToString(), kokeShitje.DtMaturimi.ToString(), txtIIC.Text, iicSignature, nivfFature, Convert.ToDateTime(kokeShitjeje.DtDok.ToString().Split(' ')[0] + ' ' + dtKrijimiPajisjeOffset.UtcDateTime.ToString().Split(' ')[1]), operatori.ItemArray[0].ToString(), degeAdministrative["KODNJESIEBIZNES"].ToString(), kodSoftueri, kodMonedha, nderm.NdermarrjeNipt, nderm.NdermarrjePershkrimi, nderm.NdermarrjeVendi, qytetiNdermarrje.KodiQyteti, "AL", nderm.NdermarrjeNipt, kokeShitje.Totali, Decimal.Parse(kokeShitje.Totali.ToString()), (kokeShitje.Totali - kokeShitje.Tvsh).ToString(), 20.00, "", "", 1, kf.EmertimiKF, kf.NiptiKF, adresKlienti, qytetKlienti.KodiQyteti, kodShtetiKlienti, "CASH", txtVlefte.Text, kokeShitje.Totali, 100.00, kodTVSH, arsyeKodTvsh, zbritjeTotale, kokeShitje.PerqindjeZbritje, trupShitje, 0.00, 0.00, kodTipiEinvoice, kodProcesi, kursi, kokeShitje.DtFillimi.ToString(), kokeShitje.DtMbarimi.ToString(), kokeShitje.DtDok.ToString(), IdPerdoruesi, IdNdermarrja, Request.QueryString["scopeId"].ToString(), kf, kokeShitje.Pershkrimi, kokeShitje.Shenime2);
-            else
-                fatureUbl = clsFunksioneFiskalizimi.gjeneroFatureUBL(nderm, kokeShitje.NrDok, viti, kokeShitje.DtDok.ToString(), kokeShitje.DtMaturimi.ToString(), txtIIC.Text, iicSignature, nivfFature, Convert.ToDateTime(kokeShitjeje.DtDok.ToString().Split(' ')[0] + ' ' + dtKrijimiPajisjeOffset.UtcDateTime.ToString().Split(' ')[1]), operatori.ItemArray[0].ToString(), degeAdministrative["KODNJESIEBIZNES"].ToString(), kodSoftueri, kodMonedha, nderm.NdermarrjeNipt, nderm.NdermarrjePershkrimi, nderm.NdermarrjeVendi, qytetiNdermarrje.KodiQyteti, "AL", nderm.NdermarrjeNipt, kokeShitje.Totali, Decimal.Parse(kokeShitje.Totali.ToString()), (kokeShitje.Totali - kokeShitje.Tvsh).ToString(), 20.00, "", "", 1, kf.EmertimiKF, kf.NiptiKF, adresKlienti, qytetKlienti.KodiQyteti, kodShtetiKlienti, "CASH", txtVlefte.Text, kokeShitje.Totali, 100.00, kodTVSH, arsyeKodTvsh, zbritjeTotale, kokeShitje.PerqindjeZbritje, trupShitje, 0.00, 0.00, kodTipiEinvoice, kodProcesi, kursi, kokeShitje.DtFillimi.ToString(), kokeShitje.DtMbarimi.ToString(), kokeShitje.DtDok.ToString(), IdPerdoruesi, IdNdermarrja, Request.QueryString["scopeId"].ToString(), kf, kokeShitje.Pershkrimi, kokeShitje.Shenime2);
-            var timeZone = TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time");
-            var dtKrijimiOffset = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
-            var mesazhEInvoice = clsFunksioneFiskalizimi.gjeneroMesazhEInvoice(nderm, fatureUbl[0], dtKrijimiOffset);
-            if (WebConfigurationManager.AppSettings["urlEinvoice"] == "https://einvoice.tatime.gov.al/EinvoiceService-v1/EinvoiceService.wsdl")
-                EIC = clsFunksioneFiskalizimi.InvokeService(mesazhEInvoice, "EIC", true);
-            else
-                EIC = clsFunksioneFiskalizimi.InvokeService(mesazhEInvoice, "ns2:EIC", true);
-            EIC[3] = fatureUbl[1];
-            return EIC;
-
-
+            return nderm.Fiskalizimi && cbFiskalizo.Checked && statusDokumenti == 1 && string.IsNullOrWhiteSpace(txtNIVF.Text)
+                && Convert.ToString(cmbNiveli.SelectedItem?.GetFieldValue("Kodi")) == (veprimi == "shitje" ? "FSH" : "FB");
         }
-        protected void UcDocumentEinvoice_FileUploadComplete(object sender, FileUploadCompleteEventArgs e)
+
+        /// <summary>Kontrollet qe e ndalin ruajtjen; te dhenat e tjera i kontrollon FiskalizimiEasyPos pas ruajtjes.</summary>
+        private void KontrolloPerFiskalizim(clsNdermarrje nderm, int statusDokumenti, string veprimi, DateTime dataFatures, string kodKlienti)
         {
-            var connString = MyConnectionsManager.GetSelectedConNameServer();
-            string uploadDirectory = "~/DocumentEinvoice/";
+            if (!DoFiskalizuar(nderm, statusDokumenti, veprimi))
+                return;
+            if (dataFatures.Date != FiskalizimiEasyPos.Sot())
+                throw new Exception("easyPOS fiskalizon vetëm fatura me datën e sotme. Ndryshoni datën ose hiqni zgjedhjen \"Fiskalizo\".");
+            if (veprimi == "blerje" && cmbTipiIVetefaturimit.Text == "")
+                throw new Exception("Plotësoni fushën Tipi i vetëfaturimit!");
+            if (cmbDegeAdministrative.Text == "")
+                throw new Exception("Plotësoni degën administrative!");
+            var dega = new clsDegeAdministrative(cmbDegeAdministrative.Text.Split(' ')[0], nderm.IdNdermarrje);
+            if (!FiskalizimiEasyPos.KaToken(dega.IdDegeAdministrative))
+                throw new Exception("Dega administrative nuk ka token të easyPOS. Vendoseni te Administrimi > Fiskalizimi (easyPOS).");
 
-            if (!Directory.Exists(MapPath(uploadDirectory)))
+            var klienti = new clsKlientFurnitor();
+            klienti.mbushKlientFurnitorSipasKodit(kodKlienti, nderm.IdNdermarrje);
+            if (cbEinvoice.Checked && !string.IsNullOrWhiteSpace(klienti.TipiId) && klienti.TipiId != "NUIS")
+                throw new Exception("Nuk mund të bëni faturë elektronike me klient që nuk ka tip ID NUIS!");
+            if (cmbMenyrePagese.Text == "Pagese Automatike" || cmbMenyrePagese.Text == "Arke")
             {
-                Directory.CreateDirectory(MapPath(uploadDirectory));
-            }
-
-            uploadDirectory += $"{connString}/{IdNdermarrja}/{Request.QueryString["scopeID"]}/";
-
-            if (!Directory.Exists(MapPath(uploadDirectory)))
-            {
-                Directory.CreateDirectory(MapPath(uploadDirectory));
-            }
-
-            int i;
-            for (i = 0; i < UcDocumentEinvoice.UploadedFiles.Length; i++)
-            {
-                string filename = System.IO.Path.GetFileName(UcDocumentEinvoice.UploadedFiles[i].FileName);
-                if (!File.Exists(uploadDirectory + filename))
+                clsBanka arka;
+                if (btneArka.Text == "")
+                    arka = new clsBanka(klienti.EmriBanka);
+                else
                 {
-                    UcDocumentEinvoice.SaveAs(MapPath(uploadDirectory) + filename);
+                    arka = new clsBanka();
+                    arka.mbushBankeSipasKodit(btneArka.Text, nderm.IdNdermarrje);
+                }
+                if (arka.IdBanka > 0 && !arka.LlojArkaBanka && !clsGjendjeArkeDitore.merrGjendjeDitoreSipasIdArkeDheDitesSot(arka.IdBanka, dataFatures))
+                    throw new Exception("Regjistroni më parë balancën ditore të arkës!");
+            }
+        }
 
+        /// <summary>
+        /// Dergon te easyPOS dokumentin e sapo ruajtur. Kur nuk kryhet, dokumenti mbetet i ruajtur: ose riprovohet vete (easyPOS nuk
+        /// u pergjigj), ose korrigjohet dhe fiskalizohet perseri.
+        /// </summary>
+        private void FiskalizoDokumentin(int idShitjeKoka, clsNdermarrje nderm, int statusDokumenti, string veprimi, int idPerdoruesi)
+        {
+            if (!DoFiskalizuar(nderm, statusDokumenti, veprimi))
+                return;
+            RezultatiFiskal rezultati = FiskalizimiEasyPos.Fiskalizo(idShitjeKoka, idPerdoruesi, cbEinvoice.Checked);
+            if (rezultati.Sukses)
+                clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, rezultati.Mesazhi, pnlMesazhi);
+            else if (rezultati.Statusi == StatusiFiskal.NePritje)
+                clsMenuInfo.ShtoMesazhInformues(MenuInfo, rezultati.Mesazhi, pnlMesazhi);
+            else
+                clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Dokumenti u ruajt, por nuk u fiskalizua: " + rezultati.Mesazhi, pnlMesazhi);
+
+            if (cbPrinto.Checked && !string.IsNullOrEmpty(rezultati.Eic))
+            {
+                try
+                {
+                    blob.Value = JsonConvert.SerializeObject(new { b64 = Convert.ToBase64String(FiskalizimiEasyPos.Pdf(idShitjeKoka)) });
+                }
+                catch (Exception ex)
+                {
+                    ImbLogger.Error(ex);
+                    clsMenuInfo.ShtoMesazhInformues(MenuInfo, "Fatura u fiskalizua, por PDF-ja nuk u mor: " + ex.Message, pnlMesazhi);
                 }
             }
-
-        }
-        protected void upload_Clilck(object sender, EventArgs e)
-        {
-            DbCore.DbAdmin.clsNdermarrje ndermarrje = new DbCore.DbAdmin.clsNdermarrje(DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
-            var path = DbCore.mySessionObjects.merrPathNgaSesioni(Session) == null ? ndermarrje.Pathname : DbCore.mySessionObjects.merrPathNgaSesioni(Session);
-
-            if (path == null)
-                return;
         }
     }
 }

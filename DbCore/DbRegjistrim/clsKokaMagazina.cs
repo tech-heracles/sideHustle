@@ -3868,16 +3868,6 @@ namespace DbCore.DbRegjistrim
             totali = Math.Round(totali, 10);
             return Math.Round(totali, 10);
         }
-        public bool shtoNivfshTeMagazina(int idNdermarrje, int idDokumenti, string nivfsh)
-        {
-            using (clsDatabaseRegjistrim db = new clsDatabaseRegjistrim())
-                return db.shtoNivfshTeMagazina(idNdermarrje, idDokumenti, nivfsh);
-        }
-        public bool shtoWTNICTeMagazina(int idNdermarrje, int idDokumenti, string wtnic)
-        {
-            using (clsDatabaseRegjistrim db = new clsDatabaseRegjistrim())
-                return db.shtoWTNICTeMagazina(idNdermarrje, idDokumenti, wtnic);
-        }
 
 
         public double ktheTotalinArtikullitDetajim(colTrupiMagazina trupi, int idArtikulli, int iddetajim, int idMagazina)

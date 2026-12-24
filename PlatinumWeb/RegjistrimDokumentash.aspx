@@ -26,7 +26,6 @@
 <%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="cc1" %>
 
 <%@ Register Src="~/ucPopUpKlonimi.ascx" TagPrefix="ucPopUpKlonimi" TagName="ucPopUpKlonimi" %>
-<%@ Register Src="~/ucPopUpEinvoice.ascx" TagPrefix="ucPopUpEinvoice" TagName="ucPopUpEinvoice" %>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head id="Head1" runat="server">
@@ -139,7 +138,6 @@
                     </ContentCollection>
                 </dx:ASPxPopupControl>
                 <ucPopUpKlonimi:ucPopUpKlonimi runat="server" ID="ucPopUpKlonimi"/>
-                <ucPopUpEinvoice:ucPopUpEinvoice runat="server" ID="ucPopUpEinvoice"/>
             </ContentTemplate>
         </asp:UpdatePanel>
         <table class="renditKontrolle">

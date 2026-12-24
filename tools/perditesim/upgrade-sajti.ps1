@@ -8,8 +8,8 @@
 # Hapat (docs/go-live.md seksioni 5):
 #   1. gjen sajtin IIS (ai qe ka dosje AlphaWeb* ose Avec*), ndalon sajtin dhe app pool-in
 #   2. dosja e vjeter riemertohet <dosja>-old-<data> (= backup-i dhe rruga e kthimit); Avec\ i paketes kopjohet ne C:\Sites\Avec
-#   3. avecLicense.config + machineKey.config merren nga sajti i vjeter; adresat/kodet e fiskalizimit qe sajti i vjeter
-#      kishte ne Web.config (prodhim) kalojne ne avecLicense.config; connectionStrings.config NUK kopjohet (lidhja vjen nga licenca)
+#   3. avecLicense.config + machineKey.config merren nga sajti i vjeter
+#      (webhookAuthToken nga Web.config i vjeter kalon ne avecLicense.config); connectionStrings.config NUK kopjohet (lidhja vjen nga licenca)
 #   4. dosjet e klientit (Arkiva, CUSTOMREPORTS, Import, log, App_Data, UploadFiles, eksportet) kopjohen ne sajtin e ri
 #   5. IIS: sajti/pool-i riemertohen Avec / AvecPool (pervec -PaRiemertim), rruga e re, 64-bit, .NET 4, te drejtat e dosjes,
 #      keep-warm (idle 0, AlwaysRunning, recycle 03:00); fshihen kopjet e kompiluara te vjetra (Temporary ASP.NET Files)
@@ -83,21 +83,19 @@ if (Test-Path $webVjeter) {
     [xml] $wr = Get-Content (Join-Path $DosjaRe 'Web.config') -Raw
     $vVjeter = @{}; $wv.configuration.appSettings.add | Where-Object { $_.key } | ForEach-Object { $vVjeter[$_.key] = $_.value }
     $vRi = @{}; $wr.configuration.appSettings.add | Where-Object { $_.key } | ForEach-Object { $vRi[$_.key] = $_.value }
-    $fiskal = 'urlEinvoice', 'urlFiskalizimi', 'urlFiskalizimiApp', 'kodSoftueri', 'kodMirembajtesi', 'webhookAuthToken'
+    $ruaj = 'webhookAuthToken'
     $shtuar = 0
-    foreach ($k in $fiskal) {
+    foreach ($k in $ruaj) {
         if ($celesatLic -contains $k -or -not $vVjeter.ContainsKey($k) -or [string]::IsNullOrEmpty($vVjeter[$k]) -or $vVjeter[$k] -eq $vRi[$k]) { continue }
         $e = $lic.CreateElement('add'); $e.SetAttribute('key', $k); $e.SetAttribute('value', $vVjeter[$k])
         [void] $lic.appSettings.AppendChild($e); $shtuar++
-        Info "fiskalizimi: $k nga Web.config i vjeter -> avecLicense.config"
+        Info "$k nga Web.config i vjeter -> avecLicense.config"
     }
     if ($shtuar) { $lic.Save($licPath) }
     foreach ($k in $vVjeter.Keys) {
-        if ($fiskal -contains $k -or $celesatLic -contains $k) { continue }
+        if ($ruaj -contains $k -or $celesatLic -contains $k) { continue }
         if ($vRi.ContainsKey($k) -and $vRi[$k] -ne $vVjeter[$k]) { Info "KUJDES appSettings '$k' ndryshon nga Web.config i vjeter (kontrolloje me dore)" }
     }
-    $urlF = ([xml](Get-Content $licPath -Raw)).appSettings.add | Where-Object { $_.key -eq 'urlFiskalizimi' }
-    if (-not $urlF -and $vRi['urlFiskalizimi'] -match 'test') { Info 'KUJDES: fiskalizimi mbetet ne mjedisin TEST (asnje adrese prodhimi ne sajtin e vjeter / avecLicense.config)' }
 }
 if (Test-Path (Join-Path $backup 'connectionStrings.config')) { Info 'connectionStrings.config i vjeter mbetet ne dosjen e vjeter (versioni i ri merr lidhjen nga licenca)' }
 

@@ -43,10 +43,7 @@ namespace AvecReports.RaportetDs.RAP_SHITJE.Fatura
             xrTableCell6.Text = rm.GetString("labelVleftameTVSH", ci);
 
 
-            if (WebConfigurationManager.AppSettings["urlFiskalizimi"].Contains("test"))
-                kontrollLinku.DisplayName = "true";
-            else
-                kontrollLinku.DisplayName = "false";
+            kontrollLinku.DisplayName = "true"; // skripti nuk e prek linkun: vjen gati nga FiskalizimiEasyPos.VendosLinkun
         }
     }
 }

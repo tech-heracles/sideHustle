@@ -769,8 +769,6 @@
     <Content Include="B_Shto_RegjistrimDokumentBuxheti.aspx" />
     <Content Include="B_Shto_RegjistrimRialokimBuxheti.aspx" />
     <Content Include="B_Shto_RegjistrimBuxheti.aspx" />
-    <Content Include="DynamicData\FieldTemplates\ucPopUpEinvoice.ascx" />
-    <Content Include="DynamicData\FieldTemplates\ucPopUpEinvoice_Edit.ascx" />
     <Content Include="GjendjeArkeDitore.aspx" />
     <Content Include="images\FaqjaPare\AVEC-png.png" />
     <Content Include="images\FaqjaPare\GIFWEB_BLUE_1.svg">
@@ -780,7 +778,6 @@
     <Content Include="js\aspx.js\KonfigurimeEmail.aspx-IMB.2.1.js" />
     <Content Include="js\aspx.js\Webhooks.aspx-IMB.6.5.js" />
     <Content Include="js\components\Popup.js" />
-    <Content Include="js\ucPopUpEinvoice.js" />
     <Content Include="Content\all.css" />
     <Content Include="Content\dx.common.css" />
     <Content Include="Content\dx.dark.compact.css" />
@@ -1129,7 +1126,6 @@
     <Content Include="RecetaOptike.aspx" />
     <Content Include="Shto_RecetaOptike.aspx" />
     <Content Include="ThankYou.html" />
-    <Content Include="ucPopUpEinvoice.ascx" />
     <Content Include="ucPopUpKlonimi.ascx" />
     <Content Include="ucPopupValidimMarreveshje.ascx" />
     <Content Include="ucMenuAndMsgFrame.ascx" />
@@ -1142,6 +1138,7 @@
     <Content Include="webfonts\fa-regular-400.svg" />
     <Content Include="webfonts\fa-solid-900.svg" />
     <Content Include="IntegrimiAvecManager.aspx" />
+    <Content Include="Fiskalizimi.aspx" />
     <Content Include="ShitjetPos.aspx" />
     <Content Include="AvecManager.aspx" />
     <Content Include="AvecPos.html" />
@@ -5544,13 +5541,6 @@
     <Compile Include="TimeoutControl.ascx.designer.cs">
       <DependentUpon>TimeoutControl.ascx</DependentUpon>
     </Compile>
-    <Compile Include="ucPopUpEinvoice.ascx.cs">
-      <DependentUpon>ucPopUpEinvoice.ascx</DependentUpon>
-      <SubType>ASPXCodeBehind</SubType>
-    </Compile>
-    <Compile Include="ucPopUpEinvoice.ascx.designer.cs">
-      <DependentUpon>ucPopUpEinvoice.ascx</DependentUpon>
-    </Compile>
     <Compile Include="ucPopUpKlonimi.ascx.cs">
       <DependentUpon>ucPopUpKlonimi.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -5627,6 +5617,13 @@
     </Compile>
     <Compile Include="IntegrimiAvecManager.aspx.designer.cs">
       <DependentUpon>IntegrimiAvecManager.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Fiskalizimi.aspx.cs">
+      <DependentUpon>Fiskalizimi.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Fiskalizimi.aspx.designer.cs">
+      <DependentUpon>Fiskalizimi.aspx</DependentUpon>
     </Compile>
     <Compile Include="ShitjetPos.aspx.cs">
       <DependentUpon>ShitjetPos.aspx</DependentUpon>

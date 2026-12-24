@@ -12,7 +12,6 @@ using CacheLayer;
 using DbCore;
 using DbCore.DbAdmin;
 using DbCore.DbShare;
-using DbCore.IMBUtils.Fiskalizimi.API;
 using DbCore.IMBUtils.Fiskalizimi.Controls;
 using DbCore.IMBUtils.Security;
 using DevExpress.Web;
@@ -131,10 +130,6 @@ namespace PlatinumWeb
 				{
 					enableMenuTeDrejta(idPerdoruesi, rm, ci);
 				}
-				string exCertificateDate = clsFunksioneFiskalizimi.kontrolloNeseCertifikataKaSkaduar(idNdermarrje);
-				if (exCertificateDate != "")
-					hfState.Set("SkadimCertifikate", exCertificateDate);
-				else hfState.Set("SkadimCertifikate", "");
 				EmrateLabelave(ci);
 				var komponente = !String.IsNullOrEmpty(Request.QueryString["ambienti"]) ? buildQueryStringNgaAmbienti(Request.QueryString) : string.Empty;
 				if (komponente == string.Empty)
@@ -619,6 +614,7 @@ namespace PlatinumWeb
 			var rm = new ResourceManager("Resources.Strings", System.Reflection.Assembly.Load("App_GlobalResources"));
 
 			Menu("administrimi", "Webhooks.aspx").Visible = true;
+			Menu("administrimi", "Fiskalizimi.aspx").Visible = true;
 			// AVEC OPERATIONS: sinkronizimi (faqja tregon vete nese ndermarrja sinkronizohet) dhe faqet e POS-it
 			Menu("integrime").Visible = true;
 			foreach (DevExpress.Web.MenuItem faqe in Menu("integrime").Items)

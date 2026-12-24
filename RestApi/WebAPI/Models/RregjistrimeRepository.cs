@@ -26,7 +26,6 @@ using DbCore.IMBUtils;
 using DbCore.IMBUtils.Cache;
 using DbCore.IMBUtils.DataBase;
 using DbCore.IMBUtils.Extensions;
-using DbCore.IMBUtils.Fiskalizimi.API;
 using DbCore.IMBUtils.Fiskalizimi.Controls;
 using DbCore.IMBUtils.Logging;
 using DbCore.IMBUtils.Messages;
@@ -5025,7 +5024,6 @@ namespace RestApi.WebAPI.Models
         }
         public static Object ktheVleratEShitjesPerFiskalizimin(int idKokaShitje)
         {
-            string lnkFiskalizimi = WebConfigurationManager.AppSettings["urlFiskalizimiApp"];
             clsKokaShitje kokaShitje = new clsKokaShitje(idKokaShitje);
             clsNdermarrje ndermarrje = new clsNdermarrje(kokaShitje.IdNdermarrje);
             DateTimeOffset dtKrijimiPajisjeOffset = new DateTimeOffset(kokaShitje.DtKrijimiPajisje);
@@ -5037,7 +5035,7 @@ namespace RestApi.WebAPI.Models
 
             DateTimeOffset timezoneIShqiperise = TimeZoneInfo.ConvertTime(sourceDate,
                           TimeZoneInfo.FindSystemTimeZoneById("Central European Standard Time"));
-            return new { iic = kokaShitje.IIC, niptNdermarrje = ndermarrje.NdermarrjeNipt, totali = Decimal.Parse(Math.Round(kokaShitje.TotaliMeZbritjeMeTVSH * kokaShitje.Kursi, 2).ToString()), dtKrijimi = timezoneIShqiperise, linkFiskalizim = lnkFiskalizimi };
+            return new { iic = kokaShitje.IIC, niptNdermarrje = ndermarrje.NdermarrjeNipt, totali = Decimal.Parse(Math.Round(kokaShitje.TotaliMeZbritjeMeTVSH * kokaShitje.Kursi, 2).ToString()), dtKrijimi = timezoneIShqiperise, linku = DbCore.EasyPos.FiskalizimiEasyPos.Linku(kokaShitje.IIC) };
         }
         public static Object janeOferteBlerje(int[] ids, int[] idNivele)
         {
@@ -6287,16 +6285,6 @@ namespace RestApi.WebAPI.Models
                 monedhatkurs = monedhatkurs,
                 KasePerdoruesi = kasePerdoruesi
             };
-        }
-        public static bool NdryshoMesazhEinvoice(string eics, string statusi, int idNdermarrje)
-        {
-            return clsFunksioneFiskalizimi.ndryshoStatusinEinvoice(eics, statusi, idNdermarrje);
-        }
-        public static string[] merrEinvoiceEIC(string eic, clsNdermarrje nderm)
-        {
-            var fatura = clsFunksioneFiskalizimi.merrEinvoice(nderm, eic, DateTime.UtcNow);
-            return clsFunksioneFiskalizimi.InvokeService(fatura, "Pdf", true);
-
         }
         public static Object ktheAplikohetTVSHNeTakseApoJo(string kodTakse, int idNderm, int key)
         {

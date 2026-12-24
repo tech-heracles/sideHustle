@@ -1311,13 +1311,6 @@ namespace DbCore.DbAdmin
                    , this.idPerdoruesi, this.idViti, this.llojNdermarje, this.idLicenca, this.idStatusDok, this.idTakse, this.NdermarrjeLogo, this.nrTvsh, this.prind, this.idPrindi, this.idGrupi, this.limitiShitjes, this.ownShop, this.Logu, this.raportuesi, this.nivelstrukture,this.Fiskalizim,this.Kodbiznesi,this.pathname, meTvsh, clsKontrollePerFiskalizimin.ktheNeseKlientiEshteAzhornuarPerFiskalizim());
 
         }
-        public clsMesazh RuajNdermPath(int IdNdermarrje,string pathname)
-        {
-            clsDatabaseAdmin data = new clsDatabaseAdmin();
-            clsMesazh mesazh;
-            mesazh= data.RuajPath(IdNdermarrje, pathname);
-            return mesazh;
-        }
 
         public clsMesazh modifikoNdermarrje(clsNdermarrje ndermarrje)
         {

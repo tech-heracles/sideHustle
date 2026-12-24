@@ -1099,6 +1099,7 @@ namespace DbCore.Raporte
                         }
                     }
 
+                    DbCore.EasyPos.FiskalizimiEasyPos.VendosLinkun(dataset);
                     report.DataSource = dataset;
                     report.DataAdapter = adapter;
                     report.DataMember = spname;
@@ -1153,6 +1154,7 @@ namespace DbCore.Raporte
                         ShrinkDataSet(dataset);
 
                     dbAdmin.commitTransaksion();
+                    DbCore.EasyPos.FiskalizimiEasyPos.VendosLinkun(dataset);
                     report.DataSource = dataset;
                     report.DataAdapter = adapter;
                     report.DataMember = spname;

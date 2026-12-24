@@ -5481,16 +5481,6 @@ namespace DbCore.DbAdmin
             clsMesazh mesazh = new clsMesazh(true, MessagesResource.Messages["msgModifikimiMeSukses"]);
             return mesazh;
         }
-        internal clsMesazh RuajPath(int idndermarrje, string path)
-        {
-            dbManager.Open();
-            dbManager.CreateParameters(2);
-            dbManager.AddParameters(0, "@IDNDERMARJE", idndermarrje, ParameterDirection.Input);
-            dbManager.AddParameters(1, "@PATHNAME", path, ParameterDirection.Input);
-            dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_NDERMARJE_updPath");
-            clsMesazh mesazh = new clsMesazh(true, MessagesResource.Messages["msgModifikimiMeSukses"]);
-            return mesazh;
-        }
         internal clsMesazh fshiNdermarrje(int idndermarrje)
         {
             dbManager.Open();

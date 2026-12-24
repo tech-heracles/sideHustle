@@ -12,7 +12,6 @@ using RestApi.WebAPI.Models;
 using System.Linq;
 using DbCore.IMBUtils.Logging;
 using DbCore.DbAdmin;
-using DbCore.IMBUtils.Fiskalizimi.API;
 using DbCore.IMBUtils.Fiskalizimi.Controls;
 
 namespace RestApi.WebAPI.Controllers
@@ -759,63 +758,6 @@ namespace RestApi.WebAPI.Controllers
             catch (Exception e)
             {
                 return Request.KthePergjigjeGabim(param, e);
-            }
-        }
-        [HttpPost]
-        public HttpResponseMessage gjeneroKodinTCR(JObject param)
-        {
-            try
-            {
-                var kodi = param["kodi"].Value<string>();
-                var idNderrmarje = param["idNderrmarje"].Value<int>();
-                var kodBiznesi = param["kodBiznesi"].Value<string>();
-                clsNdermarrje nderm = new clsNdermarrje(idNderrmarje);
-                if (clsKontrollePerFiskalizimin.ktheNeseKlientiEshteAzhornuarPerFiskalizim())
-                {
-                    if (nderm.Fiskalizimi)
-                    {
-                        var xml = clsFunksioneFiskalizimi.gjeneroKodinTCR(new clsNdermarrje(idNderrmarje), kodi, kodBiznesi);
-                        if (xml == "Problem certifikate")
-                            return Request.KthePergjigje(xml);
-                        else 
-                            return Request.KthePergjigje(clsFunksioneFiskalizimi.InvokeService(xml, "TCRCode", false));
-                    }
-                    else
-                    {
-                        return Request.KthePergjigje("");
-                    }
-                }
-                else
-                {
-                    return Request.KthePergjigje("");
-                }
-
-            }
-            catch (Exception ex)
-            {
-                return Request.KthePergjigjeGabim(param, ex);
-
-
-            }
-        }
-        [HttpPost]
-        public HttpResponseMessage kontrolloVleratPerGjeneriminETcr(JObject param)
-        {
-            try
-            {
-                var kodi = param["kodi"].Value<string>();
-                var idNderrmarje = param["idNderrmarje"].Value<int>();
-                var kodBiznesi = param["kodBiznesi"].Value<string>();
-                clsNdermarrje nderm = new clsNdermarrje(idNderrmarje);
-
-                return Request.KthePergjigje(clsFunksioneFiskalizimi.kontrolloVleratPerTCR(new clsNdermarrje(idNderrmarje), kodBiznesi));
-
-            }
-            catch (Exception ex)
-            {
-                return Request.KthePergjigjeGabim(param, ex);
-
-
             }
         }
     }

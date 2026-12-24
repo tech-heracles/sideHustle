@@ -8,8 +8,7 @@ using System.Web.UI.WebControls;
 using DbCore;
 using DbCore.DbAdmin;
 using DbCore.DbArkaBanka;
-using DbCore.IMBUtils.Fiskalizimi.API;
-using DbCore.IMBUtils.Fiskalizimi.Controls;
+using DbCore.EasyPos;
 using DbCore.IMBUtils.Logging;
 using DbCore.IMBUtils.Messages;
 using DbCore.IMBUtils.Types;
@@ -86,6 +85,19 @@ namespace PlatinumWeb
 				ruajGjendjeDitore();
 			}
 		}
+		/// <summary>Balanca e hapjes se arkes te easyPOS (vetem arkat ne leke te degeve me token).</summary>
+		private void DergoBalancen(clsGjendjeArkeDitore gjendja)
+		{
+			var arka = new clsBanka(gjendja.Arka);
+			if (arka.IdDegeAdministrative > 0 && !FiskalizimiEasyPos.KaToken(arka.IdDegeAdministrative))
+				return;
+			RezultatiFiskal r = FiskalizimiEasyPos.FiskalizoArken(FiskalizimiEasyPos.Balance, gjendja.IdGjendjeDitore, arka, Convert.ToDecimal(gjendja.Vlera), gjendja.Data, null, gjendja.IdNdermarrje, gjendja.IdPerdoruesi);
+			if (r.Sukses)
+				clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, "Balanca u dërgua te easyPOS.", pnlMesazhi);
+			else
+				clsMenuInfo.ShtoMesazhInformues(MenuInfo, "Balanca te easyPOS: " + r.Mesazhi, pnlMesazhi);
+		}
+
 		private void ruajGjendjeDitore()
 		{
 			if (!Page.IsValid)
@@ -104,32 +116,17 @@ namespace PlatinumWeb
 				if (hfShtimModifikim.Value == "shtim")
 				{
 
-					string kodi = cmbArka.Text.Substring(0, cmbArka.Text.IndexOf(" "));
-					var arka = new clsBanka();
-					arka.mbushBankeSipasKodit(kodi, idNdermarrje);
-					clsNdermarrje nderm = new clsNdermarrje(idNdermarrje);
-					if (clsKontrollePerFiskalizimin.ktheNeseKlientiEshteAzhornuarPerFiskalizim())
-					{
-						if (nderm.Fiskalizimi)
-						{
-							if (arka.KodiTCR == "" || arka.KodiTCR == null)
-								clsMenuInfo.ShtoMesazhInformues(MenuInfo, "Arka Nuk Ka Kodin TCR!", pnlMesazhi);
-							else
-							{
-								var gjnerimArkeDitore = clsFunksioneFiskalizimi.gjeneroVeprimeMeArken(new clsNdermarrje(idNdermarrje), txtVlera.Text, dteData.Text, kodi, arka.KodiTCR, "INITIAL");
-								var kerkesa = clsFunksioneFiskalizimi.InvokeService(gjnerimArkeDitore, "", false);
-							}
-						}
-					}
-
 					gjendjeArkeDitore = new clsGjendjeArkeDitore(int.Parse(hfId.Value.ToString()), int.Parse(cmbArka.Value.ToString()), Convert.ToDateTime(dteData.Text), Convert.ToDouble(txtVlera.Text), idNdermarrje, 1, idPerdorues);
 					mesazh = gjendjeArkeDitore.Ruaj();
+					if (mesazh.Status && new clsNdermarrje(idNdermarrje).Fiskalizimi)
+						DergoBalancen(gjendjeArkeDitore);
 				}
 
 				else
 				{
 					gjendjeArkeDitore = new clsGjendjeArkeDitore(int.Parse(hfId.Value.ToString()), Convert.ToDouble(txtVlera.Text), idNdermarrje, 1, idPerdorues);
-					mesazh = gjendjeArkeDitore.Modifiko();
+					string kycja = FiskalizimiEasyPos.ArsyejaKycjes(gjendjeArkeDitore.IdGjendjeDitore, FiskalizimiEasyPos.Balance);
+					mesazh = kycja == null ? gjendjeArkeDitore.Modifiko() : new clsMesazh(false, kycja);
 				}
 				if (mesazh.Status)
 				{
@@ -216,13 +213,15 @@ namespace PlatinumWeb
 			}
 			var mesazh = new DbCore.clsMesazh();
 			int TeFshire = 0;
+			string kycja = null;
 
 			foreach (object id in rreshtat)
 			{
 				clsGjendjeArkeDitore gjendjeArkeDitore = new clsGjendjeArkeDitore();
 				gjendjeArkeDitore.IdGjendjeDitore = int.Parse(id.ToString());
 
-				mesazh = gjendjeArkeDitore.Fshi();
+				kycja = FiskalizimiEasyPos.ArsyejaKycjes(gjendjeArkeDitore.IdGjendjeDitore, FiskalizimiEasyPos.Balance, true);
+				mesazh = kycja == null ? gjendjeArkeDitore.Fshi() : new clsMesazh(false, kycja);
 
 				if (mesazh.Status)
 				{
@@ -240,7 +239,7 @@ namespace PlatinumWeb
 				clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, MessagesResource.Messages["msgFshirjeRreshtash"], pnlMesazhi);
 
 			else
-				clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Rreshti nuk u fshi nga grida!", pnlMesazhi);
+				clsMenuInfo.ShtoMesazhGabimi(MenuInfo, kycja ?? "Rreshti nuk u fshi nga grida!", pnlMesazhi);
 		}
 		private void hiqRreshtNgaGrida(int idGjendje)
 		{

@@ -4083,47 +4083,6 @@ namespace RestApi.WebAPI.Controllers
             }
         }
         [HttpPost, HttpGet]
-        public HttpResponseMessage DergoNdryshimStatusiEinvoice(JObject param)
-        {
-            try
-            {
-
-                string eic = param["EIC"].Value<string>();
-                string statusi = param["statusi"].Value<string>();
-                int idNdermarrje = param["idNdermarrje"].Value<int>();
-
-                bool pergjigje = RregjistrimeRepository.NdryshoMesazhEinvoice(eic, statusi, idNdermarrje);
-                if (!pergjigje)
-                {
-                    return Request.KthePergjigje(false);
-                }
-                else
-                    return Request.KthePergjigje(true);
-            }
-            catch (Exception ex)
-            {
-                return Request.KthePergjigjeGabim(param, ex);
-            }
-
-        }
-        //pjesa qe shtova uneee
-        public HttpResponseMessage merrEinvoiceEIC(JObject param)
-        {
-            try
-            {
-
-                string eic = param["EIC"].Value<string>();
-                int idNdermarrje = param["idNdermarrje"].Value<int>();
-                clsNdermarrje nderm = new clsNdermarrje(idNdermarrje);
-                string[] pergjigje = RregjistrimeRepository.merrEinvoiceEIC(eic, nderm);
-                return Request.KthePergjigje(pergjigje);
-            }
-            catch (Exception ex)
-            {
-                return Request.KthePergjigjeGabim(param, ex);
-            }
-        }
-        [HttpPost, HttpGet]
         public HttpResponseMessage merrQendraKosto(JObject param)
         {
             try

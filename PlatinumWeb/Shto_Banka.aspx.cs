@@ -90,7 +90,6 @@ namespace PlatinumWeb
                 tedrejtaInfo.merrTeDrejtaPerKeteKomponente(idPerd, idNdermarrje, idviti, DbCore.clsFunksione.GetKomponente(Page.Request));
                 hfTeDrejta.Add("Shtim", tedrejtaInfo.DShtim);
                 hfTeDrejta.Add("Modifikim", tedrejtaInfo.DMod);
-                txtTCR.ReadOnly = true;
                 ASPxGridView_Bankat.Columns["#"].VisibleIndex = 0;
             }
             else

@@ -712,6 +712,9 @@
     <Compile Include="DbListPagesat\Gjinia.cs" />
     <Compile Include="DbListPagesat\Months.cs" />
     <Compile Include="DbListPagesat\Utils.cs" />
+    <Compile Include="EasyPos\EasyPosKlienti.cs" />
+    <Compile Include="EasyPos\FiskalizimiEasyPos.cs" />
+    <Compile Include="EasyPos\KerkesaFiskale.cs" />
     <Compile Include="Integrimi\ShitjetPos.cs" />
     <Compile Include="IMBUtils\clsFunksione.cs" />
     <Compile Include="IMBUtils\Cache\SessionKeyUtils.cs" />
@@ -872,8 +875,6 @@
     <Compile Include="DbProdhimi\colTrupiSkedulimProdhimi.cs" />
     <Compile Include="DbShare\clsFormatKonfigTrup.cs" />
     <Compile Include="DbShare\clsKategoriArkive.cs" />
-    <Compile Include="IMBUtils\Fiskalizimi\API\clsFunksioneFiskalizimi.cs" />
-    <Compile Include="IMBUtils\Fiskalizimi\API\DokumenteShteseEinvoice.cs" />
     <Compile Include="IMBUtils\Fiskalizimi\Controls\clsKontrollePerFiskalizimin.cs" />
     <Compile Include="IMBUtils\Kontrolle\Controls\clsKontrolle.cs" />
     <Compile Include="IMBUtils\Messages\MessagesResource.cs" />

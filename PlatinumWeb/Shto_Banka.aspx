@@ -582,15 +582,6 @@
                                         </DisabledStyle>
                                     </dx:ASPxTextBox>
 
-                                    <dx:ASPxLabel Wrap="False" AssociatedControlID="btnTCR" ID="lblbtnTCR" runat="server" ClientVisible="false"
-                                        ClientInstanceName="lblbtnTCR" Text="Gjenerim kodi TCR:">
-                                    </dx:ASPxLabel>
-
-                                     <dx:ASPxButton ID="btnTCR" runat="server" AutoPostBack="False" Text="Gjenero TCR" ClientVisible="false"
-                                         ClientInstanceName="btnTCR" Width="100px">
-                                          <ClientSideEvents Click="btnTCR_click" />  
-                                     </dx:ASPxButton>
-
                                      <dx:ASPxLabel Wrap="False" AssociatedControlID="txtTCR" ID="lbltxtTCR" runat="server" ClientVisible="false"
                                         ClientInstanceName="lbltxtTCR" Text="TCR:">
                                     </dx:ASPxLabel>

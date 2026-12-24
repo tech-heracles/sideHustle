@@ -1465,6 +1465,9 @@ namespace DbCore.DbArkaBanka
         /// </summary>
         public clsMesazh modifiko(bool lidhur, ResourceManager rm, CultureInfo ci, int idskema, StatusAprovimi statusAprovimi, int idetapa, string serverUrl)
         {
+            string kycja = KycjaFiskale(false);
+            if (kycja != null)
+                return new clsMesazh(false, kycja);
             using (var scope=new MyTransactionScope())
             {
                 var data = new clsDatabaseArkaBanka();
@@ -1527,15 +1530,21 @@ namespace DbCore.DbArkaBanka
         /// </summary>
         public clsMesazh fshi(ResourceManager rm, CultureInfo ci)
         {
-            clsDatabaseArkaBanka data = new clsDatabaseArkaBanka();
-            var u_fshi = fshiVeprimBankeKokaDheTrupi(this, data);
-            return u_fshi;
+            return fshi(new clsDatabaseArkaBanka());
         }
         public clsMesazh fshi(clsDatabaseArkaBanka db)
         {
+            string kycja = KycjaFiskale(true);
+            if (kycja != null)
+                return new clsMesazh(false, kycja);
             var u_fshi = fshiVeprimBankeKokaDheTrupi(this, db);
             return u_fshi;
         }
+
+        // depozitimi ose terheqja e derguar te easyPOS nuk ndryshohet me
+        private string KycjaFiskale(bool fshirje) =>
+            DbCore.EasyPos.FiskalizimiEasyPos.ArsyejaKycjes(idKoka, DbCore.EasyPos.FiskalizimiEasyPos.Depozitim, fshirje)
+            ?? DbCore.EasyPos.FiskalizimiEasyPos.ArsyejaKycjes(idKoka, DbCore.EasyPos.FiskalizimiEasyPos.Terheqje, fshirje);
 
         //funksion qe duhet per te kontrolluar nese eshte zgjedhur klient\furnitor apo jo, ne menyre qe te percaktohet
         //nese duhet gjeneruar gjendja e klient furnistori apo jo

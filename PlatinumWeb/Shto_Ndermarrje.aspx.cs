@@ -237,7 +237,6 @@ namespace PlatinumWeb
                 CultureInfo ci = DbCore.mySessionObjects.ktheCultureInfo(Session);
                 clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, rm.GetString("msgAdministrimiRuajtjaPerfundoiSukses", ci), pnlMesazhi);
                 DbCore.mySessionObjects.ruajImazhNeSesion(Session, null);
-                DbCore.mySessionObjects.ruajpathneSession(Session, null);
                 int admin = -1;
                 DbCore.DbAdmin.clsRoli.ruajRolAdminNdermarjeDheRaportesh(ndermarrje.IdNdermarrje, ndermarrje.IdViti, idPerdoruesi, -1);
                 int roli = DbCore.DbAdmin.colRolPerdorues.merrRoleSipasPerdoruesiDheKodRoli(DbCore.mySessionObjects.ktheIdPerdoruesi(Session), "RA");
@@ -751,7 +750,6 @@ namespace PlatinumWeb
             
             clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, rm.GetString("msgAdministrimiRuajtjaPerfundoiSukses", ci), pnlMesazhi);
             DbCore.mySessionObjects.ruajImazhNeSesion(Session, null);
-            DbCore.mySessionObjects.ruajpathneSession(Session, null);
             DbCore.mySessionObjects.ruajNdermRaportuese(Session, cmbRaportuesi.Text != String.Empty ? Convert.ToInt32(cmbRaportuesi.Value) : 0);
             pastroFusha();
             hfStatusi.Value = "true";
@@ -772,7 +770,6 @@ namespace PlatinumWeb
             }
             clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, rm.GetString("msgAdministrimiRuajtjaPerfundoiSukses", ci), pnlMesazhi);
             DbCore.mySessionObjects.ruajImazhNeSesion(Session, null);
-            DbCore.mySessionObjects.ruajpathneSession(Session, null);
             pastroFusha();
             hfStatusi.Value = "true";
 
@@ -976,7 +973,7 @@ namespace PlatinumWeb
                     nivelstrukture = DbCore.DbAdmin.clsNdermarrje.ktheIdNdermarrjeRaportimi(raportuesi) == 0 ? 2 : 3; // kur prindi ka prind, eshte niveli 3, kur s'ka eshte 2 
             }
            
-            DbCore.DbAdmin.clsNdermarrje ndermarrje = krijoNdermarrje(idLicenca, idPerdoruesi, email_TextBox.Text, fax_TextBox.Text, kodi_TextBox.Text, kodi_fiskal_TextBox.Text, licenca_TextBox.Text,idmonedha, nipt_TextBox.Text, Convert.ToDouble(txtLimitiShitjes.Text), pershkrimi_TextBox.Text, 1, "", "", "", txtNrTvsh.Text, raportuesi, idQyteti, txtGrupi.Text, cbPrind.Checked, cbOwnShop.Checked, cbLogu.Checked, cmbMeme.Text, tel_TextBox.Text, vendi_TextBox.Text, idViti, DbCore.mySessionObjects.merrImazhNgaSesioni(Session), 1, nivelstrukture,cbfiskalizimi.Checked,txtkodbiznesi.Text, DbCore.mySessionObjects.merrPathNgaSesioni(Session),cbMeTvsh.Checked);
+            DbCore.DbAdmin.clsNdermarrje ndermarrje = krijoNdermarrje(idLicenca, idPerdoruesi, email_TextBox.Text, fax_TextBox.Text, kodi_TextBox.Text, kodi_fiskal_TextBox.Text, licenca_TextBox.Text,idmonedha, nipt_TextBox.Text, Convert.ToDouble(txtLimitiShitjes.Text), pershkrimi_TextBox.Text, 1, "", "", "", txtNrTvsh.Text, raportuesi, idQyteti, txtGrupi.Text, cbPrind.Checked, cbOwnShop.Checked, cbLogu.Checked, cmbMeme.Text, tel_TextBox.Text, vendi_TextBox.Text, idViti, DbCore.mySessionObjects.merrImazhNgaSesioni(Session), 1, nivelstrukture,cbfiskalizimi.Checked,txtkodbiznesi.Text, null,cbMeTvsh.Checked);
             return ndermarrje;
         }
 
@@ -1139,85 +1136,6 @@ namespace PlatinumWeb
         protected void ngarkoImazh_FileUploadComplete(object sender, FileUploadCompleteEventArgs e)
         {
             e.CallbackData = RuajFilePostuar(e.UploadedFile);
-        }
-        protected void ucEmerSkedari_FileUploadComplete(object sender, FileUploadCompleteEventArgs e)
-        {
-            var connString = MyConnectionsManager.GetSelectedConNameServer();
-            string UploadDirectory = "~/Certifikatat/";
-            if (!Directory.Exists(MapPath(UploadDirectory)))
-            {
-                Directory.CreateDirectory(MapPath(UploadDirectory));
-            }
-            idNdermarrje = Convert.ToInt32(DbCore.mySessionObjects.merrNdermarjeselectSesioni(Session));
-           
-            UploadDirectory += $"{ connString}/{idNdermarrje}/";
-            if (!Directory.Exists(MapPath(UploadDirectory)))
-            {
-                Directory.CreateDirectory(MapPath(UploadDirectory));
-            }
-            
-            string extension = System.IO.Path.GetExtension(ucEmerSkedari.UploadedFiles[0].FileName);
-            string filename = extension == ".p12" ? "certifikata" : "password";
-
-
-            if (!File.Exists(UploadDirectory + filename + extension))
-            {
-                ucEmerSkedari.SaveAs(MapPath(UploadDirectory) + filename + extension);
-
-                DbCore.DbAdmin.clsNdermarrje ndermarrje = new DbCore.DbAdmin.clsNdermarrje(DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
-                ndermarrje.RuajNdermPath(idNdermarrje, UploadDirectory);
-
-
-                DbCore.mySessionObjects.ruajpathneSession(Session, UploadDirectory);
-            }
-                
-
-        }
-        protected void upload_Clilck(object sender, EventArgs e)
-        {
-            DbCore.DbAdmin.clsNdermarrje ndermarrje = new DbCore.DbAdmin.clsNdermarrje(DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session));
-            var path = DbCore.mySessionObjects.merrPathNgaSesioni(Session)==null?ndermarrje.Pathname: DbCore.mySessionObjects.merrPathNgaSesioni(Session);
-
-            if (path == null)
-                return;
-            int fileCount = Directory.GetFiles(MapPath(path), "*.*", SearchOption.TopDirectoryOnly).Length;
-            if (fileCount == 1)
-            {
-                string[] files = Directory.GetFiles(MapPath(path));
-                string extension = Path.GetExtension(files[0]);
-
-                clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Vazhdoi me ngarkimin e " + (extension == ".p12" ? "password-it!" : "certifikates p12!"), pnlMesazhi);
-                
-            }
-            if(fileCount==2 )
-                clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, "File jane ngarkuan me sukses !", pnlMesazhi);
-        }
-            
-        protected void pastro_Clilck(object sender, EventArgs e)
-        {
-            DbCore.DbAdmin.clsNdermarrje ndermarrje = new DbCore.DbAdmin.clsNdermarrje(DbCore.mySessionObjects.merrNdermarjeselectSesioni(Session));
-
-            var path = DbCore.mySessionObjects.merrPathNgaSesioni(Session) == null ? ndermarrje.Pathname : DbCore.mySessionObjects.merrPathNgaSesioni(Session);
-
-            if (path == null || path == "" || MapPath(path) == MapPath("") || !MapPath(path).Contains("Certifikatat"))
-                return;
-            string[] files = Directory.GetFiles(MapPath(path));
-            int fileCount = Directory.GetFiles(MapPath(path), "*.*", SearchOption.TopDirectoryOnly).Length;
-            if (fileCount > 0)
-            {
-                foreach (string file in files)
-                {
-                    File.Delete(file);
-
-                }
-                Directory.Delete(MapPath(path));
-               clsMesazh mesazh;
-                mesazh = ndermarrje.RuajNdermPath(idNdermarrje, null);
-                DbCore.mySessionObjects.ruajpathneSession(Session, null);
-                clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Filet u fshin me sukses!", pnlMesazhi);
-
-            }
-            
         }
         protected void RuajKolona_Click(object sender, EventArgs e)
         {

@@ -465,6 +465,12 @@
       "skedari": "draft/40-heqja-kolonave-mobile.sql",
       "lloji": "auto",
       "prova": "OBJECT_ID('hequr.T_KOLONAT_40') IS NOT NULL"
+    },
+    {
+      "id": "draft-41",
+      "skedari": "draft/41-fiskalizimi-easypos.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('dbo.T_FISKAL_DOKUMENTI') IS NOT NULL AND OBJECT_ID('dbo.T_FISKAL_BANKA') IS NOT NULL"
     }
   ]
 }

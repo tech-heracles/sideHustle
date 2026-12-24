@@ -227,8 +227,6 @@ function SucceededCallbackLidhur(result, idObjekti) {
     var hfLidhur = $("#hfLidhur")[0];
     hfLidhur.value = result;
     aktivizoFusha(colKontrollet, colAtrTrupi, eval(result.toLowerCase()));
-    if (txtTCR.GetText() != '')
-        btnTCR.SetEnabled(false);
 }
 
 /**
@@ -557,47 +555,6 @@ function onNdryshimFokusi() {
 }
 
 function setFushatTCRVisible(enabled) {
-    lblbtnTCR.SetVisible(enabled);
-    btnTCR.SetVisible(enabled);
     lbltxtTCR.SetVisible(enabled);
     txtTCR.SetVisible(enabled);
 }
-
-function btnTCR_click(s, e) {
-    
-    var text = txtNrLlogari.GetText().split(';');
-    txtNrLlogari.SetText(text[0]);
-    $.ajax({
-        url: Utils.getServerApiUrl("ListPagesa", "kontrolloVleratPerGjeneriminETcr"),
-        data: JSON.stringify({ kodi: txtKodi.GetText(), idNderrmarje: hfState.Get("idNdermarrje"), kodBiznesi: cmbDegeAdministrative.GetText() })
-    }).done(SucceededCallbackKontrollTCR);
-    
-}
-function SucceededCallbackKontrollTCR(values) {
-    if (values.Pershkrim != "Sukses")
-        myMesazh.ShtoMesazhGabimi(values.Pershkrim);
-    else {
-        $.ajax({
-            url: Utils.getServerApiUrl("ListPagesa", "gjeneroKodinTCR"),
-            data: JSON.stringify({ kodi: txtKodi.GetText(), idNderrmarje: hfState.Get("idNdermarrje"), kodBiznesi: cmbDegeAdministrative.GetText() })
-        }).done(SucceededCallbackTCR);
-    }
-}
-function SucceededCallbackTCR(values) {
-
-    if (values == "Problem certifikate") {
-
-        myMesazh.ShtoMesazhGabimi("Passwordi i certifikates elektronike nuk eshte i sakte!");
-        return;
-    }
-
-    var kodi = values[1];
-
-    if (values[1] != null) {
-
-        myMesazh.ShtoMesazhGabimi("Ndodhi nje gabim ne gjenerimin e kodit TCR, Errori: " + kodi + " Pershkrimi i errorit:" + values[0]);
-    }
-    else {
-        txtTCR.SetText(values[0]);
-        btnTCR.SetEnabled(false);
-    }}

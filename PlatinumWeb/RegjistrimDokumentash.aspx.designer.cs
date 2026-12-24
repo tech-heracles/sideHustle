@@ -231,15 +231,6 @@ namespace PlatinumWeb
         protected global::PlatinumWeb.ucPopUpKlonimi ucPopUpKlonimi;
 
         /// <summary>
-        /// ucPopUpEinvoice control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::PlatinumWeb.ucPopUpEinvoice ucPopUpEinvoice;
-
-        /// <summary>
         /// konfigurimi_Label control.
         /// </summary>
         /// <remarks>

@@ -161,10 +161,6 @@ function OnGetRowValuesMod(values) {
     cbfiskalizimi.SetChecked(values[28])
     txtkodbiznesi.SetText(values[29]);
     PageControl.GetTab(3).SetVisible(false);
-    ucEmerSkedari.SetVisible(true);
-    lblCertifikata.SetVisible(true);
-    upload.SetVisible(true);
-    pastro.SetVisible(true);
     cbLlogariBuxhetori.SetVisible(false);
     lblLlogariBuxhetori.SetVisible(false);
     $.ajax({
@@ -255,17 +251,12 @@ function pastrofusha() {
     cmbRaportuesi.SetValue(null);
     txtKodLicenca.SetText('');
     PageControl.GetTab(3).SetVisible(true);
-    ucEmerSkedari.SetVisible(false);
-    lblCertifikata.SetVisible(false);
-    upload.SetVisible(false);
-    pastro.SetVisible(false);
     endCallback();
     aktivizoFusha(colKontrollet, colAtrTrupi, false);
     cmbLlojNdermarje.SetEnabled(true);
     cmbNdermarjet.SetEnabled(true);
     cbfiskalizimi.SetChecked(false);
     txtkodbiznesi.SetText('');
-    ucEmerSkedari.ClearText();
 }
 
 function endCallback() {
@@ -278,10 +269,6 @@ function endCallback() {
     else {
         myMenu.PercaktoMenuSipasTabit(1, hfTeDrejta, $('#hfShtimModifikim'));
     }
-}
-function mbyllModal() {
-    $(".dialog-pajisje").css("display", "none");
-    $(".bg-pajisje").css("display", "none");
 }
 /* 
 Function: OnGridSelectionChanged
@@ -326,12 +313,6 @@ function SucceededCallbackKonfig(result) {
         var hfMod = $('#hfShtimModifikim');
         var arrTabela = ['tblNdermarja', 'tblKontakti', 'tblModel'];
         myFaqeCelje.SucceededCallbackKonfigurimPergjithshem(colKontrollet, colAtrTrupi, hf, hfMod, '', arrTabela, "ASPxPageControl1_C");
-        if ($('#hfShtimModifikim').val() == "shtim" ){
-            ucEmerSkedari.SetVisible(false);
-            lblCertifikata.SetVisible(false);
-            upload.SetVisible(false);
-            pastro.SetVisible(false);
-        }
 
     }
 
@@ -462,20 +443,6 @@ function Ngarkuesi_NeFiletNgarkimPlotesuar(args) {
 function UpdateButoniNgarkim() {
     btnNgarko.SetEnabled(ngarkuesi.GetText(0) != "");
 
-}
-function shfaqPopupPerPajisjetElektronike(s, e) {
-    if($("#ASPxPageControl1_ucEmerSkedari_TextBox0_FakeInput").length > 0){
-        var str = $("#ASPxPageControl1_ucEmerSkedari_TextBox0_FakeInput").val();
-        var inputExtension = str.substring(str.indexOf('.') + 1);
-
-        if (inputExtension == "p12") {
-            var opsionMbyllje = hfState.Get("MenuItemMbyll");
-            var popUpOptions = { prependSelector: "body", dialogClass: "dialog-pajisje", contentClass: "tabele-pajisje", titulli: "Njoftim", text: { mbyll: opsionMbyllje } };
-            Utils.ndertoPopupPerPajisjetElektronike(popUpOptions, "test");
-        }
-    }
-    
-   
 }
 function getPreviewImageElement() {
     return document.getElementById("previewImage");

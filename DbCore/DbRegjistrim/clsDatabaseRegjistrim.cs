@@ -1326,18 +1326,6 @@ namespace DbCore.DbRegjistrim
             dbManager.AddInputParameters("@IDSHITJEKOKA", idShitjeKoka);
             dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "T_KOKASHITJE_KLIENTVARTES_FshiKlienteFurnitoreVartes");
         }
-        internal bool shtoKodinNivfTeShitja(int nrDok, string nivf, int idNdermarrje, string eic, string iic)
-        {
-            dbManager.Open();
-            dbManager.CreateParameters(4);
-            dbManager.AddParameters(0, "@IDSHITJEKOKA", nrDok, ParameterDirection.Input);
-            dbManager.AddParameters(1, "@NIVF", nivf, ParameterDirection.Input);
-            dbManager.AddParameters(2, "@IDNDERMARJE", idNdermarrje, ParameterDirection.Input);
-            dbManager.AddParameters(3, "@EIC", eic, ParameterDirection.Input);
-            dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "prc_T_KOKASHITJE_updNIVF");
-            return true;
-
-        }
         internal DataRow merrShitjeSipasNivf(string nivfKthim)
         {
             dbManager.Open();
@@ -2650,22 +2638,12 @@ namespace DbCore.DbRegjistrim
             }
 
         }
-        internal void ShtoFaturatUbl(string xml, bool shitje)
+        internal void ShtoFaturatUbl(string xml)
         {
             dbManager.Open();
             dbManager.CreateParameters(1);
-            if (xml.Contains("xmlns:ns2"))
-                xml = xml;
-            else
-                xml = xml.Replace("xmlns", "xmlns:ns2");
             dbManager.AddParameters(0, "@XML", xml, ParameterDirection.Input);
-            if (xml == "<Einvoices></Einvoices>")
-                xml = xml;
-            else
-            {
-                DataSet ds = dbManager.ExecuteDataSet(CommandType.StoredProcedure, "PRC_T_FATURAEINVOICE_KRIJOTABELEINVOICE");
-
-            }
+            dbManager.ExecuteNonQuery(CommandType.StoredProcedure, "PRC_T_FATURAEINVOICE_KRIJOTABELEINVOICE");
         }
 
         /// <summary>
@@ -5047,26 +5025,6 @@ namespace DbCore.DbRegjistrim
             else
                 cm = 1;
             return cm;
-        }
-        internal bool shtoNivfshTeMagazina(int idNdermarrje, int idDokumenti, string nivfsh)
-        {
-            dbManager.Open();
-            dbManager.CreateParameters(3);
-            dbManager.AddParameters(0, "@IDKOKAMAGAZINA", idDokumenti, ParameterDirection.Input);
-            dbManager.AddParameters(1, "@NIVFSH", nivfsh, ParameterDirection.Input);
-            dbManager.AddParameters(2, "@IDNDERMARJE", idNdermarrje, ParameterDirection.Input);
-            dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_KOKAMAGAZINA_updNIVFSH");
-            return true;
-        }
-        internal bool shtoWTNICTeMagazina(int idNdermarrje, int idDokumenti, string wtnic)
-        {
-            dbManager.Open();
-            dbManager.CreateParameters(3);
-            dbManager.AddParameters(0, "@IDKOKAMAGAZINA", idDokumenti, ParameterDirection.Input);
-            dbManager.AddParameters(1, "@WTNIC", wtnic, ParameterDirection.Input);
-            dbManager.AddParameters(2, "@IDNDERMARJE", idNdermarrje, ParameterDirection.Input);
-            dbManager.ExecuteDataSet(CommandType.StoredProcedure, "prc_T_KOKAMAGAZINA_updWTNIC");
-            return true;
         }
         /// <summary>
         /// perdoret per te llogaritur cmimin mesatar TOTAL per nje detajim artikull ne nje magazines ne nje date dhe id se renditje te caktuar sipas menyres se pare apo te dytes

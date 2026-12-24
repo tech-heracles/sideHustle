@@ -180,22 +180,6 @@ function menu_click(s, e) {
         case "Fiskalizo":
             myMesazh.ShtoMesazh({ type: "alert", text: 'Ju lutem prisni pak sekonda...', timeout: false });
             break;
-        case "E-invoice":
-            Utils.shfaqLoadingGif();
-            gridaDokumentave.GetSelectedFieldValues('IdNivel;IdKonfigAmbjente;IdShitjeKoka;EIC', function (values) {
-                if (values.length < 1 || !values[0]) {
-                    myMesazh.ShtoMesazhGabimi(hfState.Get("regjisDokZgjidhniNjeDokument"));
-                    return;
-                }
-                var eics = [];
-                for (var i = 0; i < values.length; i++) {
-                    eics.push(values[i][3]);
-                }
-                var katDokAndKomponentObj = [{ idKatDok: 1, komponente: 'Shto_RegjistrimDokumentash.aspx?shitje_blerje=shitje' }, { idKatDok: 2, komponente: 'Shto_RegjistrimDokumentash.aspx?shitje_blerje=blerje' }, { idKatDok: 6, komponente: '' }];
-                popUpEinvoiceFunctions.showPopUp(values[0], values[1], values[2], katDokAndKomponentObj, eics);
-            });
-            e.processOnServer = false;
-            break;
         case "KthimB":
         case "KthimSh":
             kthim(idDok);
@@ -896,6 +880,15 @@ function SucceededCallbackWebhook(result) {
 
 }
 function hapFaturenFiskalizimi(result) {
+    if (!result.iic) {
+        myMesazh.ShtoMesazhGabimi("Fatura nuk është fiskalizuar!");
+        return;
+    }
+    if (result.linku) {
+        window.open(result.linku, "_blank");
+        return;
+    }
+    // faturat e fiskalizuara para easyPOS
     var a = result.dtKrijimi.replace("+", "%2B");
-    window.open(result.linkFiskalizim + result.iic + "&tin=" + result.niptNdermarrje + "&crtd=" + a + "&prc=" + result.totali + "", "_blank");
+    window.open("https://efiskalizimi-app.tatime.gov.al/invoice-check/#/verify?iic=" + result.iic + "&tin=" + result.niptNdermarrje + "&crtd=" + a + "&prc=" + result.totali + "", "_blank");
 }

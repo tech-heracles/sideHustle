@@ -1193,24 +1193,6 @@ namespace PlatinumWeb
         protected global::DevExpress.Web.ASPxCheckBox cbShoqerimIKerkuar;
 
         /// <summary>
-        /// lblFiskalizo control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::DevExpress.Web.ASPxLabel lblFiskalizo;
-
-        /// <summary>
-        /// cbFiskalizo control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::DevExpress.Web.ASPxCheckBox cbFiskalizo;
-
-        /// <summary>
         /// lbltransportuesi control.
         /// </summary>
         /// <remarks>

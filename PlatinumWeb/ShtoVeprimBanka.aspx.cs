@@ -13,6 +13,7 @@ using System.Web.UI.WebControls;
 using DbCore;
 using DbCore.DbAdmin;
 using DbCore.DbArkaBanka;
+using DbCore.EasyPos;
 using DbCore.DbInventari;
 using DbCore.DbKontabiliteti;
 using DbCore.DbListPagesat;
@@ -21,7 +22,6 @@ using DbCore.DbRegjistrim;
 using DbCore.DbShare;
 using DbCore.IMBUtils.DataBase;
 using DbCore.IMBUtils.Extensions;
-using DbCore.IMBUtils.Fiskalizimi.API;
 using DbCore.IMBUtils.Fiskalizimi.Controls;
 using DbCore.IMBUtils.Logging;
 using DbCore.IMBUtils.Messages;
@@ -1032,22 +1032,15 @@ namespace PlatinumWeb
 			}
 			if (mesazh.Status && Dergo.Checked && (hfShtimModifikimValue == "shtim" || hfShtimModifikimValue == "klonim"))
 			{
-				string veprimi = "";
-				clsBanka arkaBanka = new clsBanka(koka.IdBanka);
-				if (koka.LlojiVeprimit == "Arketim")
-					veprimi = "DEPOSIT";
-				else if (koka.LlojiVeprimit == "Pagese")
-					veprimi = "WITHDRAW";
-				if (veprimi != "")
+				string lloji = koka.LlojiVeprimit == "Arketim" ? FiskalizimiEasyPos.Depozitim : koka.LlojiVeprimit == "Pagese" ? FiskalizimiEasyPos.Terheqje : null;
+				if (lloji != null)
 				{
-					string xml = clsFunksioneFiskalizimi.gjeneroVeprimeMeArken(new clsNdermarrje(IdNdermarrja), koka.Vlera.ToString(), koka.DateDokumenti.ToString(), arkaBanka.KodiBanka, arkaBanka.KodiTCR, veprimi);
-					string[] result = clsFunksioneFiskalizimi.InvokeService(xml, "", false);
-					if (result[0] == null && veprimi == "DEPOSIT")
-						clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, "Arka u depozitua me sukses ne self-care", pnlMesazhi);
-					if (result[0] == null && veprimi == "WITHDRAW")
-						clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, "Arka u terhoqe me sukses ne self-care", pnlMesazhi);
+					RezultatiFiskal r = FiskalizimiEasyPos.FiskalizoArken(lloji, koka.IdKoka, new clsBanka(koka.IdBanka), Convert.ToDecimal(koka.Vlera), koka.DateDokumenti, koka.NrDokumenti, IdNdermarrja, IdPerdoruesi);
+					if (r.Sukses)
+						clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, lloji == FiskalizimiEasyPos.Depozitim ? "Depozitimi u dërgua te easyPOS." : "Tërheqja u dërgua te easyPOS.", pnlMesazhi);
+					else
+						clsMenuInfo.ShtoMesazhInformues(MenuInfo, "Veprimi te easyPOS: " + r.Mesazhi, pnlMesazhi);
 				}
-
 			}
 			hfqkmesazhi.Value = shfaqmesazhapolupe;
 			hfqkmesazhiVDK.Value = shfaqmesazhapolupeVdk;

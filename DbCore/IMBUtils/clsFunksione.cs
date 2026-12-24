@@ -12245,63 +12245,6 @@ namespace DbCore
 
 			return result;
 		}
-		public static string GjeneroIIC(clsNdermarrje nderm, string txtNumer, string txtTotal1, string cashRegister, string softNum)
-		{
-
-
-			if (nderm.Pathname.ToString() == "")
-				return "Ju lutem ngarkoni certifikaten e sigurise!";
-
-			string passpath = nderm.Pathname + $"/password.txt";
-			String KEYSTORE_PASS = "";
-
-			byte[] encrypted;
-			String KEYSTORE_LOCATION = System.Web.Hosting.HostingEnvironment.MapPath(nderm.Pathname) + @"certifikata.p12";
-			if (File.Exists(System.Web.Hosting.HostingEnvironment.MapPath(nderm.Pathname) + @"password.txt"))
-				KEYSTORE_PASS = File.ReadAllText(System.Web.Hosting.HostingEnvironment.MapPath(nderm.Pathname) + @"password.txt");
-			else return "Ju lutem ngarkoni filen e passwordit!";
-
-			String iicInput = "";
-			string iicString = "";
-			// issuerNuis
-			iicInput += "|" + nderm.NdermarrjeNipt;
-			// dateTimeCreated
-			iicInput += "|" + DateTime.Now.ToString();
-			// invoiceNumber
-			iicInput += "|" + txtNumer;
-			// busiUnit
-			iicInput += "|" + nderm.Kodbiznesi;
-			// cashRegister
-			iicInput += "|" + cashRegister;
-			// softNum
-			iicInput += "|" + softNum;
-			// totalPrice
-			iicInput += "|" + Math.Round((Convert.ToDouble(txtTotal1)), 2).ToString();
-
-			using (X509Certificate2 keyStore = new X509Certificate2(KEYSTORE_LOCATION, KEYSTORE_PASS))
-			{
-				try
-				{
-					// Load a private from a key store
-					RSA privateKey = keyStore.GetRSAPrivateKey();
-					// Create IIC signature according to RSASSA-PKCS-v1_5
-					byte[] iicSignature = privateKey.SignData(Encoding.ASCII.GetBytes(iicInput), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
-					string iicSignatureString = BitConverter.ToString(iicSignature).Replace("-", string.Empty);
-					Console.WriteLine("The IIC signature is: " + iicSignatureString);
-					// Hash IIC signature with MD5 to create IIC
-					byte[] iicb = ((HashAlgorithm)CryptoConfig.CreateFromName("MD5")).ComputeHash(iicSignature);
-					iicString = BitConverter.ToString(iicb).Replace("-", string.Empty);
-					Console.WriteLine("The IIC is: " + iicString);
-
-				}
-				catch (Exception ex)
-				{
-					Console.WriteLine(ex.Message);
-				}
-			}
-
-			return iicString;
-		}
 
 
 		public static Tuple<string, string, string> MesazhetInformuese(List<string> teFshire,

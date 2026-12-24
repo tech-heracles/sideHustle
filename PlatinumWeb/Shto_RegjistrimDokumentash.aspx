@@ -1921,23 +1921,6 @@
                                             <DisabledStyle Font-Bold="False">
                                             </DisabledStyle>
                                         </dx:ASPxComboBox>
-                                <dx:ASPxLabel Wrap="False" AssociatedControlID="DocumentsUc" ID="lblDocumentEinvoice" 
-                                    ClientInstanceName="lblDocumentEinvoice" runat="server" Text="Ngarko Dokumentin:" ClientVisible="False">
-                                    </dx:ASPxLabel>
-                                  <ContentTemplate>
-                                    <dx:ASPxUploadControl ID="UcDocumentEinvoice" runat="server" ClientInstanceName="UcDocumentEinvoice"  Width="100%" ClientEnabled="False" ClientVisible="False" 
-                                        NullText="Zgjidhni Dokumentat Einvoice..." OnFileUploadComplete="UcDocumentEinvoice_FileUploadComplete" ShowProgressPanel="False">
-                                        <AdvancedModeSettings EnableMultiSelect="True" EnableFileList="False"/>
-                                         <ValidationSettings MaxFileSizeErrorText="File qe keni zgjedhur eshte shume i madh!"
-                                          AllowedFileExtensions=".csv, .pdf, .jpeg, .png"
-                                           MaxFileSize="4194304">
-                                         </ValidationSettings>
-                                    </dx:ASPxUploadControl>
-                                      <dx:ASPxButton ID="upload" runat="server" AutoPostBack="False" Text="Ngarko"
-                                      ClientInstanceName="upload" ClientEnabled="True" OnClick="upload_Clilck" ClientVisible="False">
-                                       <ClientSideEvents Click="function(s, e) { UcDocumentEinvoice.Upload() ; }" />
-                                     </dx:ASPxButton>
-                                     </ContentTemplate>
                                         <dx:ASPxLabel Wrap="False" ID="lblNivfKthim" runat="server" ClientInstanceName="lblNivfKthim"
                                             AssociatedControlID="txtNivfKthim">
                                         </dx:ASPxLabel>
@@ -1957,7 +1940,6 @@
                                         <dx:ASPxCheckBox ID="cbEinvoice" runat="server" ClientVisible="false" ClientInstanceName="cbEinvoice" Width="100%">
                                             <DisabledStyle BackColor="#EEEEEE" Font-Bold="False" ForeColor="Black">
                                             </DisabledStyle>
-                                            <ClientSideEvents CheckedChanged="function (s,e){DokumentEincoiceUpload(s,e);}" />
                                             <ValidationSettings Display="Dynamic" ErrorDisplayMode="ImageWithTooltip" CausesValidation="false"
                                                                 ValidationGroup="entries1" ValidateOnLeave="false">
                                                 <ErrorFrameStyle ImageSpacing="4px">

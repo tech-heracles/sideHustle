@@ -591,6 +591,8 @@
                                                             </Items>
                                                         </dx:MenuItem>
                                                         
+                                                        <dx:MenuItem Text="Fiskalizimi (easyPOS)" Name="Fiskalizimi.aspx" Visible="true">
+                                                        </dx:MenuItem>
                                                         <dx:MenuItem Text="Webhooks" Name="Webhooks.aspx" Visible="true">
                                                         </dx:MenuItem>
                                                     </Items>

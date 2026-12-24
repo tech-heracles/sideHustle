@@ -29,7 +29,6 @@ using DbCore.IMBUtils.Types;
 using CacheLayer;
 using PlatinumWeb.ApplicationUtils;
 using PlatinumWeb.ApplicationUtils.ASPxControlUtils;
-using DbCore.IMBUtils.Fiskalizimi.API;
 using DbCore.IMBUtils.Fiskalizimi.Controls;
 using System.Web.Configuration;
 using DbCore.DbArkaBanka;
@@ -357,8 +356,6 @@ namespace PlatinumWeb
             txtWTNIC.Text = koka.WTNIC;
             if (clsKontrollePerFiskalizimin.ktheNeseKlientiEshteAzhornuarPerFiskalizim())
             {
-                if(txtNIVFSH.Text != "")
-                    cbFiskalizo.Checked = true;
                 cbMallraTeDjegshme.Checked = koka.MallraTeDjeghsme;
                 cbShoqerimIKerkuar.Checked = koka.ShoqerimIKerkuar;
                 cmbTransaksioni.Text = koka.Transaksioni;
@@ -1663,42 +1660,6 @@ namespace PlatinumWeb
                     pergjigja.Text = "ruaj";
                     if (mesazh.Status)
                     {
-                        if (clsKontrollePerFiskalizimin.ktheNeseKlientiEshteAzhornuarPerFiskalizim())
-                        {
-                            clsNdermarrje ndermarrje = new clsNdermarrje(idNdermarrje);
-
-                            if (ndermarrje.Fiskalizimi == true && cbFiskalizo.Checked && Request.QueryString["lloj"] == "dalje" && (hfShtimModifikim.Value == "shtim" || hfShtimModifikim.Value == "klonim"))
-                            {
-                                clsNjesiAdministrative njesiAdministrative = new clsNjesiAdministrative(regjistrim.KodMagazina, ndermarrje.IdNdermarrje);
-                                clsQyteti qyteti = new clsQyteti(njesiAdministrative.Qyteti);
-                                var timeZone = DateTime.Now.ToString("HH:mm:sszzz");
-                                var dateTransportimi = regjistrim.DtTransporti.ToString("yyyy-MM-ddTHH:mm:sszzz");
-                                string kodSoftueri = WebConfigurationManager.AppSettings["kodSoftueri"];
-                                var wtnicSignature = clsFunksioneFiskalizimi.GjeneroWTNICSignature(ndermarrje, txtNrDok.Text, txtVlefta.Text, "ur271so291", kodSoftueri);
-                                var operatoriid = cmbOperatori.Value != null ? int.Parse(cmbOperatori.Value.ToString()) : 0;
-                                var operatori = clsOperator.MerrEmerDheMbiemerOperatoriSipasId(operatoriid, IdNdermarrja);
-                                var emerMbiemerOperatori = operatori.ItemArray[0].ToString() + " " + operatori.ItemArray[1].ToString();
-                                string[] emerMbiemerOperatorit = emerMbiemerOperatori.Split(' ');
-                                string[] kodiDegaAdministrative = cmbDegeAdministrative.Text.Split(' ');
-                                clsDegeAdministrative degeAdministrative = new clsDegeAdministrative(kodiDegaAdministrative[0], IdNdermarrja);
-                                var kodOperatori = clsOperator.MerrKodOperatoriSipasId(operatoriid, IdNdermarrja);
-                                clsNjesiAdministrative njesiAdministrativeDestinacion = new clsNjesiAdministrative(new clsKokaMagazina(clsKokaMagazina.merrIdDokHyrjeNgaTransferimi(regjistrim.IdKokaMagazina)).IdMagazina);
-                                var mesazhShoqerues = clsFunksioneFiskalizimi.gjeneroFatureShoqeruese(ndermarrje, txtWTNIC.Text, wtnicSignature, cbShoqerimIKerkuar.Checked.ToString(), cbMallraTeDjegshme.Checked.ToString(), txtadresa.Text, "Tirana", txtTarga2.Text, regjistrim.OcolTrupiMagazina, txtVlefta.Text, txtNrDok.Text, regjistrim.Transportuesi, njesiAdministrative.TipiMag, qyteti.KodiQyteti, dateTransportimi, false, degeAdministrative.KodNjesieBiznesi,cmbTipiMag.Text,cmbTransaksioni.Text, njesiAdministrativeDestinacion, njesiAdministrative, kodOperatori.ItemArray[0].ToString(),false);
-                                var FWTNIC = clsFunksioneFiskalizimi.InvokeService(mesazhShoqerues[0], "FWTNIC", false);
-                                if (FWTNIC[1] != null)
-                                {
-                                    clsMenuInfo.ShtoMesazhGabimi(MenuInfo, "Ndodhi nje gabim me fiskalizimin, fatura shoqeruese nuk u fiskalizua!" + $"Error:{FWTNIC[1]}" + $" Pershkrimi i errorit:{FWTNIC[0]}", pnlMesazhi);
-                                    
-                                }
-
-                                else
-                                {
-                                    var sukses = regjistrim.shtoNivfshTeMagazina(ndermarrje.IdNdermarrje, regjistrim.IdKokaMagazina, FWTNIC[0]);
-                                    clsMenuInfo.ShtoMesazhSuksesi(MenuInfo, "Fatura shoqeruese u fiskalizua me sukses!", pnlMesazhi);
-                                }
-                            }
-                        }
-                        
                         var previusPageID = DbCore.IMBUtils.Types.Converter.MerrVlereOseDefault<string>(Request.QueryString["RegjistrimInventarizimiPageId"]);
                         var pageCache = GlobalCacheManager.GetPageCacheByPageID(previusPageID);
                         pageCache["idinventarizimi"] = new int[0];
@@ -1768,47 +1729,6 @@ namespace PlatinumWeb
             hfNrAutoShitje = (ASPxHiddenField)NrAuto.ShtoNeRegjistrime(hfNrAutoShitje, hfNrAuto, "txtNrSerial", "NrSerial");
 
             var koka = new clsKokaMagazina();
-            clsNdermarrje nderm = new clsNdermarrje(IdNdermarrja);
-            if (nderm.Fiskalizimi && cbFiskalizo.Checked && Request.QueryString["lloj"] == "dalje" && hfShtimModifikim.Value != "modifikim")
-            {
-                string kodSoftueri = WebConfigurationManager.AppSettings["kodSoftueri"];
-                if(txtWTNIC.Text == "")
-                    txtWTNIC.Text = clsFunksioneFiskalizimi.GjeneroWTNIC(nderm, txtNrDok.Text, txtVlefta.Text, "ur271so291", kodSoftueri);
-                DataTable error = new DataTable();
-                error.Columns.Add("Kodi");
-                error.Columns.Add("Gabimi");
-                error.Columns.Add("Rreshti");
-
-                if (cmbDegeAdministrative.Text == "")
-                    error.Rows.Add("Dega administrative", "Plotesoni degen administrative!");
-                if (cmbDegeAdministrative.Text != "" && new clsDegeAdministrative(cmbDegeAdministrative.Text, IdNdermarrja).KodNjesieBiznesi == "")
-                    error.Rows.Add("Dega administrative", "Plotesoni Kodin e njesise se biznesit te dega administrative!");
-                if (nderm.NdermarrjeQytetiPershkrimi == "")
-                    error.Rows.Add("Emer qyteti ndermarrje", "Vendosni emrin e qytetit te ndermarrjes per fiskalizimin!");
-                if (nderm.NdermarrjeNipt == "")
-                    error.Rows.Add("Nipt ndermarrje", "Vendosni Nipt-in e ndermarrjes per fiskalizimin!");
-                if (nderm.NdermarrjeVendi == "")
-                    error.Rows.Add("Shtet ndermarrje", "Vendosni shtetin e ndermarrjes per fiskalizimin!");
-                if (txtNrDok.Text.StartsWith("0"))
-                    error.Rows.Add("Numer fature", "Numri i fatures nuk mund te filloj me 0!");
-                if (txtNrDok.Text.Any(Char.IsLetter))
-                    error.Rows.Add("Numer fature", "Numri i fatures nuk duhet te permbaje shkronja per fiskalizimin!");
-                if (cmbOperatori.Text == "")
-                    error.Rows.Add("Operatori", "Vendosni operatorin per fiskalizimin!");
-                if (txtTarga2.Text == "")
-                    error.Rows.Add("Targa e transportuesit", "Vendosni targen e transportuesit per fiskalizimin!");
-                DbCore.clsMesazh mesazherror = new DbCore.clsMesazh();
-                clsKokaErrorImporti kokaErr = new clsKokaErrorImporti();
-                if (error.Rows.Count > 0)
-                {
-                    kokaErr = new clsKokaErrorImporti(0, "Nga Fiskalizimi ", 1, nderm.IdNdermarrje, nderm.IdPerdoruesi);
-                    kokaErr.ColTrupi.mbushErrorImportiNgaProgrami(error);
-                    mesazherror = kokaErr.ruajErrorImporti();
-                    DbCore.mySessionObjects.ruajTabeleGabimeshImporti(Session, error);
-                    Container1.Attributes["src"] = "RaportiShpejte.aspx?Sesioni=false&emriReal=gabimeImporti&printo=false&db=jo";
-                    throw new Exception("Ju lutem plotesoni fushat e kerkuara ne listen e gabimeve!");
-                }
-            }
             if (cmbLloji.Text == "FH" || cmbLloji.Text == "UH")
                 koka.IdLlojDokumentiMagazine = 1;
             else // kontrollon per dokumentat te tipit FD ose UD a duhet te bejme kontroll Gjendje

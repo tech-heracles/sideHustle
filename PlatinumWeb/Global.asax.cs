@@ -105,6 +105,8 @@ namespace PlatinumWeb
 				IntegrimiManager.Fillo();
 				// shitjet e AVEC POS -> FSHmag (radha T_POS_SHITJE, ne sfond)
 				DbCore.Integrimi.ShitjetPos.Fillo();
+				// dokumentet qe presin pergjigjen e easyPOS riprovohen ne sfond
+				DbCore.EasyPos.FiskalizimiEasyPos.Fillo();
 				InitializeObjects();
 				RouteTable.Routes.MapOwinPath("/External", app => new Startup().Configuration(app));
 
@@ -369,6 +371,7 @@ namespace PlatinumWeb
 		protected void Application_End(object sender, EventArgs e)
 		{
 			IntegrimiManager.Ndalo();
+			DbCore.EasyPos.FiskalizimiEasyPos.Ndalo();
 			ShkruajArsyenEMbylljes();
 		}
 

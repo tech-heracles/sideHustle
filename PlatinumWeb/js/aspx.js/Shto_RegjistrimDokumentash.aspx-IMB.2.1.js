@@ -5069,13 +5069,6 @@ function SucceededCallbackKonfig(result) {  //po
                 continue;
             console.log(colKontrollet[i].KodKontrolli);
             k.SetEnabled(false);
-            if (txtEIC.GetText() == "") {
-                cbEinvoice.SetEnabled(true);
-                cmbProcesi.SetEnabled(true);
-                cmbeInvoiceType.SetEnabled(true);
-            }
-
-
         } cmbFormatiPrintimit.SetEnabled(true);
         lblFormatiPrintimit.SetEnabled(true);
         lejomod = false;
@@ -7882,8 +7875,6 @@ function pastroFushatKokes() {//po
     cbFiskalizo.SetChecked(false);
     cmbOperatori.SetValue(null);
     cmbTipiIVetefaturimit.SetValue(null);
-    UcDocumentEinvoice.SetEnabled(false);
-    upload.SetEnabled(false);
     if (getUrlParameter("gjenerim") == "true") {
         txtNumer.SetText(getUrlParameter("nrDok"));
         txtEIC.SetText(getUrlParameter("eic"));
@@ -7897,15 +7888,6 @@ function pastroFushatKokes() {//po
     //dhe te konvertohet etj etj sic behet te faturat e blerjes
 }
 
-function DokumentEincoiceUpload(s, e) {
-    if (s.GetChecked() == false) {
-        UcDocumentEinvoice.SetEnabled(false);
-        upload.SetEnabled(false);
-    } else {
-        UcDocumentEinvoice.SetEnabled(true);
-        upload.SetEnabled(true);
-    }
-}
 function ButtonClickKategoriSeriali() {
     myButtonClickLupa.LupaUniversal_Click("Zgjidhni kategorine e serialit", 'LupaKategoriSeriali.aspx?vjenNga=Shto_Artikull', widthLupaKF, heightLupaKF);
 }
