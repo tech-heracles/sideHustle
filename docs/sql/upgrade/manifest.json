@@ -471,6 +471,12 @@
       "skedari": "draft/41-fiskalizimi-easypos.sql",
       "lloji": "auto",
       "prova": "OBJECT_ID('dbo.T_FISKAL_DOKUMENTI') IS NOT NULL AND OBJECT_ID('dbo.T_FISKAL_BANKA') IS NOT NULL"
+    },
+    {
+      "id": "draft-42",
+      "skedari": "draft/42-pastrimi-fiskalizimi-vjeter.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('hequr.T_RENDI_42') IS NOT NULL"
     }
   ]
 }

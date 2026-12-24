@@ -174,6 +174,7 @@ namespace PlatinumWeb
 
                 clsNdermarrje nderm = new clsNdermarrje(idNdermarrje);
                 hfState.Set("limitishitjes", nderm.LimitiShitjes);
+                hfState.Set("fiskalizimAktiv", nderm.Fiskalizimi);
                 hfState.Set("idMonedheNderm", nderm.NdermarrjeMonedha);
                 hfState.Set("pershkrimKomponente", clsFunksione.logoAmbient("Shto_RegjistrimDokumentash.aspx?shitje_blerje=" + veprimi, idDok.ToString(), idNdermarrje, idPerdoruesi, true, ci.ToString()));
                 HttpCookie cookie = Request.Cookies["adresa"] ?? new HttpCookie("adresa");
@@ -4352,7 +4353,7 @@ namespace PlatinumWeb
                 && Convert.ToString(cmbNiveli.SelectedItem?.GetFieldValue("Kodi")) == (veprimi == "shitje" ? "FSH" : "FB");
         }
 
-        /// <summary>Kontrollet qe e ndalin ruajtjen; te dhenat e tjera i kontrollon FiskalizimiEasyPos pas ruajtjes.</summary>
+        /// <summary>Kontrollet qe e ndalin ruajtjen; token-in dhe te dhenat e tjera i kontrollon FiskalizimiEasyPos pas ruajtjes.</summary>
         private void KontrolloPerFiskalizim(clsNdermarrje nderm, int statusDokumenti, string veprimi, DateTime dataFatures, string kodKlienti)
         {
             if (!DoFiskalizuar(nderm, statusDokumenti, veprimi))
@@ -4361,8 +4362,6 @@ namespace PlatinumWeb
                 throw new Exception("easyPOS fiskalizon vetëm fatura me datën e sotme. Ndryshoni datën ose hiqni zgjedhjen \"Fiskalizo\".");
             if (veprimi == "blerje" && cmbTipiIVetefaturimit.Text == "")
                 throw new Exception("Plotësoni fushën Tipi i vetëfaturimit!");
-            if (FiskalizimiEasyPos.Mjedisi(nderm.IdNdermarrje) == null)
-                throw new Exception("Ndërmarrja nuk ka token të easyPOS. Vendoseni te Administrimi > Fiskalizimi (easyPOS).");
 
             var klienti = new clsKlientFurnitor();
             klienti.mbushKlientFurnitorSipasKodit(kodKlienti, nderm.IdNdermarrje);

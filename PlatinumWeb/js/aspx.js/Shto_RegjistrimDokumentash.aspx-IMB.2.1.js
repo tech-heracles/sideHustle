@@ -4357,6 +4357,11 @@ function SucceededCallbackKonfig(result) {  //po
     var colKontrollet, colAtrTrupi;
     pageState.colAtrTrupi = colAtrTrupi = result.colAtrTrupi;
     pageState.colKontrollet = colKontrollet = result.colKontroll;
+    if (hfState.Get("fiskalizimAktiv") != true) //kutite e fiskalizimit duken vetem kur ndermarrja e ka fiskalizimin aktiv
+        colKontrollet.forEach(function (kontrolli) {
+            if (['lblFiskalizo', 'cbFiskalizo', 'lblEinvoice', 'cbEinvoice'].indexOf(kontrolli.KodKontrolli) != -1)
+                colAtrTrupi.forEach(function (atributi) { if (atributi.IdKontroll == kontrolli.IdKontrolli) atributi.Visible = false; });
+        });
     enablekursi = colAtrTrupi[colKontrollet.findIndex(function (kontrolli) { return kontrolli.KodKontrolli == "txtKursi"; })].Enabled;
     var arrTabela = ['tblFillim', "tblFund"];
     var arrPrind = ["dvFillim", "dvFundi"];
@@ -7873,6 +7878,7 @@ function pastroFushatKokes() {//po
     txtEIC.SetText('');
     txtNivfKthim.SetText('');
     cbFiskalizo.SetChecked(false);
+    cbEinvoice.SetChecked(false);
     cmbOperatori.SetValue(null);
     cmbTipiIVetefaturimit.SetValue(null);
     if (getUrlParameter("gjenerim") == "true") {
