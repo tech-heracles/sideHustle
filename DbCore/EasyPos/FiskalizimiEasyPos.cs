@@ -609,26 +609,43 @@ WHERE d.IDNDERMARJE = @nd AND d.DTKRIJIMI >= @nga AND d.DTKRIJIMI < DATEADD(DAY,
                 k = Kredencialet(db, idNdermarrje);
             }
 
-            const int FaturaPerFaqe = 1000;
             DateTime sot = Sot();
             var xml = new XElement("Einvoices");
-            for (int faqja = 1; ; faqja++)
-            {
-                JArray faturat = EasyPosKlienti.FaturatCis(k, shitje, new DateTime(sot.Year, 1, 1), sot, faqja);
-                foreach (JObject f in faturat.OfType<JObject>().Where(f => !string.IsNullOrEmpty((string)f["EIC"])))
-                    xml.Add(new XElement("Einvoice",
-                        new XAttribute("Amount", (string)f["TotPrice"] ?? ""),
-                        new XAttribute("DocNumber", (string)f["InvNum"] ?? ""),
-                        new XAttribute("DocType", (string)f["TypeOfInv"] ?? ""),
-                        new XAttribute("EIC", (string)f["EIC"]),
-                        new XAttribute("PartyType", shitje ? "SELLER" : "BUYER"),
-                        new XAttribute("Status", "DELIVERED"),
-                        DataXml("DueDateTime", f["PayDeadline"]),
-                        DataXml("RecDateTime", f["IssueDateTime"])));
-                if (faturat.Count < FaturaPerFaqe)
-                    break;
-            }
+            foreach (JObject f in FaturatCis(k, shitje, new DateTime(sot.Year, 1, 1), sot).Where(f => !string.IsNullOrEmpty((string)f["EIC"])))
+                xml.Add(new XElement("Einvoice",
+                    new XAttribute("Amount", (string)f["TotPrice"] ?? ""),
+                    new XAttribute("DocNumber", (string)f["InvNum"] ?? ""),
+                    new XAttribute("DocType", (string)f["TypeOfInv"] ?? ""),
+                    new XAttribute("EIC", (string)f["EIC"]),
+                    new XAttribute("PartyType", shitje ? "SELLER" : "BUYER"),
+                    new XAttribute("Status", "DELIVERED"),
+                    DataXml("DueDateTime", f["PayDeadline"]),
+                    DataXml("RecDateTime", f["IssueDateTime"])));
             clsKokaShitje.RuajFaturatElektronike(xml.ToString(SaveOptions.DisableFormatting));
+        }
+
+        /// <summary>Te gjitha faqet e nje periudhe; kur tatimet e refuzojne sepse ka shume fatura (kodi 87), periudha ndahet ne dysh.</summary>
+        private static List<JObject> FaturatCis(KredencialetEasyPos k, bool shitje, DateTime nga, DateTime deri)
+        {
+            const int FaturaPerFaqe = 1000;
+            var rez = new List<JObject>();
+            try
+            {
+                for (int faqja = 1; ; faqja++)
+                {
+                    JArray faturat = EasyPosKlienti.FaturatCis(k, shitje, nga, deri, faqja);
+                    rez.AddRange(faturat.OfType<JObject>());
+                    if (faturat.Count < FaturaPerFaqe)
+                        return rez;
+                }
+            }
+            catch (GabimEasyPos ex) when (nga < deri && ex.Message.IndexOf("Excessive number of invoices", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                DateTime mesi = nga.AddDays((deri - nga).Days / 2);
+                rez = FaturatCis(k, shitje, nga, mesi);
+                rez.AddRange(FaturatCis(k, shitje, mesi.AddDays(1), deri));
+                return rez;
+            }
         }
 
         // ora lokale siç vjen (pa zonen), ne formatin qe SQL e lexon njelloj ne çdo gjuhe
