@@ -227,6 +227,9 @@ namespace PlatinumWeb
 			clsToolbarConfig.percaktoTemplateMenu(idGjuha, idViti, idPerdorues, idNdermarrje, aSPxMenu1, DbCore.clsFunksione.GetKomponente(Page.Request), this, MenuInfo, Ruaj_ASPxButton_Click, FshiFilter_ASPxButton_Click, btnPo_Click, btnJo_Click, true, false, false, eshteMeme, false);
 			if ((string)hfState["kodNiveli"] == "LDSHD" || (string)hfState["kodNiveli"] == "LDSHB")
 				aSPxMenu1.Items[5].Text = "Ekzekuto shitje";
+			MenuItem fiskalizo = aSPxMenu1.Items.FindByName("Fiskalizo");
+			if (fiskalizo != null && !new clsNdermarrje(idNdermarrje).Fiskalizimi)
+				fiskalizo.Visible = false;
 		}
 
 

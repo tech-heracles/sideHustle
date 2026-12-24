@@ -92,6 +92,7 @@ namespace PlatinumWeb
 				hfState.Set("idGjuha", IdGjuha);
 				hfState.Set("komponente", komponente);
 				hfState.Set("idNdermarrje", IdNdermarrja);
+				hfState.Set("fiskalizimAktiv", new clsNdermarrje(IdNdermarrja).Fiskalizimi);
 				hfState.Set("idViti", IdViti);
 				hfState.Set("idNdermarrjeVit", IdNdermarrjeVit);
 				hfState.Set("veprimi", veprimi);

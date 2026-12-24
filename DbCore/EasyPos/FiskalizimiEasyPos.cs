@@ -462,6 +462,8 @@ SELECT ID FROM dbo.T_FISKAL_DOKUMENTI WHERE LLOJI = @l AND IDDOKUMENTI = @d;",
                     bool elektronike = (bool?)kerkesa["isEinvoice"] == true;
                     // kur nje prove e meparshme nuk dha pergjigje, fatura mund te jete krijuar: pyetet gjendja para se te dergohet perseri
                     JObject pergjigjja = eProvuar ? EasyPosKlienti.Statusi(k, docId) : null;
+                    if (statusi != StatusiFiskal.PretEic && string.IsNullOrEmpty((string)pergjigjja?["fic"]) && NdreqAfatin(kerkesa))
+                        Exec(db, "UPDATE dbo.T_FISKAL_DOKUMENTI SET KERKESA = @k WHERE ID = @id", P("@id", id), P("@k", kerkesa.ToString(Newtonsoft.Json.Formatting.None)));
                     if (statusi != StatusiFiskal.PretEic && string.IsNullOrEmpty((string)pergjigjja?["fic"]))
                         pergjigjja = veprimi == KerkesaFiskale.Anulim ? EasyPosKlienti.Anulo(k, kerkesa) : EasyPosKlienti.Regjistro(k, kerkesa);
                     if (statusi != StatusiFiskal.PretEic && string.IsNullOrEmpty((string)pergjigjja?["fic"]))
@@ -480,6 +482,16 @@ SELECT ID FROM dbo.T_FISKAL_DOKUMENTI WHERE LLOJI = @l AND IDDOKUMENTI = @d;",
                 }
                 return Rezultati(Rreshti(db, id));
             }
+        }
+
+        /// <summary>Fatura qe ka pritur pertej afatit te pageses do te refuzohej ("afati ne te shkuaren"): afati behet dita e dergimit.</summary>
+        private static bool NdreqAfatin(JObject kerkesa)
+        {
+            string afati = (string)kerkesa["payDeadline"], sot = Sot().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (string.IsNullOrEmpty(afati) || string.CompareOrdinal(afati, sot) >= 0)
+                return false;
+            kerkesa["payDeadline"] = sot;
+            return true;
         }
 
         private static void RuajPergjigjen(SqlConnection db, Dictionary<string, object> r, JObject p, bool elektronike)

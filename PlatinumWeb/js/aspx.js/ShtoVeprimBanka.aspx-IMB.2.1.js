@@ -1782,8 +1782,10 @@ function SucceededCallbackKonfig(fullResult) {
 
     if (Utils.getUrlVar('idfatura') !== typeof (undefined)) //do te lihet keshtu per momentin sepse nuk mund te ruajme faturen ne trup ne ndryshimin e llojit te dokumentit
         konfigurimi_ComboBox.SetEnabled(false);
-    $("#DergoArke").css("display", "flex");
-    $("#DergoArke").css("flex-wrap", "wrap");
+    if (hfState.Get("fiskalizimAktiv") == true) { //veprimi i arkes dergohet te easyPOS vetem kur ndermarrja e ka fiskalizimin aktiv
+        $("#DergoArke").css("display", "flex");
+        $("#DergoArke").css("flex-wrap", "wrap");
+    }
 }
 
 function DateChanged(kontrolloNrAutomatik, dateChangedByUser) {
