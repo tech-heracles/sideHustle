@@ -520,6 +520,11 @@ namespace PlatinumWeb
 				// group is not shown for the others (2026-11-22)
 				if (!DbCore.DbAdmin.clsNdermarrje.EshteRaportuese(DbCore.mySessionObjects.merrIdNdermarrjeSesioni(Session)))
 					NavGrup("analizeBuxheti").ClientVisible = false;
+				// ndryshimi ne mase i TVSH-se nuk eshte komponent me vete: e sheh kush mund te modifikoje artikujt
+				var teDrejtaArtikujt = new DbCore.DbAdmin.clsTeDrejtaRoli();
+				teDrejtaArtikujt.merrTeDrejtaPerKeteKomponente(idPerdoruesi, idNdermarrje, idviti, NdryshimTvshFaqe.KomponentjaArtikujt);
+				Menu("celje", "artikujt", "NdryshimTvsh.aspx").Visible = teDrejtaArtikujt.DMod;
+				NavElement("inventari", "NdryshimTvsh.aspx").Visible = teDrejtaArtikujt.DMod;
 				DevExpress.Web.MenuItem ikonaImazhPerdoruesMenuLart = ASPxMenuPerdoruesi.Items.FindByName("ikonaImazhPerdorues");
 				ikonaImazhPerdoruesMenuLart.Visible = true;
 				ikonaImazhPerdoruesMenuLart.Items.FindByName("LupaPersonalizoPerdorues.aspx").Visible = true;

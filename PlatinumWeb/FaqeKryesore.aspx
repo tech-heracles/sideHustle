@@ -829,6 +829,8 @@
                                                             <Items>
                                                                 <dx:MenuItem Text="Artikujt" Name="Shto_Artikull.aspx?llojiart=afatshkurter" Visible="false">
                                                                 </dx:MenuItem>
+                                                                <dx:MenuItem Text="Ndrysho TVSH-në e artikujve" Name="NdryshimTvsh.aspx" Visible="false">
+                                                                </dx:MenuItem>
                                                                 <dx:MenuItem Text="Artikujt afatgjatë" Name="Shto_Artikull.aspx?llojiart=aqt" Visible="false">
                                                                 </dx:MenuItem>
                                                                 <dx:MenuItem Name="atribute-artikujsh" Text="Atribute të artikujve" Visible="false">
@@ -1433,6 +1435,8 @@
 
                                                         <dxnb:NavBarItem Text="Artikujt" Name="Shto_Artikull.aspx?llojiart=afatshkurter"
                                                             Visible="false">
+                                                        </dxnb:NavBarItem>
+                                                        <dxnb:NavBarItem Text="Ndrysho TVSH-në e artikujve" Name="NdryshimTvsh.aspx" Visible="false">
                                                         </dxnb:NavBarItem>
 
                                                         <dxnb:NavBarItem Name="RegjistrimMagazine.aspx?lloj=hyrje" Text="Dokumentat e hyrjeve"

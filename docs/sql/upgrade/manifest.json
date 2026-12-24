@@ -483,6 +483,12 @@
       "skedari": "draft/43-menyra-e-pageses-ne-printim.sql",
       "lloji": "auto",
       "prova": "OBJECT_DEFINITION(OBJECT_ID('dbo.PRC_RAP_FATURA')) LIKE '%IDMENYREPAGESE=8 OR%'"
+    },
+    {
+      "id": "draft-44",
+      "skedari": "draft/44-ndryshimi-tvsh-artikuj.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('dbo.T_ARTIKUJ_NDRYSHIMTVSH_CMIMI') IS NOT NULL"
     }
   ]
 }

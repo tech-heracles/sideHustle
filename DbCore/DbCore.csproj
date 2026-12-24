@@ -1101,6 +1101,7 @@
     <Compile Include="DbInventari\clsMaturimi.cs" />
     <Compile Include="DbInventari\clsMetodeKostoje.cs" />
     <Compile Include="DbInventari\clsNivelCmimi.cs" />
+    <Compile Include="DbInventari\NdryshimTvsh.cs" />
     <Compile Include="DbInventari\clsNivelZbritje.cs" />
     <Compile Include="DbInventari\clsNjesiArtikulli.cs" />
     <Compile Include="DbInventari\clsNjesiVartese.cs" />
