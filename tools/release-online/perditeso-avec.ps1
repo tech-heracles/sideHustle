@@ -19,6 +19,9 @@
        publikohet instalohet normalisht)
    11. mban mbajVersioneTeVjetra dosje te vjetra (pa te dhena: ato jane levizur), fshin me te vjetrat
    12. i raporton rezultatin serverit te licencave (app-i i licencave: kolona "Versioni" e serverave)
+   13. PC i fikur/rrezuar ne mes te nderrimit (hapat 6-9): <workDir>\nderrimi.json e shenon cdo hap; ekzekutimi i radhes
+       (pas ndezjes, StartWhenAvailable) e kthen sajtin, dosjet e klientit dhe databazat (nga backup-i i atij nderrimi)
+       ne gjendjen e meparshme, ose e perfundon nese nderrimi kishte mbaruar dhe sajti i ri hapet; pastaj vazhdon normalisht
 
   Perdorimi (PowerShell si Administrator):
     .\perditeso-avec.ps1                  kontrollon dhe instalon nese ka version te ri
@@ -193,7 +196,8 @@ function Invoke-Sql([string]$cs, [string]$sql, [hashtable]$param = @{}) {
 }
 function Get-MasterCs([string]$cs) {
     $b = New-Object Data.SqlClient.SqlConnectionStringBuilder $cs
-    $b.InitialCatalog = 'master'; $b.Pooling = $false
+    # indeksi, jo vetia: PowerShell e con "$b.InitialCatalog = ..." te indeksi i IDictionary si celes "InitialCatalog" (gabim)
+    $b['Initial Catalog'] = 'master'; $b['Pooling'] = $false
     return $b.ConnectionString
 }
 function Restore-Databaza([hashtable]$d) {
@@ -267,6 +271,8 @@ function Rename-Me-Riprovim([string]$nga, [string]$ne) {
 function Move-Bashko([string]$src, [string]$dst, [System.Collections.ArrayList]$levizjet) {
     if (-not (Test-Path -LiteralPath $src)) { return }
     if (-not (Test-Path -LiteralPath $dst)) {
+        # shenohet ne ditar PARA levizjes: nese PC fiket ketu, rikthimi e di ku ta kerkoje
+        if ($script:ditar) { [void]$script:ditar.levizjet.Add(@{ nga = $src; ne = $dst }); Save-Ditar '' }
         Move-Item -LiteralPath $src -Destination $dst
         [void]$levizjet.Add(@($src, $dst))
         return
@@ -301,6 +307,130 @@ function Remove-TempAspNet {
         if (Test-Path $root) { Get-ChildItem $root -Force | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue } }
     }
 }
+# ---------- ditari i nderrimit (PC i fikur / i rrezuar ne mes te perditesimit) ----------
+# nderrimi.json shkruhet para cdo hapi qe prek sajtin ose databazat; fshihet kur nderrimi mbaron (mire ose me rikthim).
+# Nese ekziston ne nisjen e radhes, Restore-Nderprerje e kthen sajtin ne gjendjen para nderrimit (ose e perfundon,
+# kur nderrimi kishte mbaruar dhe sajti i ri hapet).
+Add-Type -AssemblyName System.Security
+$ditarPath = Join-Path $workDir 'nderrimi.json'
+$script:ditar = $null
+$fazat = @('ndalim', 'db', 'levizje', 'riemerim', 'kontroll', 'rikthim')
+function Protect-Tekst([string]$t) {
+    [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes($t), $null, 'LocalMachine'))
+}
+function Unprotect-Tekst([string]$t) {
+    [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($t), $null, 'LocalMachine'))
+}
+function New-Ditar([string]$iRi, [string]$vjeter, [string]$versioni, [string]$ngaVersioni, [array]$dbs) {
+    $script:ditar = [ordered]@{
+        koha = (Get-Date).ToString('s'); faza = ''; sajti = $sajti; iRi = $iRi; vjeter = $vjeter
+        versioni = $versioni; ngaVersioni = $ngaVersioni
+        levizjet = New-Object System.Collections.ArrayList
+        dbs = @($dbs | ForEach-Object { @{ emri = $_.emri; db = $_.db; cs = (Protect-Tekst $_.cs) } })
+    }
+    Save-Ditar ''
+}
+function Save-Ditar([string]$faza) {
+    if (-not $script:ditar) { return }
+    if ($faza) { $script:ditar.faza = $faza }
+    $script:ditar | ConvertTo-Json -Depth 5 | Set-Content $ditarPath -Encoding UTF8
+}
+function Remove-Ditar { $script:ditar = $null; Remove-Item $ditarPath -Force -ErrorAction SilentlyContinue }
+
+# Backup-i qe bera avec-db-upgrade.ps1 (-BackupIRi) per kete nderrim: me i riu 'AVEC para upgrade' pas nisjes se ditarit.
+# Pa backup = skriptet nuk kishin nisur (backup-i behet para tyre) = databaza e paprekur.
+function Find-BackupINderrimit([hashtable]$d, [datetime]$nga) {
+    $q = "SELECT TOP (1) m.physical_device_name FROM msdb.dbo.backupset s JOIN msdb.dbo.backupmediafamily m ON m.media_set_id = s.media_set_id
+WHERE s.database_name = @d AND s.name = N'AVEC para upgrade' AND s.type = 'D' AND s.backup_finish_date >= @nga ORDER BY s.backup_finish_date DESC"
+    $r = Invoke-Sql (Get-MasterCs $d.cs) $q @{ '@d' = $d.db; '@nga' = $nga.AddMinutes(-2) }
+    if ($r -is [DBNull]) { return $null }
+    return $r
+}
+
+function Restore-Nderprerje {
+    $j = Get-Content $ditarPath -Raw | ConvertFrom-Json
+    $faza = "$($j.faza)"
+    Write-Log "NDERPRERJE: perditesimi $($j.ngaVersioni) -> $($j.versioni) i $($j.koha) u nderpre ne fazen '$faza'"
+    if ("$($j.sajti)" -ne $sajti) { throw "Ditari $ditarPath eshte per sajtin $($j.sajti), jo per ${sajti}: rregulloje me dore" }
+    $iRi = "$($j.iRi)"; $vjeter = "$($j.vjeter)"
+    $nr = [array]::IndexOf($fazat, $faza)
+
+    if ($nr -lt 0) {
+        # para app_offline: sajti nuk ishte prekur fare
+        Write-Log '  Sajti nuk ishte prekur; vetem pastrim'
+        Remove-Ditar
+        return
+    }
+
+    # nderrimi kishte mbaruar: nese sajti i ri hapet, mbetet
+    if ($faza -eq 'kontroll' -and -not (Test-Path -LiteralPath (Join-Path $sajti 'app_offline.htm')) -and (Get-Instaluar $sajti).versioni -eq $j.versioni) {
+        Remove-TempAspNet
+        Start-Pool
+        $g = Test-Sajti
+        if (-not $g) {
+            Remove-Item -LiteralPath (Join-Path $vjeter 'app_offline.htm') -Force -ErrorAction SilentlyContinue
+            $msg = "AVEC Accounting u perditesua: $($j.ngaVersioni) -> $($j.versioni) (kontrolli i fundit u perfundua pas nderprerjes)"
+            Write-Log "  $msg"; Write-Event $msg 2000
+            Save-Gjendja @{ ok = $true; veprimi = 'perditesim'; versioni = "$($j.versioni)"; ngaVersioni = "$($j.ngaVersioni)" }
+            Send-Raport $true 'perditesim' "$($j.versioni)" "$($j.ngaVersioni)" ''
+            Remove-Ditar
+            return
+        }
+        Write-Log "  Sajti i ri nuk hapet ($g): rikthim"
+    }
+
+    Stop-Pool
+    # 1. sajti i vjeter ne vendin e tij
+    if (Test-Path -LiteralPath $vjeter) {
+        if (Test-Path -LiteralPath $sajti) {
+            if (Test-Path -LiteralPath $iRi) { throw "Ekzistojne $sajti, $vjeter dhe $iRi njekohesisht: rregulloje me dore (shih $ditarPath)" }
+            Rename-Me-Riprovim $sajti $iRi
+        }
+        Rename-Me-Riprovim $vjeter $sajti
+        Write-Log "  $vjeter -> $sajti"
+    }
+    if (-not (Test-Path -LiteralPath $sajti)) { throw "Mungon $sajti dhe nuk u gjet ${vjeter}: rregulloje me dore (shih $ditarPath)" }
+    # 2. dosjet e klientit kthehen (vetem ato qe jane ende te sajti i ri)
+    $kthyer = 0
+    $lev = @($j.levizjet)
+    for ($i = $lev.Count - 1; $i -ge 0; $i--) {
+        $nga = "$($lev[$i].nga)"; $ne = "$($lev[$i].ne)"
+        if ((Test-Path -LiteralPath $ne) -and -not (Test-Path -LiteralPath $nga)) {
+            try { Move-Item -LiteralPath $ne -Destination $nga; $kthyer++ } catch { Write-Log "  KUJDES: nuk u kthye ${ne} -> ${nga}: $($_.Exception.Message)" }
+        }
+    }
+    Write-Log "  $kthyer dosje/skedare te klientit u kthyen"
+    # 3. databazat, nese upgrade-i kishte nisur
+    if ($nr -ge [array]::IndexOf($fazat, 'db')) {
+        foreach ($x in @($j.dbs)) {
+            $d = @{ emri = "$($x.emri)"; db = "$($x.db)"; cs = (Unprotect-Tekst "$($x.cs)"); backup = $null }
+            try {
+                $d.backup = Find-BackupINderrimit $d ([datetime]$j.koha)
+                if (-not $d.backup) { Write-Log "  $($d.emri): pa backup te ketij nderrimi, databaza nuk ishte prekur"; continue }
+                Write-Log "  Rikthim i databazes $($d.emri) nga $($d.backup)"
+                Restore-Databaza $d
+                Write-Log '    u rikthye'
+            } catch {
+                $m2 = "Databaza $($d.emri) NUK u rikthye pas nderprerjes$(if ($d.backup) { " nga $($d.backup)" }): $($_.Exception.Message)"
+                Write-Log "  $m2"; Write-Event $m2 2002
+            }
+        }
+    }
+    # 4. sajti i vjeter ndizet
+    Remove-Item -LiteralPath (Join-Path $sajti 'app_offline.htm') -Force -ErrorAction SilentlyContinue
+    Remove-TempAspNet
+    Start-Pool
+    $g2 = Test-Sajti
+    if ($faza -eq 'kontroll' -and $j.versioni -and "$($j.lloji)" -ne 'rikthim') { Add-Refuzuar "$($j.versioni)" 'sajti i ri nuk hapet (kontrolli pas nderprerjes)' }
+    $vTani = "$((Get-Instaluar $sajti).versioni)"
+    $msg = "Perditesimi $($j.ngaVersioni) -> $($j.versioni) u nderpre (faza '$faza'); sajti u kthye ne $vTani$(if ($g2) { ", POR nuk hapet: $g2" })"
+    Write-Log "  $msg"
+    Write-Event $msg $(if ($g2) { 2002 } else { 2001 })
+    Save-Gjendja @{ ok = $false; veprimi = 'rikthim pas nderprerjes'; versioni = $vTani; gabimi = $msg }
+    Send-Raport $false 'perditesim' "$($j.versioni)" $vTani $msg
+    Remove-Ditar
+}
+
 $offlineHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="30"><title>AVEC Accounting</title></head><body style="font-family:Segoe UI,Arial;text-align:center;padding-top:15%"><h2>AVEC Accounting po perditesohet</h2><p>Faqja rihapet vete pas pak minutash.</p></body></html>'
 
 # Nderron sajtin aktual me $iRi (dosje prane tij). Kthen '' kur sajti i ri hapet; ndryshe kthen sajtin e vjeter dhe kthen gabimin.
@@ -311,13 +441,14 @@ function Switch-Sajti([string]$iRi, [string]$vjeterEmri, [scriptblock]$PasNdalim
     $levizjet = New-Object System.Collections.ArrayList
     $hapi = 'app_offline'
     try {
+        Save-Ditar 'ndalim'
         Set-Content -LiteralPath (Join-Path $sajti 'app_offline.htm') -Value $offlineHtml -Encoding UTF8
         $hapi = 'ndalimi i app pool'; Stop-Pool
-        if ($PasNdalimit) { $hapi = 'upgrade-i i databazes'; & $PasNdalimit }
-        $hapi = 'levizja e dosjeve te klientit'
+        if ($PasNdalimit) { $hapi = 'upgrade-i i databazes'; Save-Ditar 'db'; & $PasNdalimit }
+        $hapi = 'levizja e dosjeve te klientit'; Save-Ditar 'levizje'
         foreach ($d in $dosjet) { Move-Bashko (Join-Path $sajti $d) (Join-Path $iRi $d) $levizjet }
         Write-Log "  $($levizjet.Count) dosje/skedare te klientit u levizen"
-        $hapi = 'riemerimi i sajtit te vjeter'; Rename-Me-Riprovim $sajti $vjeter
+        $hapi = 'riemerimi i sajtit te vjeter'; Save-Ditar 'riemerim'; Rename-Me-Riprovim $sajti $vjeter
         $hapi = 'riemerimi i sajtit te ri'
         try { Rename-Me-Riprovim $iRi $sajti } catch { Rename-Me-Riprovim $vjeter $sajti; throw }
     } catch {
@@ -327,8 +458,10 @@ function Switch-Sajti([string]$iRi, [string]$vjeterEmri, [scriptblock]$PasNdalim
         if ($NeRikthim) { & $NeRikthim }
         Remove-Item -LiteralPath (Join-Path $sajti 'app_offline.htm') -Force -ErrorAction SilentlyContinue
         Start-Pool
+        Remove-Ditar
         return $err
     }
+    Save-Ditar 'kontroll'
     Remove-TempAspNet
     Start-Pool
     Write-Log "  Sajti u nderrua; kontrolli i $urlTest ..."
@@ -336,10 +469,12 @@ function Switch-Sajti([string]$iRi, [string]$vjeterEmri, [scriptblock]$PasNdalim
     if (-not $gabimi) {
         # dosja e vjeter mbetet gati per -Rikthe: pa app_offline.htm (perndryshe IIS jep 503)
         Remove-Item -LiteralPath (Join-Path $vjeter 'app_offline.htm') -Force -ErrorAction SilentlyContinue
+        Remove-Ditar
         return ''
     }
 
     Write-Log "  Sajti i ri NUK hapet ($gabimi): rikthim ne versionin e vjeter"
+    Save-Ditar 'rikthim'
     try {
         Stop-Pool
         Rename-Me-Riprovim $sajti $iRi
@@ -351,6 +486,7 @@ function Switch-Sajti([string]$iRi, [string]$vjeterEmri, [scriptblock]$PasNdalim
         Start-Pool
         $g2 = Test-Sajti
         if ($g2) { Write-Log "  KUJDES: edhe versioni i vjeter nuk hapet ($g2)" } else { Write-Log '  Versioni i vjeter u rikthye dhe hapet' }
+        Remove-Ditar
     } catch {
         $msg = "Perditesimi deshtoi ($gabimi) DHE rikthimi deshtoi: $($_.Exception.Message). Shih $vjeter dhe $iRi."
         Write-Log "  $msg"
@@ -362,10 +498,22 @@ function Switch-Sajti([string]$iRi, [string]$vjeterEmri, [scriptblock]$PasNdalim
 
 # ---------- kryesorja ----------
 $lock = Join-Path $workDir 'perditesimi.lock'
-if ((Test-Path $lock) -and ((Get-Item $lock).LastWriteTime -gt (Get-Date).AddHours(-2))) { Write-Log "Nje perditesim tjeter po punon ($lock); dal"; return }
+# lock-u i nje ekzekutimi qe nuk punon me (PC i fikur/rindezur, procesi i vrare) nuk e bllokon kete:
+# vlen vetem nese procesi i tij eshte gjalle dhe eshte nisur para lock-ut
+if (Test-Path $lock) {
+    $lk = Get-Item $lock
+    $pidL = 0; [void][int]::TryParse("$(Get-Content $lock -TotalCount 1)".Trim(), [ref]$pidL)
+    $p = if ($pidL) { Get-Process -Id $pidL -ErrorAction SilentlyContinue } else { $null }
+    if ($p -and $p.StartTime -le $lk.LastWriteTime.AddSeconds(5) -and $lk.LastWriteTime -gt (Get-Date).AddHours(-3)) { Write-Log "Nje perditesim tjeter po punon (PID $pidL, $lock); dal"; return }
+    Write-Log "Lock i mbetur nga nje ekzekutim qe nuk punon me (PID $pidL, $($lk.LastWriteTime)); vazhdoj"
+}
 Set-Content $lock $PID
 
 try {
+    if (Test-Path $ditarPath) {
+        if ($VetemKontrollo) { Write-Log "KUJDES: $ditarPath tregon nje perditesim te nderprere; rikthehet ne ekzekutimin e radhes (jo me -VetemKontrollo)" }
+        else { Restore-Nderprerje }
+    }
     $inst = Get-Instaluar $sajti
     $vInst = if ($inst) { "$($inst.versioni)" } else { '' }
 
@@ -376,6 +524,9 @@ try {
         # versionet e instaluara para ketij rregullimi e mbanin app_offline.htm ne dosjen -old-
         Remove-Item -LiteralPath (Join-Path $old.FullName 'app_offline.htm') -Force -ErrorAction SilentlyContinue
         Write-Log "RIKTHIM: $vInst -> $(if ($vOld) { $vOld.versioni } else { '(pa version)' }) nga $($old.FullName)"
+        $vjEmri = "$emri-rikthyer-$($vInst -replace '[^\w\.-]', '_')-$(Get-Date -Format 'yyyyMMdd-HHmm')"
+        New-Ditar $old.FullName (Join-Path $prindi $vjEmri) $(if ($vOld) { "$($vOld.versioni)" } else { '' }) $vInst @()
+        $script:ditar['lloji'] = 'rikthim'
         $err = Switch-Sajti $old.FullName "$emri-rikthyer-$($vInst -replace '[^\w\.-]', '_')-$(Get-Date -Format 'yyyyMMdd-HHmm')"
         if ($err) { throw "Rikthimi deshtoi: $err" }
         if ($vInst) { Add-Refuzuar $vInst 'rikthim me dore (-Rikthe)' }
@@ -455,7 +606,9 @@ try {
     }
     Write-Log "Paketa $v gati ne $iRi; nderrimi i sajtit"
 
-    $err = Switch-Sajti $iRi "$emri-old-$(if ($vInst) { $vInst -replace '[^\w\.-]', '_' } else { 'pa-version' })-$(Get-Date -Format 'yyyyMMdd-HHmm')" $upgradeDb $riktheDb
+    $vjEmri = "$emri-old-$(if ($vInst) { $vInst -replace '[^\w\.-]', '_' } else { 'pa-version' })-$(Get-Date -Format 'yyyyMMdd-HHmm')"
+    New-Ditar $iRi (Join-Path $prindi $vjEmri) $v $vInst $script:dbs
+    $err = Switch-Sajti $iRi $vjEmri $upgradeDb $riktheDb
     if ($err) {
         if ($err -like 'sajti i ri nuk hapet*' -or $err -like 'upgrade-i i databazes*') { Add-Refuzuar $v $err }
         $msg = "Perditesimi ne $v deshtoi, sajti mbeti/u kthye ne $vInst. $err"
