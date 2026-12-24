@@ -151,7 +151,7 @@ namespace DbCore.EasyPos
             }
 
             if (statusi == 401)
-                throw new GabimEasyPos("easyPOS nuk e pranon token-in. Kontrolloni token-in dhe mjedisin (dev/prod) te dega administrative.", false, true);
+                throw new GabimEasyPos("easyPOS nuk e pranon token-in. Kontrolloni token-in dhe mjedisin (dev/prod) te Administrimi > Fiskalizimi (easyPOS).", false, true);
             if (statusi >= 500 || statusi == 408 || statusi == 429)
                 throw new GabimEasyPos($"easyPOS nuk është i disponueshëm ({statusi}).", true);
             if (statusi >= 400)
