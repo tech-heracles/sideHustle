@@ -582,6 +582,61 @@
             for (var i = 0; i < k.length; i++) if (!k[i].placeholder) k[i].placeholder = 'Kodi…';
         }
 
+        // article grid in a narrow window: every column shrinks by the same factor, so the VAT level, the row number and
+        // the delete button were cut. They get a minimum width, taken from the wider text columns (not from the amounts).
+        var MINIMET = { txtNrRendor: 20, cbTVSH: 70, txtFshi: 36 };
+        var DHENESIT = ['cmbLloji', 'txtPershkrimi', 'cmbNjesia', 'txtSasia', 'txtZbritja', 'txtShenime'];
+        var shkalla = 1;
+        function gjeresiteGrides(grid, gjeresia) {
+            var kol = (grid.jqGrid('getGridParam', 'colModel') || []).filter(function (c) { return c.hidden === false; });
+            if (!kol.length || !(gjeresia > 0)) return;
+            var shuma = 0;
+            kol.forEach(function (c) {
+                // avecBaza: the configured width; a column the user has dragged gets a new one
+                if (c.avecBaza === undefined) c.avecBaza = c.widthOrg;
+                else if (c.widthOrg !== c.avecVendosur) c.avecBaza = c.widthOrg / shkalla;
+                shuma += c.avecBaza;
+            });
+            shkalla = (gjeresia - 5 * kol.length - 18) / shuma;   // cell padding and the scroll bar
+            var mungon = 0, dhenesit = 0;
+            kol.forEach(function (c) {
+                c.avecRe = c.avecBaza * shkalla;
+                var min = MINIMET[c.name];
+                if (min && c.avecRe < min) { mungon += min - c.avecRe; c.avecRe = min; }
+                if (DHENESIT.indexOf(c.name) >= 0) dhenesit += c.avecRe;
+            });
+            var ul = dhenesit > 0 ? Math.max(0.6, 1 - mungon / dhenesit) : 1;
+            kol.forEach(function (c) {
+                if (DHENESIT.indexOf(c.name) >= 0) c.avecRe *= ul;
+                c.widthOrg = c.avecVendosur = c.avecRe;
+            });
+        }
+        function lidhGriden() {
+            var g = window.myJQGrid, jq = window.jQuery;
+            if (!g || !g.fixGridWidth || !jq) return;
+            if (!g.avec3B) {
+                g.avec3B = true;
+                var baza = g.fixGridWidth;
+                g.fixGridWidth = function (grid, div, niveli) {
+                    try {
+                        var acc = jq('#accordition');
+                        if (grid && grid.attr('id') === 'rowed5') gjeresiteGrides(grid, (acc.width() || div.width()) - 30);
+                    } catch (e) { }
+                    return baza.apply(this, arguments);
+                };
+            }
+            // a grid built (again) before this script had its columns shrunk evenly
+            var grid = jq('#rowed5');
+            var kol = grid[0] && grid[0].grid && grid.jqGrid('getGridParam', 'colModel');
+            if (kol && kol.some(function (c) { return c.name === 'cbTVSH' && c.hidden === false && c.avecBaza === undefined; })) g.fixGridWidth(grid, jq('#divgride2'));
+        }
+
+        // Pershkrimi and Adresa show one line like the other fields: the whole text as a tooltip
+        function tekstetEGjata() {
+            var m = koke.querySelectorAll('.dxeMemo_Material textarea');
+            for (var i = 0; i < m.length; i++) if (m[i].title !== m[i].value) m[i].title = m[i].value;
+        }
+
         // the splitter (Height=100%) sat under the toolbar row and ran past the bottom of the frame, so the bottom
         // bar would be cut: it is fitted to the frame
         function pershtatSplitter() {
@@ -602,6 +657,8 @@
             try { pershtatSplitter(); } catch (e) { }
             try { mbushPanelin(); } catch (e) { }
             try { rreshtiHyrjes(); } catch (e) { }
+            try { lidhGriden(); } catch (e) { }
+            try { tekstetEGjata(); } catch (e) { }
             var n = nenshkrim();
             if (n !== iFundit) {
                 // editors laid out for the old widths get their new size (only when the layout changed)
@@ -636,6 +693,8 @@
             var ro = new ResizeObserver(function () { mbushPanelin(); if (!neZbatim) kerko(150); });
             [pane, butonat, seksioniFund].forEach(function (e) { if (e) ro.observe(e); });
         }
+        koke.addEventListener('change', tekstetEGjata);
+        [600, 2000, 4000].forEach(function (v) { setTimeout(function () { try { lidhGriden(); tekstetEGjata(); } catch (e) { } }, v); });
         setTimeout(mbushPanelin, 600);
         setTimeout(mbushPanelin, 2000);
     }

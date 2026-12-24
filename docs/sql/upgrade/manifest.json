@@ -489,6 +489,12 @@
       "skedari": "draft/44-ndryshimi-tvsh-artikuj.sql",
       "lloji": "auto",
       "prova": "OBJECT_ID('dbo.T_ARTIKUJ_NDRYSHIMTVSH_CMIMI') IS NOT NULL"
+    },
+    {
+      "id": "draft-45",
+      "skedari": "draft/45-etiketat-pa-dy-pika.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('hequr.T_ETIKETAT_45') IS NOT NULL"
     }
   ]
 }

@@ -662,3 +662,164 @@ body.avec-3b #tblFillim td.avec-lbl .dxeBase_Material {
     white-space: normal !important;
     line-height: 1.2;
 }
+
+/* ---- 3B, 2026-12-24 (Alkid): koka e njetrajtshme, gjendja e dokumentit, tabela dhe paneli djathtas ---- */
+
+/* cdo rresht i kokes me te njejten lartesi */
+body.avec-3b #tblFillim:not(.avec-mat) > tbody {
+    grid-auto-rows: minmax(30px, auto);
+}
+
+/* fushat e mbyllura: e njejta kornize dhe i njejti sfond si te hapurat, vetem teksti me i zbehte */
+body.avec-3b #tblFillim table.dxeDisabled_Material,
+body.avec-3b #tblFillim table.dxeReadOnly_Material,
+body.avec-3b #tblFund table.dxeDisabled_Material,
+body.avec-3b #tblFund table.dxeReadOnly_Material {
+    background: var(--avec-surface-high) !important;
+    border-style: solid !important;
+    border-color: var(--avec-border) !important;
+}
+
+body.avec-3b #tblFillim table.dxeDisabled_Material input,
+body.avec-3b #tblFillim table.dxeDisabled_Material textarea,
+body.avec-3b #tblFund table.dxeDisabled_Material input,
+body.avec-3b #tblFund table.dxeDisabled_Material textarea {
+    background: transparent !important;
+    color: #a9a9a4 !important;
+}
+
+/* teksti pa fushe (Krijuesi) dhe kutite fillojne ku fillon korniza / teksti i fushave */
+body.avec-3b #tblFillim:not(.avec-mat) td.avec-on:not(.avec-lbl) > span.dxeBase_Material:not(.dxichCellSys) {
+    padding-left: 13px;
+    color: #a9a9a4 !important;
+}
+
+/* Pershkrimi dhe Adresa: nje rresht si fushat e tjera; kur shkruhet hapen mbi fushat poshte, pa e levizur koken */
+body.avec-3b #tblFillim:not(.avec-mat) td.avec-on:not(.avec-lbl) {
+    position: relative;
+    min-height: 28px;
+}
+
+body.avec-3b #tblFillim:not(.avec-mat) table.dxeMemo_Material {
+    box-sizing: border-box;
+    height: 28px !important;
+    background: var(--avec-surface-high) !important;
+    border: 1px solid var(--avec-border) !important;
+    border-radius: 6px !important;
+}
+
+body.avec-3b #tblFillim:not(.avec-mat) table.dxeMemo_Material td {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+body.avec-3b #tblFillim:not(.avec-mat) table.dxeMemo_Material textarea {
+    display: block;
+    box-sizing: border-box;
+    height: 26px !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    font-size: 13px !important;
+    line-height: 18px !important;
+    resize: none;
+    scrollbar-width: none;
+}
+
+body.avec-3b #tblFillim:not(.avec-mat) table.dxeMemo_Material:focus-within {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 40;
+    height: 84px !important;
+    border-color: var(--avec-orange, #e8683a) !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .5);
+}
+
+body.avec-3b #tblFillim:not(.avec-mat) table.dxeMemo_Material:focus-within textarea {
+    height: 82px !important;
+    scrollbar-width: thin;
+}
+
+/* gjendja e dokumentit (gri / e gjelber / e kuqe / e kalter): larg nga teksti */
+body.avec-3b [id$="_pnlLidhur"] td {
+    padding: 0 0 4px !important;
+    vertical-align: middle;
+}
+
+body.avec-3b [id$="_pnlLidhur"] td > img {
+    display: block;
+    margin: 0 8px 0 4px;
+}
+
+/* titujt e tabeles kalojne ne rresht te dyte ne vend qe te priten */
+body.avec-3b #gview_rowed5 .ui-jqgrid-htable th {
+    vertical-align: middle;
+    letter-spacing: .02em;
+}
+
+body.avec-3b #gview_rowed5 .ui-jqgrid-htable th > div {
+    height: auto !important;
+    white-space: normal !important;
+    line-height: 1.2;
+}
+
+/* paneli djathtas: butona te vegjel ne te djathte */
+body.avec-3b #ASPxSplitter1_pnl2 > table > tbody > tr > td {
+    width: 100% !important;
+    padding: 0 0 6px 6px;
+    text-align: right;
+}
+
+body.avec-3b #ASPxSplitter1_pnl2 > table > tbody > tr > td + td {
+    width: 1px !important;
+}
+
+body.avec-3b #ASPxSplitter1_btnMbyllur,
+body.avec-3b #ASPxSplitter1_btnHapur {
+    display: inline-block !important;
+    box-sizing: border-box;
+    width: 30px !important;
+    min-width: 0 !important;
+    height: 28px !important;
+    background: var(--avec-surface-high) !important;
+    border: 1px solid var(--avec-border) !important;
+    border-radius: 6px !important;
+    color: var(--avec-orange, #e8683a) !important;
+    box-shadow: none !important;
+}
+
+body.avec-3b #ASPxSplitter1_btnMbyllur:hover,
+body.avec-3b #ASPxSplitter1_btnHapur:hover {
+    border-color: var(--avec-orange, #e8683a) !important;
+}
+
+body.avec-3b #ASPxSplitter1_btnMbyllur .dxb,
+body.avec-3b #ASPxSplitter1_btnHapur .dxb {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100% !important;
+    height: 26px !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+body.avec-3b #ASPxSplitter1_btnMbyllur .dxb span,
+body.avec-3b #ASPxSplitter1_btnHapur .dxb span {
+    padding: 0 !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+    color: var(--avec-orange, #e8683a) !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+}
+
+/* ikona "zgjidh te dhenat qe shfaqen" ne koken e grupeve (ishte images/new/flash.png) */
+body.avec-3b a[id*="_ASPxNavBar1_GHTC"] img[src*="flash.png"] {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8683a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3'/%3E%3Ccircle cx='15' cy='6' r='2'/%3E%3Ccircle cx='9' cy='12' r='2'/%3E%3Ccircle cx='15' cy='18' r='2'/%3E%3C/svg%3E");
+    width: 16px !important;
+    height: 16px !important;
+    vertical-align: middle;
+}

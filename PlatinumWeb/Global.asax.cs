@@ -260,13 +260,33 @@ namespace PlatinumWeb
 				if (p.Header == null || p.IsCallback) return;
 				var sm = System.Web.UI.ScriptManager.GetCurrent(p);
 				if (sm != null && sm.IsInAsyncPostBack) return;
+				foreach (var css in p.Header.Controls.OfType<System.Web.UI.HtmlControls.HtmlLink>())
+				{
+					var href = (css.Href ?? "").Split('?')[0];
+					if (href.IndexOf("App_Themes/Avec/", StringComparison.OrdinalIgnoreCase) < 0) continue;
+					css.EnableViewState = false; // the version must not come back from the view state of an older page
+					css.Href = MeVersion(href);
+				}
 				try
 				{
+					// data-inner: the address FaqeKryesore uses to load js/avec-inner.js in the pages of the main frame
 					p.Header.Controls.Add(new System.Web.UI.LiteralControl(
-						"<script src=\"" + VirtualPathUtility.ToAbsolute("~/js/avec-tags.js") + "?v=5\" defer></script>"));
+						"<script id=\"avec-tags-js\" data-inner=\"" + MeVersion("~/js/avec-inner.js") + "\" src=\"" + MeVersion("~/js/avec-tags.js") + "\" defer></script>"));
 				}
 				catch (HttpException) { /* a <head> with <%= %> blocks cannot take controls; the page keeps the plain theme */ }
 			};
+		}
+
+		// Address of a theme file with the date of the file as version: the browser keeps its copy until an update changes the file.
+		public static string MeVersion(string rruga)
+		{
+			var url = VirtualPathUtility.ToAbsolute(rruga);
+			try
+			{
+				var skedari = new System.IO.FileInfo(HostingEnvironment.MapPath(url));
+				return skedari.Exists ? url + "?v=" + skedari.LastWriteTimeUtc.ToString("yyyyMMddHHmmss", System.Globalization.CultureInfo.InvariantCulture) : url;
+			}
+			catch (Exception) { return url; }
 		}
 
 		protected void Application_BeginRequest(object sender, EventArgs e)
