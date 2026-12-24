@@ -599,6 +599,9 @@ WHERE d.IDNDERMARJE = @nd AND d.DTKRIJIMI >= @nga AND d.DTKRIJIMI < DATEADD(DAY,
             KredencialetEasyPos k;
             using (SqlConnection db = Hap())
             {
+                // tabelen e krijon procedura e ruajtjes: pa asnje sinkronizim te meparshem raporti nuk do te hapej
+                if (Skalar(db, "SELECT OBJECT_ID('dbo.T_FATURAEINVOICE', 'U')") == null)
+                    clsKokaShitje.RuajFaturatElektronike("<Einvoices/>");
                 if (!KaTabelat(db))
                     return;
                 if (Skalar(db, "SELECT 1 FROM dbo.T_FISKAL_KONFIGURIMI WHERE IDNDERMARJE = @nd", P("@nd", idNdermarrje)) == null)
