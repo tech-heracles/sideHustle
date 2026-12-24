@@ -96,7 +96,7 @@ Do this on a test server or a second database on their server, **not** on the li
 3. **Their production settings.** The package overwrites `Web.config`. Copy `webhookAuthToken` and any other
    `appSettings` value that differs from ours (e.g. mail settings) from **their current** `Web.config` into their
    `avecLicense.config` (values there take precedence). Fiscalization has no settings in the config files any more: after
-   the upgrade enter the easyPOS token and the environment (dev/prod) of every administrative branch in
+   the upgrade enter the easyPOS token and the environment (dev/prod) of every company in
    Administrimi > Fiskalizimi (easyPOS). **STOP** if they fiscalize for real and have no production token yet.
 4. Run `apply-optimisation.ps1` on the live database. **STOP** if any script fails. Keep the `.log` it writes.
 

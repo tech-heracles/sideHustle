@@ -1,6 +1,6 @@
 /*
   DRAFT 41 (2026-12-24): fiskalizimi me easyPOS (DbCore/EasyPos), ne vend te fiskalizimit te vjeter me certifikate.
-  - T_FISKAL_KONFIGURIMI: per cdo dege administrative mjedisi (dev/prod) dhe token-i i easyPOS, i enkriptuar me DPAPI te serverit
+  - T_FISKAL_KONFIGURIMI: per cdo ndermarrje mjedisi (dev/prod) dhe token-i i easyPOS, i enkriptuar me DPAPI te serverit
     (ne nje server tjeter token-i vendoset perseri);
   - T_FISKAL_DOKUMENTI: kerkesa e derguar per cdo dokument (docId unik, gjendja, gabimi, IIC/FIC/EIC, linku i QR).
     LLOJI: F fature (IDDOKUMENTI = T_KOKASHITJE.IDSHITJEKOKA), H balanca e hapjes, D depozitim, W terheqje.
@@ -14,7 +14,7 @@ SET NOCOUNT ON;
 
 IF OBJECT_ID('dbo.T_FISKAL_KONFIGURIMI', 'U') IS NULL
     CREATE TABLE dbo.T_FISKAL_KONFIGURIMI (
-        IDDEGEADMINISTRATIVE int NOT NULL CONSTRAINT PK_T_FISKAL_KONFIGURIMI PRIMARY KEY,
+        IDNDERMARJE     int NOT NULL CONSTRAINT PK_T_FISKAL_KONFIGURIMI PRIMARY KEY,
         MJEDISI         varchar(4) NOT NULL CONSTRAINT CK_T_FISKAL_KONFIGURIMI_M CHECK (MJEDISI IN ('dev', 'prod')),
         TOKEN           varchar(max) NOT NULL,
         IDPERDORUESI    int NULL,
@@ -29,7 +29,6 @@ BEGIN
         LLOJI           char(1) NOT NULL CONSTRAINT CK_T_FISKAL_DOKUMENTI_L CHECK (LLOJI IN ('F', 'H', 'D', 'W')),
         IDDOKUMENTI     int NOT NULL,
         IDNDERMARJE     int NOT NULL,
-        IDDEGE          int NOT NULL,
         MJEDISI         varchar(4) NOT NULL,
         DOCID           varchar(100) NOT NULL,           -- ruhet para dergimit: riprovimi me te njejtin docId nuk fiskalizon dy here
         VEPRIMI         varchar(10) NOT NULL,            -- register / cancel / initiate / deposit / withdraw

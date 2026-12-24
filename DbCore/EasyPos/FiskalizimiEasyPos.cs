@@ -33,13 +33,6 @@ namespace DbCore.EasyPos
         public bool Sukses => Statusi == StatusiFiskal.Fiskalizuar || Statusi == StatusiFiskal.PretEic;
     }
 
-    public sealed class KonfigurimiDeges
-    {
-        public int IdDege;
-        public string Kodi, Pershkrimi, Mjedisi;
-        public bool KaToken;
-    }
-
     /// <summary>
     /// Fiskalizimi i dokumenteve te Accounting me easyPOS. Dokumenti ruhet i pari ne Accounting; pastaj kerkesa me docId unik ruhet
     /// ne T_FISKAL_DOKUMENTI dhe dergohet. Kur rezultati nuk dihet (internet, tatimet) mbetet "ne pritje" dhe agjenti e provon
@@ -60,73 +53,42 @@ namespace DbCore.EasyPos
         private static Timer kohematesi;
         private static int neEkzekutim;
 
-        // ===================== Konfigurimi i degeve =====================
+        // ===================== Konfigurimi i ndermarrjes =====================
 
-        public static List<KonfigurimiDeges> Deget(int idNdermarrje)
+        /// <summary>Mjedisi (dev/prod) i token-it te ruajtur te ndermarrjes; null kur nuk ka token.</summary>
+        public static string Mjedisi(int idNdermarrje)
         {
             using (SqlConnection db = Hap())
-                return Lexo(db, @"SELECT d.IDDEGEADMINISTRATIVE, d.KODI, d.PERSHKRIMI, k.MJEDISI, k.TOKEN
-FROM dbo.T_DEGEADMINISTRATIVE d LEFT JOIN dbo.T_FISKAL_KONFIGURIMI k ON k.IDDEGEADMINISTRATIVE = d.IDDEGEADMINISTRATIVE
-WHERE d.IDNDERMARJE = @nd AND d.IDSTATUSDOK <> 2 ORDER BY d.KODI", P("@nd", idNdermarrje))
-                    .Select(r => new KonfigurimiDeges
-                    {
-                        IdDege = Convert.ToInt32(r["IDDEGEADMINISTRATIVE"]),
-                        Kodi = Convert.ToString(r["KODI"]).Trim(),
-                        Pershkrimi = Convert.ToString(r["PERSHKRIMI"]).Trim(),
-                        Mjedisi = (string)r["MJEDISI"],
-                        KaToken = !string.IsNullOrEmpty((string)r["TOKEN"]),
-                    }).ToList();
+                return KaTabelat(db) ? Skalar(db, "SELECT MJEDISI FROM dbo.T_FISKAL_KONFIGURIMI WHERE IDNDERMARJE = @nd", P("@nd", idNdermarrje)) as string : null;
         }
 
-        /// <summary>Ruan mjedisin dhe token-in e deges (i enkriptuar per kete server). Token bosh = mbetet ai qe ishte, vetem ne te njejtin mjedis.</summary>
-        public static void RuajKonfigurimin(int idNdermarrje, int idDege, string mjedisi, string token, int idPerdoruesi)
+        /// <summary>Ruan mjedisin dhe token-in e ndermarrjes (i enkriptuar per kete server). Token bosh = mbetet ai qe ishte, vetem ne te njejtin mjedis.</summary>
+        public static void RuajKonfigurimin(int idNdermarrje, string mjedisi, string token, int idPerdoruesi)
         {
-            using (SqlConnection db = Hap())
+            if (string.IsNullOrWhiteSpace(token))
             {
-                KontrolloDegen(db, idNdermarrje, idDege);
-                var vjeter = Lexo(db, "SELECT MJEDISI, TOKEN FROM dbo.T_FISKAL_KONFIGURIMI WHERE IDDEGEADMINISTRATIVE = @d", P("@d", idDege)).FirstOrDefault();
-                if (string.IsNullOrWhiteSpace(token))
-                {
-                    if (vjeter == null || (string)vjeter["MJEDISI"] != mjedisi)
-                        throw new GabimFature("Vendosni token-in e easyPOS për mjedisin e zgjedhur.");
-                    return;
-                }
-                string ruajtur = Enkripto(new KredencialetEasyPos(token, mjedisi).Token);
-                Exec(db, @"UPDATE dbo.T_FISKAL_KONFIGURIMI SET MJEDISI = @m, TOKEN = @t, IDPERDORUESI = @p, DTMODIFIKIMI = GETDATE() WHERE IDDEGEADMINISTRATIVE = @d;
-IF @@ROWCOUNT = 0 INSERT dbo.T_FISKAL_KONFIGURIMI (IDDEGEADMINISTRATIVE, MJEDISI, TOKEN, IDPERDORUESI) VALUES (@d, @m, @t, @p);",
-                    P("@d", idDege), P("@m", mjedisi), P("@t", ruajtur), P("@p", idPerdoruesi));
+                if (Mjedisi(idNdermarrje) != mjedisi)
+                    throw new GabimFature("Vendosni token-in e easyPOS për mjedisin e zgjedhur.");
+                return;
             }
+            string ruajtur = Enkripto(new KredencialetEasyPos(token, mjedisi).Token);
+            using (SqlConnection db = Hap())
+                Exec(db, @"UPDATE dbo.T_FISKAL_KONFIGURIMI SET MJEDISI = @m, TOKEN = @t, IDPERDORUESI = @p, DTMODIFIKIMI = GETDATE() WHERE IDNDERMARJE = @nd;
+IF @@ROWCOUNT = 0 INSERT dbo.T_FISKAL_KONFIGURIMI (IDNDERMARJE, MJEDISI, TOKEN, IDPERDORUESI) VALUES (@nd, @m, @t, @p);",
+                    P("@nd", idNdermarrje), P("@m", mjedisi), P("@t", ruajtur), P("@p", idPerdoruesi));
         }
 
-        public static bool KaToken(int idDege)
+        public static void FshiKonfigurimin(int idNdermarrje)
         {
             using (SqlConnection db = Hap())
-                return KaTabelat(db) && Skalar(db, "SELECT 1 FROM dbo.T_FISKAL_KONFIGURIMI WHERE IDDEGEADMINISTRATIVE = @d", P("@d", idDege)) != null;
-        }
-
-        public static void FshiKonfigurimin(int idNdermarrje, int idDege)
-        {
-            using (SqlConnection db = Hap())
-            {
-                KontrolloDegen(db, idNdermarrje, idDege);
-                Exec(db, "DELETE FROM dbo.T_FISKAL_KONFIGURIMI WHERE IDDEGEADMINISTRATIVE = @d", P("@d", idDege));
-            }
+                Exec(db, "DELETE FROM dbo.T_FISKAL_KONFIGURIMI WHERE IDNDERMARJE = @nd", P("@nd", idNdermarrje));
         }
 
         /// <summary>Provon token-in e ruajtur duke lexuar operatoret e biznesit nga easyPOS.</summary>
-        public static List<KeyValuePair<string, string>> Provo(int idNdermarrje, int idDege)
+        public static List<KeyValuePair<string, string>> Provo(int idNdermarrje)
         {
             using (SqlConnection db = Hap())
-            {
-                KontrolloDegen(db, idNdermarrje, idDege);
-                return EasyPosKlienti.Operatoret(Kredencialet(db, idDege));
-            }
-        }
-
-        private static void KontrolloDegen(SqlConnection db, int idNdermarrje, int idDege)
-        {
-            if (Skalar(db, "SELECT 1 FROM dbo.T_DEGEADMINISTRATIVE WHERE IDDEGEADMINISTRATIVE = @d AND IDNDERMARJE = @nd AND IDSTATUSDOK <> 2", P("@d", idDege), P("@nd", idNdermarrje)) == null)
-                throw new GabimFature("Dega administrative nuk u gjet.");
+                return EasyPosKlienti.Operatoret(Kredencialet(db, idNdermarrje));
         }
 
         /// <summary>Kodi SWIFT i bankave qe dalin ne fature: pa te easyPOS nuk e pranon llogarine bankare.</summary>
@@ -152,11 +114,11 @@ IF @s <> '' INSERT dbo.T_FISKAL_BANKA (IDBANKA, SWIFT) SELECT IDBANKA, @s FROM d
                     P("@b", idBanka), P("@nd", idNdermarrje), P("@s", swift));
         }
 
-        private static KredencialetEasyPos Kredencialet(SqlConnection db, int idDege)
+        private static KredencialetEasyPos Kredencialet(SqlConnection db, int idNdermarrje)
         {
-            var r = Lexo(db, "SELECT MJEDISI, TOKEN FROM dbo.T_FISKAL_KONFIGURIMI WHERE IDDEGEADMINISTRATIVE = @d", P("@d", idDege)).FirstOrDefault();
+            var r = Lexo(db, "SELECT MJEDISI, TOKEN FROM dbo.T_FISKAL_KONFIGURIMI WHERE IDNDERMARJE = @nd", P("@nd", idNdermarrje)).FirstOrDefault();
             if (r == null)
-                throw new GabimFature("Dega administrative nuk ka token të easyPOS. Vendoseni te Administrimi > Fiskalizimi (easyPOS).");
+                throw new GabimFature("Ndërmarrja nuk ka token të easyPOS. Vendoseni te Administrimi > Fiskalizimi (easyPOS).");
             return new KredencialetEasyPos(Dekripto((string)r["TOKEN"]), (string)r["MJEDISI"]);
         }
 
@@ -191,13 +153,13 @@ IF @s <> '' INSERT dbo.T_FISKAL_BANKA (IDBANKA, SWIFT) SELECT IDBANKA, @s FROM d
                     if (ekzistues != null && (StatusiFiskal)Convert.ToByte(ekzistues["STATUSI"]) != StatusiFiskal.Refuzuar)
                         return Dergo(db, Convert.ToInt64(ekzistues["ID"]));   // e derguar tashme: vazhdon e njejta kerkese
 
-                    FaturaFiskale f = LexoFaturen(db, idKoka, elektronike, out int idNdermarrje, out int idDege);
-                    KredencialetEasyPos k = Kredencialet(db, idDege);
+                    FaturaFiskale f = LexoFaturen(db, idKoka, elektronike, out int idNdermarrje);
+                    KredencialetEasyPos k = Kredencialet(db, idNdermarrje);
                     if (!string.IsNullOrEmpty(f.IicOrigjinale))
                         f.KthimIPlote = f.KthimIPlote && Skalar(db, "SELECT 1 FROM dbo.T_FISKAL_DOKUMENTI WHERE LLOJI = 'F' AND IIC = @i AND MJEDISI = @m AND STATUSI IN (1, 3)",
                             P("@i", f.IicOrigjinale), P("@m", k.Mjedisi)) != null;   // anulimi merr te dhenat nga fatura e ruajtur te easyPOS
                     JObject kerkesa = KerkesaFiskale.Nderto(f, Sot(), out string veprimi);
-                    return Dergo(db, FutNeRadhe(db, Fature, idKoka, idNdermarrje, idDege, k.Mjedisi, veprimi, kerkesa, idPerdoruesi));
+                    return Dergo(db, FutNeRadhe(db, Fature, idKoka, idNdermarrje, k.Mjedisi, veprimi, kerkesa, idPerdoruesi));
                 }
             }
             catch (GabimFature ex)
@@ -235,11 +197,10 @@ IF @s <> '' INSERT dbo.T_FISKAL_BANKA (IDBANKA, SWIFT) SELECT IDBANKA, @s FROM d
             }
         }
 
-        private static FaturaFiskale LexoFaturen(SqlConnection db, int idKoka, bool elektronike, out int idNdermarrje, out int idDege)
+        private static FaturaFiskale LexoFaturen(SqlConnection db, int idKoka, bool elektronike, out int idNdermarrje)
         {
             var koka = new clsKokaShitje(idKoka);
             idNdermarrje = koka.IdNdermarrje;
-            idDege = koka.IdDegeAdministrative;
             var nd = new clsNdermarrje(idNdermarrje);
             if (!nd.Fiskalizimi)
                 throw new GabimFature("Ndërmarrja nuk e ka të aktivizuar fiskalizimin.");
@@ -252,8 +213,6 @@ IF @s <> '' INSERT dbo.T_FISKAL_BANKA (IDBANKA, SWIFT) SELECT IDBANKA, @s FROM d
                 throw new GabimFature("Fiskalizohen vetëm faturat e shitjes dhe autofaturat e blerjes.");
             if (Skalar(db, "IF OBJECT_ID('dbo.T_POS_SHITJE', 'U') IS NOT NULL SELECT TOP (1) 1 FROM dbo.T_POS_SHITJE WHERE IDKOKASHITJE = @d", P("@d", idKoka)) != null)
                 throw new GabimFature("Dokumenti vjen nga AVEC POS: fiskalizimi i tij bëhet te POS-i.");
-            if (idDege <= 0)
-                throw new GabimFature("Plotësoni degën administrative.");
 
             var kf = new clsKlientFurnitor(koka.IdKlientFurnitor);
             var f = new FaturaFiskale
@@ -412,14 +371,12 @@ IF @s <> '' INSERT dbo.T_FISKAL_BANKA (IDBANKA, SWIFT) SELECT IDBANKA, @s FROM d
                         throw new GabimFature("easyPOS pranon vetëm veprime arke me datën e sotme.");
                     if (KodiMonedhes(arka.IdMonedhaBanka) != "ALL")
                         throw new GabimFature("Te easyPOS deklarohet vetëm arka në lekë.");
-                    if (arka.IdDegeAdministrative <= 0)
-                        throw new GabimFature("Plotësoni degën administrative te arka.");
                     var r = Lexo(db, "SELECT ID, STATUSI FROM dbo.T_FISKAL_DOKUMENTI WHERE LLOJI = @l AND IDDOKUMENTI = @d", P("@l", lloji), P("@d", idDokumenti)).FirstOrDefault();
                     if (r != null && (StatusiFiskal)Convert.ToByte(r["STATUSI"]) != StatusiFiskal.Refuzuar)
                         return Dergo(db, Convert.ToInt64(r["ID"]));
-                    KredencialetEasyPos k = Kredencialet(db, arka.IdDegeAdministrative);
+                    KredencialetEasyPos k = Kredencialet(db, idNdermarrje);
                     string veprimi = lloji == Balance ? "initiate" : lloji == Depozitim ? "deposit" : "withdraw";
-                    return Dergo(db, FutNeRadhe(db, lloji, idDokumenti, idNdermarrje, arka.IdDegeAdministrative, k.Mjedisi, veprimi, KerkesaFiskale.Arka(shuma, null, shenime), idPerdoruesi));
+                    return Dergo(db, FutNeRadhe(db, lloji, idDokumenti, idNdermarrje, k.Mjedisi, veprimi, KerkesaFiskale.Arka(shuma, null, shenime), idPerdoruesi));
                 }
             }
             catch (GabimFature ex)
@@ -436,19 +393,19 @@ IF @s <> '' INSERT dbo.T_FISKAL_BANKA (IDBANKA, SWIFT) SELECT IDBANKA, @s FROM d
         // ===================== Dergimi =====================
 
         /// <summary>Ruan kerkesen me docId te ri PARA dergimit; nje dokument i refuzuar me pare e zevendeson kerkesen e vjeter.</summary>
-        private static long FutNeRadhe(SqlConnection db, string lloji, int idDokumenti, int idNdermarrje, int idDege, string mjedisi, string veprimi, JObject kerkesa, int idPerdoruesi)
+        private static long FutNeRadhe(SqlConnection db, string lloji, int idDokumenti, int idNdermarrje, string mjedisi, string veprimi, JObject kerkesa, int idPerdoruesi)
         {
             string docId = "acc-" + Guid.NewGuid().ToString("N");
             kerkesa["docId"] = docId;
             object id = Skalar(db, @"SET XACT_ABORT ON; BEGIN TRAN;
-UPDATE dbo.T_FISKAL_DOKUMENTI WITH (UPDLOCK, SERIALIZABLE) SET IDDEGE = @dg, MJEDISI = @m, DOCID = @doc, VEPRIMI = @v, KERKESA = @k, STATUSI = 0, GABIMI = NULL,
+UPDATE dbo.T_FISKAL_DOKUMENTI WITH (UPDLOCK, SERIALIZABLE) SET MJEDISI = @m, DOCID = @doc, VEPRIMI = @v, KERKESA = @k, STATUSI = 0, GABIMI = NULL,
     PROVA = 0, DTPROVES = GETDATE(), IDPERDORUESI = @p, DTMODIFIKIMI = GETDATE() WHERE LLOJI = @l AND IDDOKUMENTI = @d AND STATUSI = 2;
 IF @@ROWCOUNT = 0 AND NOT EXISTS (SELECT 1 FROM dbo.T_FISKAL_DOKUMENTI WHERE LLOJI = @l AND IDDOKUMENTI = @d)
-    INSERT dbo.T_FISKAL_DOKUMENTI (LLOJI, IDDOKUMENTI, IDNDERMARJE, IDDEGE, MJEDISI, DOCID, VEPRIMI, KERKESA, IDPERDORUESI)
-    VALUES (@l, @d, @nd, @dg, @m, @doc, @v, @k, @p);
+    INSERT dbo.T_FISKAL_DOKUMENTI (LLOJI, IDDOKUMENTI, IDNDERMARJE, MJEDISI, DOCID, VEPRIMI, KERKESA, IDPERDORUESI)
+    VALUES (@l, @d, @nd, @m, @doc, @v, @k, @p);
 COMMIT;
 SELECT ID FROM dbo.T_FISKAL_DOKUMENTI WHERE LLOJI = @l AND IDDOKUMENTI = @d;",
-                P("@l", lloji), P("@d", idDokumenti), P("@nd", idNdermarrje), P("@dg", idDege), P("@m", mjedisi), P("@doc", docId), P("@v", veprimi),
+                P("@l", lloji), P("@d", idDokumenti), P("@nd", idNdermarrje), P("@m", mjedisi), P("@doc", docId), P("@v", veprimi),
                 P("@k", kerkesa.ToString(Newtonsoft.Json.Formatting.None)), P("@p", idPerdoruesi));
             return Convert.ToInt64(id);
         }
@@ -462,9 +419,9 @@ SELECT ID FROM dbo.T_FISKAL_DOKUMENTI WHERE LLOJI = @l AND IDDOKUMENTI = @d;",
             KredencialetEasyPos k;
             try
             {
-                k = Kredencialet(db, Convert.ToInt32(r["IDDEGE"]));
+                k = Kredencialet(db, Convert.ToInt32(r["IDNDERMARJE"]));
                 if (k.Mjedisi != (string)r["MJEDISI"])
-                    throw new GabimFature($"Dokumenti u dërgua në mjedisin {r["MJEDISI"]}, por dega tani është në {k.Mjedisi}.");
+                    throw new GabimFature($"Dokumenti u dërgua në mjedisin {r["MJEDISI"]}, por ndërmarrja tani është në {k.Mjedisi}.");
             }
             catch (GabimFature ex)
             {
@@ -644,13 +601,9 @@ WHERE d.IDNDERMARJE = @nd AND d.DTKRIJIMI >= @nga AND d.DTKRIJIMI < DATEADD(DAY,
             {
                 if (!KaTabelat(db))
                     return;
-                // token-et e degeve jane te te njejtit NIPT: mjafton njeri, prodhimi ka perparesi
-                object idDege = Skalar(db, @"SELECT TOP (1) k.IDDEGEADMINISTRATIVE FROM dbo.T_FISKAL_KONFIGURIMI k
-JOIN dbo.T_DEGEADMINISTRATIVE d ON d.IDDEGEADMINISTRATIVE = k.IDDEGEADMINISTRATIVE
-WHERE d.IDNDERMARJE = @nd AND d.IDSTATUSDOK <> 2 ORDER BY CASE k.MJEDISI WHEN 'prod' THEN 0 ELSE 1 END, k.IDDEGEADMINISTRATIVE", P("@nd", idNdermarrje));
-                if (idDege == null)
+                if (Skalar(db, "SELECT 1 FROM dbo.T_FISKAL_KONFIGURIMI WHERE IDNDERMARJE = @nd", P("@nd", idNdermarrje)) == null)
                     return;
-                k = Kredencialet(db, Convert.ToInt32(idDege));
+                k = Kredencialet(db, idNdermarrje);
             }
 
             const int FaturaPerFaqe = 1000;
@@ -690,10 +643,10 @@ WHERE d.IDNDERMARJE = @nd AND d.IDSTATUSDOK <> 2 ORDER BY CASE k.MJEDISI WHEN 'p
         {
             using (SqlConnection db = Hap())
             {
-                var r = Lexo(db, "SELECT IDDEGE, MJEDISI, IIC, EIC FROM dbo.T_FISKAL_DOKUMENTI WHERE LLOJI = 'F' AND IDDOKUMENTI = @d AND IIC IS NOT NULL", P("@d", idKoka)).FirstOrDefault();
+                var r = Lexo(db, "SELECT IDNDERMARJE, MJEDISI, IIC, EIC FROM dbo.T_FISKAL_DOKUMENTI WHERE LLOJI = 'F' AND IDDOKUMENTI = @d AND IIC IS NOT NULL", P("@d", idKoka)).FirstOrDefault();
                 if (r == null)
                     throw new GabimFature("Fatura nuk është fiskalizuar me easyPOS.");
-                KredencialetEasyPos k = Kredencialet(db, Convert.ToInt32(r["IDDEGE"]));
+                KredencialetEasyPos k = Kredencialet(db, Convert.ToInt32(r["IDNDERMARJE"]));
                 if (k.Mjedisi != (string)r["MJEDISI"])
                     throw new GabimFature($"Fatura është fiskalizuar në mjedisin {r["MJEDISI"]}.");
                 return EasyPosKlienti.Pdf(k, (string)r["IIC"], r["EIC"] == null ? "A4" : "eInvoice");

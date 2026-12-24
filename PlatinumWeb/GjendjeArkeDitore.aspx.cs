@@ -85,11 +85,11 @@ namespace PlatinumWeb
 				ruajGjendjeDitore();
 			}
 		}
-		/// <summary>Balanca e hapjes se arkes te easyPOS (vetem arkat ne leke te degeve me token).</summary>
+		/// <summary>Balanca e hapjes se arkes te easyPOS (vetem arkat ne leke te ndermarrjeve me token).</summary>
 		private void DergoBalancen(clsGjendjeArkeDitore gjendja)
 		{
 			var arka = new clsBanka(gjendja.Arka);
-			if (arka.IdDegeAdministrative > 0 && !FiskalizimiEasyPos.KaToken(arka.IdDegeAdministrative))
+			if (FiskalizimiEasyPos.Mjedisi(gjendja.IdNdermarrje) == null)
 				return;
 			RezultatiFiskal r = FiskalizimiEasyPos.FiskalizoArken(FiskalizimiEasyPos.Balance, gjendja.IdGjendjeDitore, arka, Convert.ToDecimal(gjendja.Vlera), gjendja.Data, null, gjendja.IdNdermarrje, gjendja.IdPerdoruesi);
 			if (r.Sukses)

@@ -4361,11 +4361,8 @@ namespace PlatinumWeb
                 throw new Exception("easyPOS fiskalizon vetëm fatura me datën e sotme. Ndryshoni datën ose hiqni zgjedhjen \"Fiskalizo\".");
             if (veprimi == "blerje" && cmbTipiIVetefaturimit.Text == "")
                 throw new Exception("Plotësoni fushën Tipi i vetëfaturimit!");
-            if (cmbDegeAdministrative.Text == "")
-                throw new Exception("Plotësoni degën administrative!");
-            var dega = new clsDegeAdministrative(cmbDegeAdministrative.Text.Split(' ')[0], nderm.IdNdermarrje);
-            if (!FiskalizimiEasyPos.KaToken(dega.IdDegeAdministrative))
-                throw new Exception("Dega administrative nuk ka token të easyPOS. Vendoseni te Administrimi > Fiskalizimi (easyPOS).");
+            if (FiskalizimiEasyPos.Mjedisi(nderm.IdNdermarrje) == null)
+                throw new Exception("Ndërmarrja nuk ka token të easyPOS. Vendoseni te Administrimi > Fiskalizimi (easyPOS).");
 
             var klienti = new clsKlientFurnitor();
             klienti.mbushKlientFurnitorSipasKodit(kodKlienti, nderm.IdNdermarrje);

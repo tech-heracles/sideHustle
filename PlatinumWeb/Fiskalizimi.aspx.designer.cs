@@ -14,7 +14,12 @@ namespace PlatinumWeb
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblMesazhi;
         protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblPaAktiv;
         protected global::System.Web.UI.WebControls.PlaceHolder phKonfigurimi;
-        protected global::System.Web.UI.WebControls.Repeater rptDeget;
+        protected global::System.Web.UI.WebControls.DropDownList cmbMjedisi;
+        protected global::System.Web.UI.WebControls.TextBox txtToken;
+        protected global::System.Web.UI.WebControls.Button btnRuaj;
+        protected global::System.Web.UI.WebControls.Button btnProvo;
+        protected global::System.Web.UI.WebControls.Button btnHiq;
+        protected global::System.Web.UI.HtmlControls.HtmlGenericControl lblGjendja;
         protected global::System.Web.UI.WebControls.PlaceHolder phBankat;
         protected global::System.Web.UI.WebControls.Repeater rptBankat;
         protected global::System.Web.UI.HtmlControls.HtmlSelect cmbStatusi;

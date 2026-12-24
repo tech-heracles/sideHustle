@@ -56,37 +56,30 @@
     <form id="form1" runat="server" autocomplete="off">
         <div class="fsk">
             <h1>Fiskalizimi (easyPOS)</h1>
-            <p class="nentitull">Faturat, autofaturat dhe veprimet e arkës fiskalizohen me token-in e easyPOS të degës administrative.
+            <p class="nentitull">Faturat, autofaturat dhe veprimet e arkës fiskalizohen me token-in e easyPOS të ndërmarrjes.
                 Kur easyPOS ose tatimet nuk përgjigjen, dokumenti mbetet në pritje dhe provohet vetë përsëri.</p>
             <p class="mesazh" id="lblMesazhi" runat="server" visible="false" enableviewstate="false"></p>
             <p class="mesazh" id="lblPaAktiv" runat="server" visible="false">Fiskalizimi nuk është aktiv për këtë ndërmarrje: aktivizojeni te Administrimi &gt; Ndërmarrjet.</p>
 
             <asp:PlaceHolder ID="phKonfigurimi" runat="server">
                 <div class="karta">
-                    <h2>Token-i i degëve</h2>
+                    <h2>Token-i i ndërmarrjes</h2>
                     <p>"Prova (dev)" nuk dërgon fatura reale; "Reale (prod)" i fiskalizon te tatimet. Secili mjedis ka token-in e vet. Token-i i ruajtur nuk shfaqet më.</p>
-                    <asp:Repeater ID="rptDeget" runat="server" OnItemCommand="rptDeget_ItemCommand" OnItemDataBound="rptDeget_ItemDataBound">
-                        <HeaderTemplate><table><thead><tr><th>Dega</th><th>Gjendja</th><th>Mjedisi</th><th>Token-i</th><th></th></tr></thead><tbody></HeaderTemplate>
-                        <ItemTemplate>
-                            <tr>
-                                <td><%# Server.HtmlEncode((string)Eval("Kodi")) %><div class="zbehur"><%# Server.HtmlEncode((string)Eval("Pershkrimi")) %></div></td>
-                                <td><%# GjendjaTokenit(Container.DataItem) %></td>
-                                <td>
-                                    <asp:DropDownList ID="cmbMjedisi" runat="server">
-                                        <asp:ListItem Value="dev" Text="Prova (dev)" />
-                                        <asp:ListItem Value="prod" Text="Reale (prod)" />
-                                    </asp:DropDownList>
-                                </td>
-                                <td><asp:TextBox ID="txtToken" runat="server" TextMode="Password" CssClass="token" autocomplete="new-password" /></td>
-                                <td class="veprimet">
-                                    <asp:Button runat="server" CssClass="btn-avec" Text="Ruaj" CommandName="ruaj" CommandArgument='<%# Eval("IdDege") %>' />
-                                    <asp:Button runat="server" CssClass="btn-dyte" Text="Provo lidhjen" CommandName="provo" CommandArgument='<%# Eval("IdDege") %>' Visible='<%# Eval("KaToken") %>' />
-                                    <asp:Button runat="server" CssClass="btn-dyte" Text="Hiq" CommandName="hiq" CommandArgument='<%# Eval("IdDege") %>' Visible='<%# Eval("KaToken") %>' OnClientClick="return confirm('Të hiqet token-i i kësaj dege? Faturat e saj nuk fiskalizohen më.');" />
-                                </td>
-                            </tr>
-                        </ItemTemplate>
-                        <FooterTemplate></tbody></table></FooterTemplate>
-                    </asp:Repeater>
+                    <div class="filtrat">
+                        <label>Mjedisi
+                            <asp:DropDownList ID="cmbMjedisi" runat="server">
+                                <asp:ListItem Value="dev" Text="Prova (dev)" />
+                                <asp:ListItem Value="prod" Text="Reale (prod)" />
+                            </asp:DropDownList>
+                        </label>
+                        <label>Token-i
+                            <asp:TextBox ID="txtToken" runat="server" TextMode="Password" CssClass="token" autocomplete="new-password" />
+                        </label>
+                        <asp:Button ID="btnRuaj" runat="server" CssClass="btn-avec" Text="Ruaj" OnClick="btnRuaj_Click" />
+                        <asp:Button ID="btnProvo" runat="server" CssClass="btn-dyte" Text="Provo lidhjen" OnClick="btnProvo_Click" />
+                        <asp:Button ID="btnHiq" runat="server" CssClass="btn-dyte" Text="Hiq" OnClick="btnHiq_Click" OnClientClick="return confirm('Të hiqet token-i i ndërmarrjes? Dokumentet nuk fiskalizohen më.');" />
+                        <span id="lblGjendja" runat="server"></span>
+                    </div>
                 </div>
                 <asp:PlaceHolder ID="phBankat" runat="server">
                     <div class="karta">
