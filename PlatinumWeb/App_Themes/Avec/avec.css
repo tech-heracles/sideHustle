@@ -436,6 +436,7 @@ table.dxeDisabled_Material {
 
 span.dxeDisabled_Material,
 label.dxeDisabled_Material {
+    background-color: transparent !important;  /* check boxes render as span */
     color: var(--avec-text-muted) !important;
 }
 
