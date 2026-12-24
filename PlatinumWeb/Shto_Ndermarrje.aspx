@@ -62,32 +62,6 @@
             text-align: left;
             padding-top: 1px;
         }
-        .dialog-pajisje{
-            display: inline-block;
-            position: absolute;
-            background-color: white;
-            width: 50%;
-            border: 3px solid white;
-            padding: 10px;
-            z-index: 999;
-            position: absolute;
-            left: 0;
-            right: 0;
-            margin-left: auto;
-            margin-right: auto;
-            text-align: center;
-            margin-top: 10%;
-            border-radius: 5px;
-            opacity: 1;
-        }
-        .bg-pajisje{
-            width: 100%;
-            height: 100%;
-            opacity: 0.5;
-            position: absolute;
-            background-color:black;
-            z-index: 999;
-        }
     </style>
 </head>
 <body>
