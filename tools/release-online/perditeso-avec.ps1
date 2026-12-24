@@ -527,7 +527,7 @@ try {
         $vjEmri = "$emri-rikthyer-$($vInst -replace '[^\w\.-]', '_')-$(Get-Date -Format 'yyyyMMdd-HHmm')"
         New-Ditar $old.FullName (Join-Path $prindi $vjEmri) $(if ($vOld) { "$($vOld.versioni)" } else { '' }) $vInst @()
         $script:ditar['lloji'] = 'rikthim'
-        $err = Switch-Sajti $old.FullName "$emri-rikthyer-$($vInst -replace '[^\w\.-]', '_')-$(Get-Date -Format 'yyyyMMdd-HHmm')"
+        $err = Switch-Sajti $old.FullName $vjEmri
         if ($err) { throw "Rikthimi deshtoi: $err" }
         if ($vInst) { Add-Refuzuar $vInst 'rikthim me dore (-Rikthe)' }
         Write-Log "Rikthimi u krye. Versioni $vInst nuk do te instalohet me automatikisht."
@@ -545,6 +545,14 @@ try {
     if ($VetemKontrollo) { if ($m.shenime) { Write-Log "  Shenime: $($m.shenime)" }; return }
 
     if ($v -eq $vInst) { Write-Log 'I perditesuar, asgje per te bere'; Save-Gjendja @{ ok = $true; veprimi = 'asgje'; versioni = $v }; return }
+    # "paZbritje": true (serveri i zhvillimit): nje build me i ri se kanali (p.sh. nje prove qe s'eshte ne main) nuk
+    # zevendesohet me versionin me te vjeter te kanalit. Pa kete, kanali vendos (edhe per rikthim te te gjithe klienteve).
+    $dtV = [regex]::Match($v, '\d{4}\.\d\d\.\d\d\.\d{4}').Value; $dtI = [regex]::Match($vInst, '\d{4}\.\d\d\.\d\d\.\d{4}').Value
+    if ($cfg.paZbritje -and -not $Detyro -and $dtV -and $dtI -and [string]::CompareOrdinal($dtV, $dtI) -lt 0) {
+        Write-Log "Versioni i instaluar $vInst eshte me i ri se $v dhe config ka paZbritje: nuk instalohet (perdor -Detyro)"
+        Save-Gjendja @{ ok = $true; veprimi = 'asgje (paZbritje)'; versioni = $vInst }
+        return
+    }
     if (-not $Detyro) {
         if (@(Get-Refuzuar | Where-Object { $_.versioni -eq $v }).Count) { Write-Log "Versioni $v eshte refuzuar me pare ($refuzuarPath); nuk instalohet (perdor -Detyro)"; return }
         if ($m.automatik -eq $false -and -not [Environment]::UserInteractive) { Write-Log "Versioni $v kerkon instalim me dore (automatik=false): $($m.shenime)"; return }
