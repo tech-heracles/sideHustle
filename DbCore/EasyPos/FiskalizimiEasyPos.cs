@@ -203,7 +203,7 @@ IF @s <> '' INSERT dbo.T_FISKAL_BANKA (IDBANKA, SWIFT) SELECT IDBANKA, @s FROM d
             idNdermarrje = koka.IdNdermarrje;
             var nd = new clsNdermarrje(idNdermarrje);
             if (!nd.Fiskalizimi)
-                throw new GabimFature("Ndërmarrja nuk e ka të aktivizuar fiskalizimin.");
+                throw new GabimFature(JoAktiv);
             if (koka.IdStatusDok != 1)
                 throw new GabimFature("Fiskalizohen vetëm dokumentet e ruajtura (jo draft).");
             if (!string.IsNullOrWhiteSpace(koka.NIVF))
@@ -374,6 +374,8 @@ IF @s <> '' INSERT dbo.T_FISKAL_BANKA (IDBANKA, SWIFT) SELECT IDBANKA, @s FROM d
                 {
                     if (!KaTabelat(db))
                         throw new GabimFature("Databaza nuk është përditësuar për easyPOS (skripti draft-41).");
+                    if (!Aktiv(db, idNdermarrje))
+                        throw new GabimFature(JoAktiv);
                     if (data.Date != Sot())
                         throw new GabimFature("easyPOS pranon vetëm veprime arke me datën e sotme.");
                     if (KodiMonedhes(arka.IdMonedhaBanka) != "ALL")
@@ -423,6 +425,9 @@ SELECT ID FROM dbo.T_FISKAL_DOKUMENTI WHERE LLOJI = @l AND IDDOKUMENTI = @d;",
             var r = Rreshti(db, id);
             if ((StatusiFiskal)Convert.ToByte(r["STATUSI"]) == StatusiFiskal.Fiskalizuar)
                 return Rezultati(r);
+            // me fiskalizimin e fikur nuk dergohet asgje: rreshti mbetet si eshte dhe vazhdon kur te ndizet perseri
+            if (!Aktiv(db, Convert.ToInt32(r["IDNDERMARJE"])))
+                return new RezultatiFiskal { Statusi = StatusiFiskal.Refuzuar, Mesazhi = JoAktiv };
             KredencialetEasyPos k;
             try
             {
@@ -611,7 +616,7 @@ WHERE d.IDNDERMARJE = @nd AND d.DTKRIJIMI >= @nga AND d.DTKRIJIMI < DATEADD(DAY,
                     clsKokaShitje.RuajFaturatElektronike("<Einvoices/>");
                 if (!KaTabelat(db))
                     return;
-                if (Skalar(db, "SELECT 1 FROM dbo.T_FISKAL_KONFIGURIMI WHERE IDNDERMARJE = @nd", P("@nd", idNdermarrje)) == null)
+                if (!Aktiv(db, idNdermarrje) || Skalar(db, "SELECT 1 FROM dbo.T_FISKAL_KONFIGURIMI WHERE IDNDERMARJE = @nd", P("@nd", idNdermarrje)) == null)
                     return;
                 k = Kredencialet(db, idNdermarrje);
             }
@@ -724,7 +729,8 @@ WHERE d.IDNDERMARJE = @nd AND d.DTKRIJIMI >= @nga AND d.DTKRIJIMI < DATEADD(DAY,
                         {
                             if (!KaTabelat(db))
                                 continue;
-                            foreach (var r in Lexo(db, "SELECT TOP (50) ID FROM dbo.T_FISKAL_DOKUMENTI WHERE STATUSI IN (0, 3) AND DTPROVES <= GETDATE() ORDER BY STATUSI DESC, DTPROVES"))
+                            foreach (var r in Lexo(db, @"SELECT TOP (50) d.ID FROM dbo.T_FISKAL_DOKUMENTI d JOIN dbo.T_NDERMARJE n ON n.IDNDERMARJE = d.IDNDERMARJE AND n.FISKALIZIM = 1
+WHERE d.STATUSI IN (0, 3) AND d.DTPROVES <= GETDATE() ORDER BY d.STATUSI DESC, d.DTPROVES"))
                                 Dergo(db, Convert.ToInt64(r["ID"]));
                         }
                     }
@@ -757,6 +763,11 @@ WHERE d.IDNDERMARJE = @nd AND d.DTKRIJIMI >= @nga AND d.DTKRIJIMI < DATEADD(DAY,
         }
 
         private static bool KaTabelat(SqlConnection db) => Skalar(db, "SELECT OBJECT_ID('dbo.T_FISKAL_DOKUMENTI', 'U')") != null;
+
+        private const string JoAktiv = "Ndërmarrja nuk e ka të aktivizuar fiskalizimin.";
+
+        private static bool Aktiv(SqlConnection db, int idNdermarrje) =>
+            Skalar(db, "SELECT 1 FROM dbo.T_NDERMARJE WHERE IDNDERMARJE = @nd AND FISKALIZIM = 1", P("@nd", idNdermarrje)) != null;
 
         /// <summary>Data e sotme e Shqiperise: easyPOS e fiskalizon faturen me kete date.</summary>
         public static DateTime Sot() => TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, ZonaShqiperise).Date;
