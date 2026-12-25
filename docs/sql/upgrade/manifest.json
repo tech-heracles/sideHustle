@@ -3,7 +3,7 @@
     "Historiku i skemes se databazes AVEC, ne rradhen qe skriptet u aplikuan ne DRAFT.",
     "Cdo skript i ri i docs/sql/draft ose docs/sql/optimisation qe ekzekutohet ne DRAFT shtohet ketu ne fund (lloji auto) dhe ekzekutohet ne DRAFT me tools/db-upgrade/avec-db-upgrade.ps1, qe e shenon ne dbo.T_AVEC_SKEMA.",
     "lloji: auto = ekzekutohet te cdo databaze qe s'e ka; historik = para bazes minimale (draft-20), nuk ekzekutohet kurre automatikisht; vetem-draft = vetem ne DRAFT, te klientet shenohet si i kapercyer.",
-    "prova: shprehje SQL (1 = i aplikuar) qe perdoret vetem kur databaza nuk ka ende dbo.T_AVEC_SKEMA, per te gjetur bazen.",
+    "prova: shprehje SQL (1 = i aplikuar) qe perdoret vetem kur databaza nuk ka ende dbo.T_AVEC_SKEMA, per te gjetur bazen; nje skript para bazes me prove 0 ekzekutohet gjithsesi.",
     "kopjeDraft: kushti DB_NAME() LIKE 'DRAFT%' zevendesohet me 1 = 1 kur databaza e klientit eshte kopje e DRAFT (ka ndermarrjen AVEC). vetemKopjeDraft: kapercehet kur nuk eshte kopje e DRAFT."
   ],
   "skriptet": [
@@ -420,7 +420,8 @@
     {
       "id": "draft-34",
       "skedari": "draft/34-pa-filter-licence.sql",
-      "lloji": "auto"
+      "lloji": "auto",
+      "prova": "OBJECT_DEFINITION(OBJECT_ID('dbo.prc_T_ROLI_merrRoletDT')) LIKE '%34-pa-filter-licence%'"
     },
     {
       "id": "draft-35",

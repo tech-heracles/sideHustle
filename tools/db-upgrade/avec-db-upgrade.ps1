@@ -147,6 +147,7 @@ if ($kaTabele) {
         Shkruaj "   hequr.T_AVEC_UPGRADE (upgrade-i i 2026-12-20): $($importi.Count) skripte"
     }
     $idxBaze = -1
+    $paProve = @()       # prova thote "mungon": edhe para bazes ekzekutohen (te disa kliente skriptet u aplikuan jashte rradhes)
     if ($Baza) {
         $idxBaze = [array]::IndexOf(@($skriptet | ForEach-Object { $_.id }), $Baza)
         if ($idxBaze -lt 0) { throw "-Baza '$Baza' nuk eshte ne manifest" }
@@ -157,7 +158,7 @@ if ($kaTabele) {
             if (-not $s.prova) { continue }
             $ok = [int](V $Databaza "SELECT CASE WHEN $($s.prova) THEN 1 ELSE 0 END")
             Shkruaj ("   prova {0,-9} {1}" -f $s.id, $(if ($ok) { 'aplikuar' } else { 'mungon' }))
-            if ($ok) { $idxBaze = $n }
+            if ($ok) { $idxBaze = $n } elseif ($s.lloji -eq 'auto') { $paProve += $s.id }
         }
     }
     $min = -1
@@ -166,6 +167,7 @@ if ($kaTabele) {
         throw "Databaza eshte me e vjeter se baza minimale ($($skriptet[$min].id), DRAFT i 2026-11-30): sille ne skemen e DRAFT-it me tools\schema-sync / docs\sql\klientet, pastaj jep -Baza <id>."
     }
     for ($n = 0; $n -le $idxBaze; $n++) {
+        if ($paProve -contains $skriptet[$n].id) { continue }
         $baze[$skriptet[$n].id] = $(if ($skriptet[$n].lloji -eq 'vetem-draft' -and -not $eshteDraft) { 'kapercyer' } else { 'baze' })
     }
     foreach ($emri in $importi) {

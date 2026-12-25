@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
@@ -7723,6 +7724,21 @@ namespace DbCore.DbAdmin
                 return null;
             return ds.Tables[0].Rows[0];
 
+        }
+
+        /// <summary>
+        /// Rradhit ruajtjet qe marrin te njejtin numer automatik: kyci mbahet deri ne fund te transaksionit. Jashte nje transaksioni,
+        /// ose nese kyci nuk merret per 30 sekonda, vazhdohet pa te (dublikatat i ndalon kontrolli i ekzistences).
+        /// </summary>
+        internal void BllokoNumratAutomatike(IEnumerable<int> idNumrat)
+        {
+            foreach (int id in idNumrat.Where(x => x > 0).Distinct().OrderBy(x => x))   // gjithmone ne te njejten rradhe: pa deadlock
+            {
+                dbManager.Open();
+                dbManager.CreateParameters(1);
+                dbManager.AddParameters(0, "@emri", "AVEC.NrAutom." + id, ParameterDirection.Input);
+                dbManager.ExecuteNonQuery(CommandType.Text, "IF @@TRANCOUNT > 0 EXEC sp_getapplock @Resource = @emri, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 30000");
+            }
         }
 
         internal DataTable merrNumraAutomatikeFunditSipasIDNrAuto(int idNrAutomatik)

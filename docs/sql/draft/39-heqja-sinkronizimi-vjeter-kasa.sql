@@ -68,19 +68,20 @@ BEGIN
     DELETE FROM #obj WHERE emri IN (SELECT emri FROM hequr.T_MBETEN_39);
 END
 
-IF EXISTS (SELECT 1 FROM #obj o WHERE OBJECT_ID('hequr.' + QUOTENAME(o.emri)) IS NOT NULL)
-BEGIN
-    DECLARE @dyfish nvarchar(400) = (SELECT TOP 1 emri FROM #obj o WHERE OBJECT_ID('hequr.' + QUOTENAME(o.emri)) IS NOT NULL);
-    RAISERROR('Objekti %s ekziston tashme ne skemen hequr.', 16, 1, @dyfish);
-END
-
 INSERT hequr.T_OBJEKTE_39 (emri, lloji) SELECT emri, lloji FROM #obj;
 
-DECLARE @emri sysname, @sql nvarchar(max);
+DECLARE @emri sysname, @sql nvarchar(max), @vjeter nvarchar(300), @ri sysname;
 DECLARE k CURSOR LOCAL FAST_FORWARD FOR SELECT emri FROM hequr.T_OBJEKTE_39;
 OPEN k; FETCH NEXT FROM k INTO @emri;
 WHILE @@FETCH_STATUS = 0
 BEGIN
+    -- klientet e sjelle me schema-sync kane ne hequr nje version te vjeter me te njejtin emer: ruhet si <emri>_para39
+    SET @vjeter = N'hequr.' + QUOTENAME(@emri);
+    IF OBJECT_ID(@vjeter) IS NOT NULL
+    BEGIN
+        SET @ri = LEFT(@emri, 120) + N'_para39';
+        EXEC sp_rename @vjeter, @ri, 'OBJECT';
+    END
     SET @sql = N'ALTER SCHEMA hequr TRANSFER dbo.' + QUOTENAME(@emri) + N';';
     EXEC (@sql);
     FETCH NEXT FROM k INTO @emri;

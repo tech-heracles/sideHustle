@@ -4986,7 +4986,7 @@ JOIN sys.sql_modules m ON m.definition LIKE N'%[^A-Za-z0-9_]' + k.kolona + N'[^A
 JOIN sys.objects o ON o.object_id = m.object_id AND o.schema_id = SCHEMA_ID('dbo')
 GROUP BY k.tabela, k.kolona;
 
-DECLARE @d sysname;
+DECLARE @d sysname, @indekse nvarchar(max);
 DECLARE cd CURSOR LOCAL FAST_FORWARD FOR
     SELECT k.tabela, k.kolona, k.dfEmri FROM hequr.T_KOLONAT_40 k
     WHERE NOT EXISTS (SELECT 1 FROM hequr.T_MBETEN_40 r WHERE r.tabela = k.tabela AND r.kolona = k.kolona);
@@ -5000,6 +5000,21 @@ BEGIN
     SELECT @sql += N'DROP STATISTICS dbo.' + QUOTENAME(@t) + N'.' + QUOTENAME(s.name) + N'; '
     FROM sys.stats s JOIN sys.stats_columns sc ON sc.object_id = s.object_id AND sc.stats_id = s.stats_id
     WHERE s.object_id = OBJECT_ID('dbo.' + @t) AND s.user_created = 1 AND COL_NAME(sc.object_id, sc.column_id) = @kol;
+    -- indekset qe e permbajne kolonen (te databazat e vjetra kane INCLUDE me te gjitha kolonat): rindertohen pa te
+    SET @indekse = N'';
+    SELECT @sql += N'DROP INDEX ' + QUOTENAME(i.name) + N' ON dbo.' + QUOTENAME(@t) + N'; ',
+           @indekse += CASE WHEN ks.lista IS NULL THEN N'' ELSE N' CREATE ' + CASE WHEN i.type = 1 THEN N'CLUSTERED' ELSE N'NONCLUSTERED' END
+               + N' INDEX ' + QUOTENAME(i.name) + N' ON dbo.' + QUOTENAME(@t) + N' (' + STUFF(ks.lista, 1, 2, N'') + N')'
+               + ISNULL(N' INCLUDE (' + STUFF(inc.lista, 1, 2, N'') + N')', N'') + ISNULL(N' WHERE ' + i.filter_definition, N'') + N';' END
+    FROM sys.indexes i
+    CROSS APPLY (SELECT (SELECT N', ' + QUOTENAME(COL_NAME(ic.object_id, ic.column_id)) + CASE WHEN ic.is_descending_key = 1 THEN N' DESC' ELSE N'' END
+                         FROM sys.index_columns ic WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.key_ordinal > 0
+                           AND COL_NAME(ic.object_id, ic.column_id) <> @kol ORDER BY ic.key_ordinal FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)')) ks(lista)
+    CROSS APPLY (SELECT (SELECT N', ' + QUOTENAME(COL_NAME(ic.object_id, ic.column_id))
+                         FROM sys.index_columns ic WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.is_included_column = 1
+                           AND COL_NAME(ic.object_id, ic.column_id) <> @kol ORDER BY ic.index_column_id FOR XML PATH(''), TYPE).value('.', 'nvarchar(max)')) inc(lista)
+    WHERE i.object_id = OBJECT_ID('dbo.' + @t) AND i.type IN (1, 2) AND i.is_primary_key = 0 AND i.is_unique_constraint = 0
+      AND EXISTS (SELECT 1 FROM sys.index_columns x WHERE x.object_id = i.object_id AND x.index_id = i.index_id AND COL_NAME(x.object_id, x.column_id) = @kol);
     -- default/rule i lidhur me sp_bindefault (p.sh. nga tipi T_BOOLEAN): zgjidhet para heqjes
     IF EXISTS (SELECT 1 FROM sys.columns c WHERE c.object_id = OBJECT_ID('dbo.' + @t) AND c.name = @kol AND c.default_object_id <> 0
                AND OBJECTPROPERTY(c.default_object_id, 'IsDefaultCnst') = 0)
@@ -5007,7 +5022,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM sys.columns c WHERE c.object_id = OBJECT_ID('dbo.' + @t) AND c.name = @kol AND c.rule_object_id <> 0)
         SET @sql += N'EXEC sp_unbindrule N' + CHAR(39) + N'dbo.' + @t + N'.' + @kol + CHAR(39) + N'; ';
     IF @d IS NOT NULL SET @sql += N'ALTER TABLE dbo.' + QUOTENAME(@t) + N' DROP CONSTRAINT ' + QUOTENAME(@d) + N'; ';
-    SET @sql += N'ALTER TABLE dbo.' + QUOTENAME(@t) + N' DROP COLUMN ' + QUOTENAME(@kol) + N';';
+    SET @sql += N'ALTER TABLE dbo.' + QUOTENAME(@t) + N' DROP COLUMN ' + QUOTENAME(@kol) + N';' + @indekse;
     EXEC (@sql);
     UPDATE hequr.T_KOLONAT_40 SET hequr = 1 WHERE tabela = @t AND kolona = @kol;
     FETCH cd INTO @t, @kol, @d;

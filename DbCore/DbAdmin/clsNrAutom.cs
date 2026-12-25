@@ -966,6 +966,8 @@ namespace DbCore.DbAdmin
         public static List<NrAuto> kontrollogjithenumrat(clsDatabaseAdmin dbAdmin, IDictionary<string, object> hfregjistrime, DateTime data)
         {
             var list = new List<NrAuto>();
+            // dy ruajtje ne te njejtin cast lexonin te dyja te njejtin numer te fundit, dhe e dyta refuzohej si dublikate
+            dbAdmin.BllokoNumratAutomatike(hfregjistrime.Values.Select(v => NrAuto.LexoNrAuto(v.ToString())).Where(n => !n.isModified).Select(n => n.idNrAuto));
             foreach (KeyValuePair<string, object> elem in hfregjistrime)
             {
                 var nrAuto = NrAuto.LexoNrAuto(elem.Value.ToString());
