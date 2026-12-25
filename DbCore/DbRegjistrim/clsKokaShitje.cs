@@ -4934,6 +4934,9 @@ namespace DbCore.DbRegjistrim
                     else if ((statusapp != StatusAprovimi.Per_Aprovim) && !(modifikimAprovimi && draftSDAF))
                     {
                         //eshte i lidhur
+                        string kycja = EasyPos.FiskalizimiEasyPos.ArsyejaKycjes(IdShitjeKoka);
+                        if (kycja != null && !kokaEkzistuese.KaTeNjejtatTeDhenaFiskale(this, false))
+                            return new clsMesazh(false, kycja);
                         u_modifikua = kontrolloShitje(dbRegj, hfregjistrime);
                         if (!u_modifikua.Status)
                             return u_modifikua;
@@ -5446,8 +5449,16 @@ namespace DbCore.DbRegjistrim
             shfaqmesazhapolupe = "jo";
             mesazhmevonshem = "";
             string kycja = EasyPos.FiskalizimiEasyPos.ArsyejaKycjes(kokaEkzistuese.IdShitjeKoka);
-            if (kycja != null)
+            // Riruajtja e nje fature te fiskalizuar lejohet kur asnje e dhene e saj fiskale nuk ndryshon (p.sh. rikontabilizimi)
+            bool barteFiskalizimin = kycja != null && EasyPos.FiskalizimiEasyPos.EshteFiskalizuar(kokaEkzistuese.IdShitjeKoka) && kokaEkzistuese.KaTeNjejtatTeDhenaFiskale(koka);
+            if (kycja != null && !barteFiskalizimin)
                 return new clsMesazh(false, kycja);
+            if (barteFiskalizimin)
+            {
+                koka.iic = kokaEkzistuese.iic;
+                koka.nivf = kokaEkzistuese.nivf;
+                koka.eic = kokaEkzistuese.eic;
+            }
             //obj koka qe i kalohet si parameter eshte si duhet te modifikohet
             bool kaveprimepas = false;
             int idKategori = clsNivelRegjistrimi.ktheIdKategoriaNivelRegjistrimi(kokaEkzistuese.IdNivel, dbRegj);
@@ -5693,8 +5704,35 @@ namespace DbCore.DbRegjistrim
             {
                 return mesazh;
             }
+            if (barteFiskalizimin)
+                dbRegj.BartFiskalizimin(kokaEkzistuese.IdShitjeKoka, koka.IdShitjeKoka);
             ImbLogger.LogTraceShitje("Mbaroi clsMesazh modifikoShitje me parametra serverUrl:" + serverUrl + $",kokaEkzistuese:{JsonConvert.SerializeObject(kokaEkzistuese)}, koka:{JsonConvert.SerializeObject(koka)}, idPeriudha:{idPeriudha}, colkonvertimi:{JsonConvert.SerializeObject(colkonvertimi)}, gjenerodokmag:{gjenerodokmag}, skemaWorkFlow:{skemaWorkFlow}, idetapa:{idetapa}, kontrollodisponabel:{kontrollodisponibel}, eshteOwn:{eshteOwn}, serialet:{JsonConvert.SerializeObject(serialet)}, konfigurimAmortizimi:{JsonConvert.SerializeObject(konfigurimAmortizimi)}, isshitje:{isshitje}, mekontabilizim:{mekontabilizim}, kodkonfigurimi:" + kodkonfigurimi + $", idGjuha:{idGjuha}, ruajrenditje:{ruajrenditje}, kontrolloSasiKonvertimiDheKthimi:{kontrolloSasiKonvertimiDheKthimi}, kontrolloIMEIFifo:{kontrolloIMEIFifo}, promocione:{promocione}");
             return new clsMesazh(true, "Modifikimi përfundoi me sukses!");
+        }
+
+        /// <summary>A ka dokumenti i ri te njejtat te dhena qe iu derguan tatimeve si ky (koka dhe, kur kerkohet, rreshtat)?</summary>
+        private bool KaTeNjejtatTeDhenaFiskale(clsKokaShitje tjetri, bool meRreshta = true)
+        {
+            bool Njelloj(double a, double b) => Math.Abs(a - b) < 0.005;
+            if (nrDok != tjetri.nrDok || dtDok.Date != tjetri.dtDok.Date || idKlientFurnitor != tjetri.idKlientFurnitor || idMonedha != tjetri.idMonedha
+                || idMenyrePagese != tjetri.idMenyrePagese || dogana != tjetri.dogana || Math.Abs(kursi - tjetri.kursi) > 0.000001
+                || !Njelloj(totali, tjetri.totali) || !Njelloj(tvsh, tjetri.tvsh) || !Njelloj(zbritje, tjetri.zbritje))
+                return false;
+            if (!meRreshta)
+                return true;
+            if (oColTrupiShitje == null || oColTrupiShitje.Count == 0)
+                mbushTrupShitje();
+            if (tjetri.oColTrupiShitje == null || oColTrupiShitje.Count != tjetri.oColTrupiShitje.Count)
+                return false;
+            for (int i = 0; i < oColTrupiShitje.Count; i++)
+            {
+                clsTrupiShitje a = oColTrupiShitje[i], b = tjetri.oColTrupiShitje[i];
+                if (a.IdLlojVeprimi != b.IdLlojVeprimi || a.IdKodi != b.IdKodi || a.IdNjesia != b.IdNjesia || a.Tvsh != b.Tvsh || (a.Pershkrimi ?? "") != (b.Pershkrimi ?? "")
+                    || Math.Abs(a.Sasia - b.Sasia) > 0.000001 || Math.Abs(a.Cmimi - b.Cmimi) > 0.000001
+                    || !Njelloj(a.VleftaPaTvsh, b.VleftaPaTvsh) || !Njelloj(a.VleftaMeTvsh, b.VleftaMeTvsh))
+                    return false;
+            }
+            return true;
         }
 
         public clsMesazh fshi(int idPerdoruesi, bool isshitje)

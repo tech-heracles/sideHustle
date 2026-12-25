@@ -2638,6 +2638,15 @@ namespace DbCore.DbRegjistrim
             }
 
         }
+        /// <summary>Riruajtja krijon nje koke te re: fiskalizimi i dokumentit kalon te ajo, ne te njejtin transaksion.</summary>
+        internal void BartFiskalizimin(int idVjeter, int idRi)
+        {
+            dbManager.Open();
+            dbManager.CreateParameters(2);
+            dbManager.AddParameters(0, "@vjeter", idVjeter, ParameterDirection.Input);
+            dbManager.AddParameters(1, "@ri", idRi, ParameterDirection.Input);
+            dbManager.ExecuteNonQuery(CommandType.Text, "UPDATE dbo.T_FISKAL_DOKUMENTI SET IDDOKUMENTI = @ri, DTMODIFIKIMI = GETDATE() WHERE LLOJI = 'F' AND IDDOKUMENTI = @vjeter");
+        }
         internal void ShtoFaturatUbl(string xml)
         {
             dbManager.Open();

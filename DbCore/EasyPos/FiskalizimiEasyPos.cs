@@ -197,6 +197,13 @@ IF @s <> '' INSERT dbo.T_FISKAL_BANKA (IDBANKA, SWIFT) SELECT IDBANKA, @s FROM d
             }
         }
 
+        /// <summary>E ka kryer fiskalizimin (jo ne pritje te easyPOS, jo e refuzuar)?</summary>
+        internal static bool EshteFiskalizuar(int idKoka)
+        {
+            using (SqlConnection db = Hap())
+                return KaTabelat(db) && Skalar(db, "SELECT 1 FROM dbo.T_FISKAL_DOKUMENTI WHERE LLOJI = 'F' AND IDDOKUMENTI = @d AND STATUSI IN (1, 3)", P("@d", idKoka)) != null;
+        }
+
         private static FaturaFiskale LexoFaturen(SqlConnection db, int idKoka, bool elektronike, out int idNdermarrje)
         {
             var koka = new clsKokaShitje(idKoka);
