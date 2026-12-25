@@ -496,6 +496,12 @@
       "skedari": "draft/45-etiketat-pa-dy-pika.sql",
       "lloji": "auto",
       "prova": "OBJECT_ID('hequr.T_ETIKETAT_45') IS NOT NULL"
+    },
+    {
+      "id": "draft-46",
+      "skedari": "draft/46-rregullat-e-konvertimit.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('hequr.T_KONVERTIMET_46') IS NOT NULL"
     }
   ]
 }

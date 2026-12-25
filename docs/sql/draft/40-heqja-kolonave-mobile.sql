@@ -5000,10 +5000,14 @@ BEGIN
     SELECT @sql += N'DROP STATISTICS dbo.' + QUOTENAME(@t) + N'.' + QUOTENAME(s.name) + N'; '
     FROM sys.stats s JOIN sys.stats_columns sc ON sc.object_id = s.object_id AND sc.stats_id = s.stats_id
     WHERE s.object_id = OBJECT_ID('dbo.' + @t) AND s.user_created = 1 AND COL_NAME(sc.object_id, sc.column_id) = @kol;
-    -- indekset qe e permbajne kolonen (te databazat e vjetra kane INCLUDE me te gjitha kolonat): rindertohen pa te
+    -- indekset qe e permbajne kolonen (te databazat e vjetra kane INCLUDE me te gjitha kolonat): rindertohen pa te.
+    -- UNIQUE mbetet kur kolona ishte vetem INCLUDE; kur ishte pjese e celesit, celesi i mbetur mund te kete dublikate
     SET @indekse = N'';
     SELECT @sql += N'DROP INDEX ' + QUOTENAME(i.name) + N' ON dbo.' + QUOTENAME(@t) + N'; ',
-           @indekse += CASE WHEN ks.lista IS NULL THEN N'' ELSE N' CREATE ' + CASE WHEN i.type = 1 THEN N'CLUSTERED' ELSE N'NONCLUSTERED' END
+           @indekse += CASE WHEN ks.lista IS NULL THEN N'' ELSE N' CREATE '
+               + CASE WHEN i.is_unique = 1 AND NOT EXISTS (SELECT 1 FROM sys.index_columns u WHERE u.object_id = i.object_id AND u.index_id = i.index_id
+                        AND u.key_ordinal > 0 AND COL_NAME(u.object_id, u.column_id) = @kol) THEN N'UNIQUE ' ELSE N'' END
+               + CASE WHEN i.type = 1 THEN N'CLUSTERED' ELSE N'NONCLUSTERED' END
                + N' INDEX ' + QUOTENAME(i.name) + N' ON dbo.' + QUOTENAME(@t) + N' (' + STUFF(ks.lista, 1, 2, N'') + N')'
                + ISNULL(N' INCLUDE (' + STUFF(inc.lista, 1, 2, N'') + N')', N'') + ISNULL(N' WHERE ' + i.filter_definition, N'') + N';' END
     FROM sys.indexes i

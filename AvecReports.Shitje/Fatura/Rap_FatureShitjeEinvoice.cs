@@ -7,6 +7,7 @@ using DevExpress.XtraReports.UI;
 using System.Globalization;
 using System.Resources;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Web.Configuration;
 
 namespace AvecReports.RaportetDs.RAP_SHITJE.Fatura
@@ -24,8 +25,33 @@ namespace AvecReports.RaportetDs.RAP_SHITJE.Fatura
         {
             InitializeComponent();
             EmrateLabelave(ci);
+            KodetFiskale(idNdermarrje);
         }
 
+
+        /// <summary>
+        /// Kodi i vendit te biznesit dhe i softuerit: nga linku i verifikimit te fatures (bu, sw). Pa link: kodi i deges ose i
+        /// ndermarrjes; kur s'ka vlere fusha del bosh.
+        /// </summary>
+        private void KodetFiskale(int idNdermarrje)
+        {
+            string kodiNdermarrjes = idNdermarrje > 0 ? new DbCore.DbAdmin.clsNdermarrje(idNdermarrje).Kodbiznesi : "";
+            xrLabel66.Text = xrLabel32.Text = "";
+            xrLabel66.BeforePrint += (s, e) =>
+            {
+                string kodi = NgaLinku("bu");
+                if (kodi == "")
+                    kodi = Convert.ToString(GetCurrentColumnValue("kodBiznesi"));
+                ((XRLabel)s).Text = string.IsNullOrWhiteSpace(kodi) ? kodiNdermarrjes ?? "" : kodi;
+            };
+            xrLabel32.BeforePrint += (s, e) => ((XRLabel)s).Text = NgaLinku("sw");
+        }
+
+        private string NgaLinku(string parametri)
+        {
+            string linku = Convert.ToString(GetCurrentColumnValue("URL"));
+            return Regex.Match(linku ?? "", "[?&]" + parametri + "=([^&]*)").Groups[1].Value;
+        }
 
         /// <summary>
         /// Vendos emrat e labelave ne baze te gjuhes se perdoruesit

@@ -1,0 +1,35 @@
+/*
+  Rikthimi i DRAFT 46: rregullat e shtuara hiqen, rreshtat e meparshem dhe perkufizimi i procedures rikthehen.
+*/
+SET XACT_ABORT ON;
+SET NOCOUNT ON;
+SET QUOTED_IDENTIFIER ON;
+
+IF OBJECT_ID('hequr.T_KONVERTIMET_46') IS NULL
+BEGIN
+    RAISERROR('hequr.T_KONVERTIMET_46 nuk ekziston: skripti 46 nuk eshte ekzekutuar ketu.', 16, 1);
+    RETURN;
+END
+
+BEGIN TRAN;
+
+DELETE k FROM dbo.T_NIVELREGJKONVERTO k
+JOIN hequr.T_KONVERTIMET_46 h ON h.IDKONVERTIM = k.IDKONVERTIM AND h.IDNIVEL = k.IDNIVEL AND h.IDNIVELKONVERT = k.IDNIVELKONVERT AND h.veprimi = 'shtuar';
+
+SET IDENTITY_INSERT dbo.T_NIVELREGJKONVERTO ON;
+INSERT dbo.T_NIVELREGJKONVERTO (IDKONVERTIM, IDNIVEL, IDNIVELKONVERT)
+SELECT h.IDKONVERTIM, h.IDNIVEL, h.IDNIVELKONVERT FROM hequr.T_KONVERTIMET_46 h
+WHERE h.veprimi = 'hequr' AND EXISTS (SELECT 1 FROM dbo.T_NIVELREGJISTRIMI n WHERE n.IDNIVEL = h.IDNIVEL);
+SET IDENTITY_INSERT dbo.T_NIVELREGJKONVERTO OFF;
+
+DECLARE @def nvarchar(max) = (SELECT TOP 1 perkufizimi FROM hequr.T_OBJEKTE_46);
+-- ALTER (jo DROP + CREATE) qe te mbeten lejet e procedures
+DECLARE @p int = PATINDEX(N'%CREATE[' + CHAR(9) + CHAR(10) + CHAR(13) + N' ]%', @def);
+SET @def = STUFF(@def, @p, 6, N'ALTER');
+EXEC (@def);
+
+DROP TABLE hequr.T_KONVERTIMET_46;
+DROP TABLE hequr.T_OBJEKTE_46;
+
+COMMIT;
+PRINT 'DRAFT 46 u rikthye.';
