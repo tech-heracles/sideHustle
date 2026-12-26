@@ -16,22 +16,17 @@
         html, body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
         a { color: inherit; }
         body { overflow-x: hidden; }
-        html.brenda .hero { padding-top: 28px; }
+        html.brenda .hero { padding-top: 0; }
         /* color-scheme si te Kryefaqja (dark): ndryshe Chrome e mbush iframe-n transparente me te bardhe */
         html.brenda, html.brenda body { overflow: hidden; background: transparent; color-scheme: dark; }
         html.brenda .faqe { padding-left: 0; padding-right: 0; }
         .faqe { max-width: 1180px; margin: 0 auto; padding: 0 28px 64px; }
 
         /* hero */
-        .hero { position: relative; padding: 56px 0 24px; text-align: center; }
-        .hero::before { content: ""; position: absolute; inset: -40px 0 auto; height: 520px; z-index: 0; pointer-events: none;
-            background: radial-gradient(ellipse at 50% 0%, rgba(232, 104, 58, .28), transparent 62%); }
+        .hero { position: relative; padding: 8px 0 24px; text-align: center; }
         .hero > * { position: relative; z-index: 1; }
         .etiketa { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(232, 104, 58, .45);
             background: var(--orange-tint); color: var(--orange-2); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-        .hero h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.05; margin: 20px auto 16px; max-width: 900px; font-weight: 800; letter-spacing: -.02em; }
-        .hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--orange), var(--orange-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-        .hero p { color: var(--text-2); font-size: 18px; line-height: 1.6; max-width: 720px; margin: 0 auto 28px; }
 
         /* screenshot frames */
         .ekrani { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #333; background: #000;
@@ -85,7 +80,6 @@
 
 
         /* modalitetet */
-        .modet { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 36px 0 0; text-align: left; }
         .modi { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 16px 16px; }
         .modi .fa { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--orange-tint); color: var(--orange); font-size: 17px; }
         .modi h3 { margin: 12px 0 4px; font-size: 15.5px; }
@@ -120,8 +114,7 @@
         .ardhja .modi p { font-size: 14px; }
 
         @media (max-width: 960px) {
-            .modet { grid-template-columns: repeat(2, 1fr); }
-            .faqet { grid-template-columns: repeat(2, 1fr); }
+                .faqet { grid-template-columns: repeat(2, 1fr); }
             .ardhja { grid-template-columns: 1fr; }
             .seksion, .seksion.mbrapsht { grid-template-columns: 1fr; gap: 28px; margin-top: 72px; }
             .seksion.mbrapsht .teksti { order: 0; }
@@ -135,22 +128,74 @@
             .menute { flex-direction: column; align-items: center; }
             .menute .ekrani:last-child { margin-top: 0; }
         }
+
+        /* ekosistemi (i njejti seksion si te avec.al) */
+        .eco { position: relative; padding: 48px 0 8px; text-align: center; }
+        .eco::before { content: ""; position: absolute; inset: -40px 0 auto; height: 520px; z-index: 0; pointer-events: none;
+            background: radial-gradient(ellipse at 38% 0%, rgba(232, 104, 58, .26), transparent 58%), radial-gradient(ellipse at 78% 10%, rgba(124, 58, 237, .16), transparent 55%);
+            -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+        .eco > * { position: relative; z-index: 1; }
+        html.brenda .eco { padding-top: 28px; }
+        .eco h1 { font-size: clamp(32px, 4.6vw, 56px); line-height: 1.06; letter-spacing: -.03em; margin: 20px auto 16px; max-width: 900px; font-weight: 800; text-wrap: balance;
+            background: linear-gradient(100deg, #fff 10%, #ffc29e 45%, #e8683a 70%, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .eco > p { color: var(--text-2); font-size: 18px; line-height: 1.6; max-width: 720px; margin: 0 auto; }
+        .arch { display: grid; grid-template-columns: 1fr 140px 1.05fr 140px 1.3fr; align-items: center; margin: 44px 0 0; text-align: left; }
+        .node { padding: 24px; border-radius: 22px; border: 1px solid transparent; box-shadow: 0 20px 60px rgba(0, 0, 0, .45), 0 0 50px var(--glow);
+            background: linear-gradient(#131416, #131416) padding-box, linear-gradient(140deg, var(--c1), rgba(255, 255, 255, .07) 45%, var(--c2)) border-box; }
+        .node small { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--c1); }
+        .node b { display: block; font-size: 21px; margin: 8px 0 6px; letter-spacing: -.01em; }
+        .node p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+        .node .ic { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 19px; background: var(--ibg); color: var(--c1); margin-bottom: 14px; }
+        .n-acc { --c1: #38bdf8; --c2: rgba(56, 189, 248, .35); --glow: rgba(56, 189, 248, .10); --ibg: rgba(56, 189, 248, .12); }
+        .n-ops { --c1: #ff9a5c; --c2: #a855f7; --glow: rgba(232, 104, 58, .22); --ibg: rgba(232, 104, 58, .14); text-align: center; }
+        .n-ops .ic { margin: 0 auto 14px; }
+        .n-pos { --c1: #ff9a5c; --c2: rgba(232, 104, 58, .35); --glow: rgba(232, 104, 58, .10); --ibg: rgba(232, 104, 58, .12); }
+        .subs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+        .subs span { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 9px 10px; border-radius: 11px; font-size: 13px; font-weight: 600; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); }
+        .subs span .fa { color: var(--orange-2); }
+        .subs span.soon, .subs span.soon .fa { color: #858b94; }
+        .subs span.soon { border-style: dashed; }
+        .subs em { margin-left: auto; white-space: nowrap; font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #c4b5fd; background: rgba(168, 85, 247, .15); padding: 2px 6px; border-radius: 6px; }
+        .lidhja { display: flex; flex-direction: column; gap: 16px; padding: 0 10px; }
+        .lane { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-align: center; color: #8b929b; }
+        .lane .ln { position: relative; height: 2px; margin-top: 7px; border-radius: 2px; overflow: hidden; }
+        .lane.dn .ln { background: linear-gradient(90deg, rgba(56, 189, 248, .15), rgba(232, 104, 58, .5)); }
+        .lane.up .ln { background: linear-gradient(90deg, rgba(56, 189, 248, .5), rgba(168, 85, 247, .25)); }
+        .lane .ln::after { content: ""; position: absolute; top: -2px; width: 26px; height: 6px; border-radius: 6px; }
+        .lane.dn .ln::after { background: #ffb38a; animation: ecoDjathtas 2.2s linear infinite; }
+        .lane.up .ln::after { background: #9be1ff; animation: ecoMajtas 2.2s linear infinite 1.1s; }
+        .lane.dn span::after { content: "\00a0\2192"; } .lane.up span::before { content: "\2190\00a0"; }
+        @keyframes ecoDjathtas { from { left: -30px; } to { left: 100%; } }
+        @keyframes ecoMajtas { from { left: 100%; } to { left: -30px; } }
+        @media (prefers-reduced-motion: reduce) { .lane .ln::after { animation: none; } }
+        .legjenda { display: flex; justify-content: center; gap: 12px 26px; flex-wrap: wrap; margin-top: 28px; font-size: 13.5px; color: var(--text-2); }
+        .legjenda i { display: inline-block; width: 22px; height: 4px; border-radius: 4px; margin-right: 8px; vertical-align: middle; }
+
+        @media (max-width: 960px) {
+            .arch { grid-template-columns: 1fr; }
+            .lidhja { padding: 18px 20%; }
+        }
     </style>
     <script>if (window.self !== window.top && /[?&]brenda=1/.test(location.search)) document.documentElement.className += " brenda";</script>
 </head>
 <body>
     <div class="faqe">
-        <section class="hero">
-            <span class="etiketa"><i class="fa fa-rocket"></i> AVEC OPERATIONS</span>
-            <h1>Një platformë për <em>çdo biznes</em> që shet.</h1>
-            <p>Arka POS në Android dhe Windows, menaxhimi i njësive dhe i stafit, dokumentet dhe raportet, të gjitha të lidhura drejtpërdrejt me AVEC Accounting. Zgjidhni modalitetin që i përshtatet biznesit tuaj.</p>
-            <div class="modet">
-                <div class="modi"><span class="gjendja aktiv">Aktiv</span><i class="fa fa-shopping-cart"></i><h3>Market / Dyqan</h3><p>Shitje e shpejtë me disa bileta njëherësh.</p></div>
-                <div class="modi"><span class="gjendja aktiv">Aktiv</span><i class="fa fa-cutlery"></i><h3>Bar &amp; Restorant</h3><p>Tavolina në hartë 3D, porosi dhe fatura.</p></div>
-                <div class="modi se-shpejti"><span class="gjendja se-shpejti">Së shpejti</span><i class="fa fa-bed"></i><h3>Hoteleri</h3><p>Modaliteti për hotelet është në zhvillim.</p></div>
-                <div class="modi se-shpejti"><span class="gjendja se-shpejti">Së shpejti</span><i class="fa fa-truck"></i><h3>Distribucion</h3><p>Modaliteti për distributorët është në zhvillim.</p></div>
-                <div class="modi se-shpejti"><span class="gjendja se-shpejti">Së shpejti</span><i class="fa fa-cubes"></i><h3>Logjistikë</h3><p>Në plan pas hotelerisë dhe distribucionit.</p></div>
+        <section class="eco">
+            <span class="etiketa"><i class="fa fa-rocket"></i> Ekosistemi AVEC</span>
+            <h1>Një ekosistem i vetëm, nga arka deri te bilanci.</h1>
+            <p>AVEC lidh në kohë reale pikat e shitjes, menaxhimin dhe kontabilitetin. Çdo shitje, faturë dhe lëvizje stoku rrjedh vetë aty ku duhet, pa rihedhje dhe pa vonesë.</p>
+            <div class="arch">
+                <div class="node n-acc"><div class="ic"><i class="fa fa-book"></i></div><small>AVEC Accounting</small><b>Kontabiliteti</b><p>Libra kontabël, TVSH dhe pasqyra financiare, gjithmonë të përditësuara.</p></div>
+                <div class="lidhja"><div class="lane dn"><span>Të dhëna bazë</span><div class="ln"></div></div><div class="lane up"><span>Dokumente</span><div class="ln"></div></div></div>
+                <div class="node n-ops"><div class="ic"><i class="fa fa-cogs"></i></div><small>AVEC Operations</small><b>Qendra e kontrollit</b><p>Artikuj, çmime, përdorues, stok dhe raporte, të gjitha në këtë modul.</p></div>
+                <div class="lidhja"><div class="lane dn"><span>Konfigurime</span><div class="ln"></div></div><div class="lane up"><span>Shitje e fatura</span><div class="ln"></div></div></div>
+                <div class="node n-pos"><div class="ic"><i class="fa fa-calculator"></i></div><small>AVEC POS</small><b>Pikat e shitjes</b><p>Arka e përshtatur për çdo lloj biznesi, në Android dhe Windows.</p>
+                    <div class="subs"><span><i class="fa fa-shopping-cart"></i>Market</span><span><i class="fa fa-cutlery"></i>Bar &amp; Restorant</span><span class="soon"><i class="fa fa-bed"></i>Hotel<em>Së shpejti</em></span><span class="soon"><i class="fa fa-truck"></i>Distribucion<em>Së shpejti</em></span></div></div>
             </div>
+            <div class="legjenda"><span><i style="background:linear-gradient(90deg,#38bdf8,#e8683a)"></i>Artikujt, çmimet dhe konfigurimet zbresin te arka</span><span><i style="background:linear-gradient(90deg,#a855f7,#38bdf8)"></i>Shitjet, faturat dhe dokumentet ngjiten vetë deri te kontabiliteti</span></div>
+        </section>
+
+        <section class="hero">
             <div class="ekrani">
                 <div class="shirit"><i></i><i></i><i></i></div>
                 <img src="images/avec-pos/tavolinat.jpg" alt="AVEC POS në modalitetin Bar &amp; Restorant: harta e tavolinave" />
