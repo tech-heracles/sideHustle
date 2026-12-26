@@ -124,22 +124,22 @@
                     <div class="avec-pamja aktive">
                         <h2>Arka shet, <span class="avec-grad">kontabiliteti regjistrohet vetë.</span></h2>
                         <p class="avec-lead">Çdo faturë dhe kthim nga AVEC POS bëhet faturë shitjeje, me dalje magazine dhe kontabilizim.</p>
-                        <img src="images/hyrja/shitjet.jpg" width="1400" height="982" alt="Shitjet nga POS" />
+                        <img src="images/brand/hyrja/shitjet.jpg" width="1400" height="982" alt="Shitjet nga POS" />
                     </div>
                     <div class="avec-pamja">
                         <h2>Magazina, <span class="avec-grad">e saktë në çdo moment.</span></h2>
                         <p class="avec-lead">Hyrjet, daljet dhe gjendja e çdo artikulli, me koston dhe vleftën, për periudhën që zgjidhni.</p>
-                        <img data-src="images/hyrja/magazina.jpg" width="1400" height="982" alt="Magazina" />
+                        <img data-src="images/brand/hyrja/magazina.jpg" width="1400" height="982" alt="Magazina" />
                     </div>
                     <div class="avec-pamja">
                         <h2>Çdo lek, <span class="avec-grad">i gjurmuar deri në fund.</span></h2>
                         <p class="avec-lead">Arkëtimet dhe pagesat e arkës dhe të bankës në një listë, bashkë me ato nga pikat e shitjes.</p>
-                        <img data-src="images/hyrja/arka.jpg" width="1400" height="982" alt="Arka dhe Banka" />
+                        <img data-src="images/brand/hyrja/arka.jpg" width="1400" height="982" alt="Arka dhe Banka" />
                     </div>
                     <div class="avec-pamja">
                         <h2>Bilanci, <span class="avec-grad">gati kur ju duhet.</span></h2>
                         <p class="avec-lead">Del drejt nga regjistrimet, me vitin raportues përkrah vitit paraardhës.</p>
-                        <img data-src="images/hyrja/bilanci.jpg" width="1400" height="982" alt="Bilanci" />
+                        <img data-src="images/brand/hyrja/bilanci.jpg" width="1400" height="982" alt="Bilanci" />
                     </div>
                 </div>
                 <div class="avec-zgjedhja">
