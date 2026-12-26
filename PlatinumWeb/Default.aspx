@@ -730,7 +730,7 @@
                 fr.className = 'home-reklama';
                 fr.title = 'AVEC OPERATIONS';
                 fr.setAttribute('scrolling', 'no');
-                fr.src = 'AvecPos.html?brenda=1';
+                fr.src = 'AvecPos.html?brenda=1&v=2'; // ndrysho v= sa here ndryshon AvecPos.html: shfletuesi e mban kopjen e vjeter
                 function pershtat() {
                     if (!document.body.contains(fr)) { window.removeEventListener('resize', pershtat); return; }
                     try { var d = fr.contentWindow.document; fr.style.height = d.body.scrollHeight + 'px'; } catch (err) { }
