@@ -121,7 +121,7 @@
             <section class="avec-hero">
                 <span class="avec-eyebrow"><i></i>Ekosistemi AVEC</span>
                 <h1>Kontabiliteti, <span class="avec-grad">gjithmonë i përditësuar.</span></h1>
-                <p class="avec-lead">Çdo shitje, faturë dhe lëvizje stoku nga pikat e shitjes dhe AVEC Manager rrjedh vetë në libra, pa rihedhje dhe pa vonesë.</p>
+                <p class="avec-lead">Çdo shitje, faturë dhe lëvizje stoku nga pikat e shitjes dhe AVEC Operations rrjedh vetë në libra, pa rihedhje dhe pa vonesë.</p>
                 <ul class="avec-pika">
                     <li>Libra kontabël, TVSH dhe pasqyra financiare</li>
                     <li>Inventar, arka, banka dhe paga në një vend</li>
