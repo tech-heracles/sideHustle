@@ -1143,11 +1143,6 @@
     <Content Include="ShitjetPos.aspx" />
     <Content Include="AvecManager.aspx" />
     <Content Include="AvecPos.html" />
-    <Content Include="images\avec-pos\fatura.png" />
-    <Content Include="images\avec-pos\menuja.png" />
-    <Content Include="images\avec-pos\porosia.jpg" />
-    <Content Include="images\avec-pos\tavolinat.jpg" />
-    <Content Include="images\avec-pos\tavolinat-detaj.jpg" />
     <Content Include="KonfigurimeEmail.aspx" />
     <Content Include="Webhooks.aspx" />
     <Content Include="ViewerJS\compatibility.js" />

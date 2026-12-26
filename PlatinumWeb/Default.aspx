@@ -724,7 +724,7 @@
                 return s;
             }
 
-            // AVEC OPERATIONS: reklama e POS poshte kartave (AvecPos.html, lartesia sipas permbajtjes)
+            // AVEC OPERATIONS: seksioni "Ekosistemi AVEC" poshte kartave (AvecPos.html, lartesia sipas permbajtjes)
             function reklamaPos() {
                 var fr = document.createElement('iframe');
                 fr.className = 'home-reklama';
