@@ -603,6 +603,10 @@
     <Content Include="images\brand\avec-icon-512.png" />
     <Content Include="images\brand\avec-logo.png" />
     <Content Include="images\brand\avec-loading.svg" />
+    <Content Include="images\hyrja\shitjet.jpg" />
+    <Content Include="images\hyrja\magazina.jpg" />
+    <Content Include="images\hyrja\arka.jpg" />
+    <Content Include="images\hyrja\bilanci.jpg" />
     <Content Include="images\theme\Avec\grida\add2.png" />
     <Content Include="images\theme\Avec\grida\add2_W.png" />
     <Content Include="images\theme\Avec\grida\aparateShitur.png" />

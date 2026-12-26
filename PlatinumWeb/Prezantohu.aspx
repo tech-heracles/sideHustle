@@ -14,7 +14,7 @@
     <meta name="theme-color" content="#121212" />
     <link rel="icon" type="image/png" href="/images/brand/avec-favicon.png" />
     <link rel="apple-touch-icon" href="/images/brand/avec-icon-192.png" />
-    <link href="css/avec-login.css" rel="stylesheet" />
+    <link href="css/avec-login.css?v=2" rel="stylesheet" />
     <script>
 
         function getClientDate() {
@@ -118,15 +118,36 @@
             </div>
         </nav>
         <main class="avec-login-page">
-            <section class="avec-hero">
+            <section class="avec-hero" id="reklama" aria-label="AVEC Accounting">
                 <span class="avec-eyebrow"><i></i>Ekosistemi AVEC</span>
-                <h1>Kontabiliteti, <span class="avec-grad">gjithmonë i përditësuar.</span></h1>
-                <p class="avec-lead">Çdo shitje, faturë dhe lëvizje stoku nga pikat e shitjes dhe AVEC Operations rrjedh vetë në libra, pa rihedhje dhe pa vonesë.</p>
-                <ul class="avec-pika">
-                    <li>Libra kontabël, TVSH dhe pasqyra financiare</li>
-                    <li>Inventar, arka, banka dhe paga në një vend</li>
-                    <li>Raporte në kohë reale për çdo ndërmarrje</li>
-                </ul>
+                <div class="avec-pamjet">
+                    <div class="avec-pamja aktive">
+                        <h2>Arka shet, <span class="avec-grad">kontabiliteti regjistrohet vetë.</span></h2>
+                        <p class="avec-lead">Çdo faturë dhe kthim nga AVEC POS bëhet faturë shitjeje, me dalje magazine dhe kontabilizim.</p>
+                        <img src="images/hyrja/shitjet.jpg" width="1400" height="982" alt="Shitjet nga POS" />
+                    </div>
+                    <div class="avec-pamja">
+                        <h2>Magazina, <span class="avec-grad">e saktë në çdo moment.</span></h2>
+                        <p class="avec-lead">Hyrjet, daljet dhe gjendja e çdo artikulli, me koston dhe vleftën, për periudhën që zgjidhni.</p>
+                        <img data-src="images/hyrja/magazina.jpg" width="1400" height="982" alt="Magazina" />
+                    </div>
+                    <div class="avec-pamja">
+                        <h2>Çdo lek, <span class="avec-grad">i gjurmuar deri në fund.</span></h2>
+                        <p class="avec-lead">Arkëtimet dhe pagesat e arkës dhe të bankës në një listë, bashkë me ato nga pikat e shitjes.</p>
+                        <img data-src="images/hyrja/arka.jpg" width="1400" height="982" alt="Arka dhe Banka" />
+                    </div>
+                    <div class="avec-pamja">
+                        <h2>Bilanci, <span class="avec-grad">gati kur ju duhet.</span></h2>
+                        <p class="avec-lead">Del drejt nga regjistrimet, me vitin raportues përkrah vitit paraardhës.</p>
+                        <img data-src="images/hyrja/bilanci.jpg" width="1400" height="982" alt="Bilanci" />
+                    </div>
+                </div>
+                <div class="avec-zgjedhja">
+                    <button type="button" class="aktive">Shitjet nga POS</button>
+                    <button type="button">Magazina</button>
+                    <button type="button">Arka dhe Banka</button>
+                    <button type="button">Bilanci</button>
+                </div>
             </section>
             <section class="avec-card">
                 <header class="avec-card-header">
@@ -311,6 +332,38 @@
                     cmbServerat.Focus();
             }
         };
+    </script>
+    <script>
+        // reklama majtas: ekranet nderrohen vete; ndalon me mausin siper dhe pas zgjedhjes me dore
+        (function () {
+            var reklama = document.getElementById('reklama');
+            var pamjet = reklama.querySelectorAll('.avec-pamja');
+            var butonat = reklama.querySelectorAll('.avec-zgjedhja button');
+            var tani = 0, ndalur = false, siper = false;
+
+            function shfaq(i) {
+                pamjet[tani].classList.remove('aktive');
+                butonat[tani].classList.remove('aktive');
+                tani = i;
+                pamjet[i].classList.add('aktive');
+                butonat[i].classList.add('aktive');
+            }
+
+            for (var i = 0; i < butonat.length; i++) (function (i) {
+                butonat[i].onclick = function () { ndalur = true; shfaq(i); };
+            })(i);
+            reklama.onmouseenter = function () { siper = true; };
+            reklama.onmouseleave = function () { siper = false; };
+
+            window.addEventListener('load', function () {
+                var imazhet = reklama.querySelectorAll('img[data-src]');
+                for (var i = 0; i < imazhet.length; i++) imazhet[i].src = imazhet[i].getAttribute('data-src');
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                setInterval(function () {
+                    if (!ndalur && !siper && !document.hidden) shfaq((tani + 1) % pamjet.length);
+                }, 6000);
+            });
+        })();
     </script>
 </body>
 </html>
