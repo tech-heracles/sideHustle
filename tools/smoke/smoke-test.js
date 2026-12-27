@@ -55,8 +55,8 @@ function readOptions() {
 const opt = readOptions();
 
 // pages that must never be opened by the crawler (they log out, reload the app or are actions)
-const ALWAYS_SKIP = /^(dalje|mesazhe|transferimDaljePopup)$|RivleresimMagazine\.aspx|ABKonfiguroFusha|ABPlanifikimRealizim|ABProkurimePublikeParashikim|ABRaporti\.aspx/i;
-const ERROR_TEXT = /Global Page Error|Server Error in '|Runtime Error|Exception of type|Object reference not set|Stack Trace:|virtualPath|Invalid (column|object) name|Could not find stored procedure|Timeout expired|Execution Timeout|Procedure or function .* expects|Conversion failed|Must declare the scalar|The page cannot be displayed|HTTP Error \d{3}/i;
+const ALWAYS_SKIP = /^(dalje|mesazhe|transferimDaljePopup)$|ABKonfiguroFusha|ABPlanifikimRealizim|ABProkurimePublikeParashikim|ABRaporti\.aspx/i;
+const ERROR_TEXT = /Global Page Error|Faqja nuk mund t. hapet|Detajet teknike|Server Error in '|Runtime Error|Exception of type|Object reference not set|Stack Trace:|virtualPath|Invalid (column|object) name|Could not find stored procedure|Timeout expired|Execution Timeout|Procedure or function .* expects|Conversion failed|Must declare the scalar|The page cannot be displayed|HTTP Error \d{3}/i;
 const HOST = new URL(opt.base).host;
 
 // ---------- helpers ----------

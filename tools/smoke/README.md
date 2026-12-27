@@ -28,7 +28,7 @@ node smoke-test.js --only "Fatura|Magazin" --runs check
 Options: `--base --company --user --password --runs --lupa on|off --search <term> --only <regex> --skip <regex>
 --limit N --headed --sql-server --sql-db --sql-user --sql-password` (also `AVEC_SMOKE_<OPTION>` env vars).
 
-Pages that log out or reload the app (Dalje, RivleresimMagazine, the PBA AB* pages that call logout) are always skipped.
+Pages that log out or reload the app (Dalje, the PBA AB* pages that call logout) are always skipped.
 "Cold" is the first pass of a fresh browser and login; it does not recycle the IIS app pool (needs admin).
 
 ## Output (`results/`, git-ignored)

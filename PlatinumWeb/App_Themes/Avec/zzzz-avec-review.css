@@ -30,6 +30,10 @@ body:not(.avec-login):not(.avec-dashboard):not(.avec-shell) .dxm-main.dxm-horizo
     height: auto !important;
     min-height: 0 !important;
 }
+/* DevExpress i jep listes height:100%; ne faqet pa DOCTYPE (Makro) kjo behej sa e gjithe dritarja dhe gridi dilte jashte ekranit */
+body:not(.avec-login):not(.avec-dashboard):not(.avec-shell) .dxm-main.dxm-horizontal > ul.dx {
+    height: auto !important;
+}
 
 body:not(.avec-login):not(.avec-dashboard):not(.avec-shell) .dxm-main.dxm-horizontal[style*="width: 40%"],
 body:not(.avec-login):not(.avec-dashboard):not(.avec-shell) .dxm-main.dxm-horizontal[style*="width:40%"] {
