@@ -508,6 +508,12 @@
       "skedari": "draft/47-heqja-makro-nga-menuja.sql",
       "lloji": "auto",
       "prova": "OBJECT_ID('hequr.T_RENDI_47') IS NOT NULL"
+    },
+    {
+      "id": "draft-48",
+      "skedari": "draft/48-nivelet-e-tvsh-se.sql",
+      "lloji": "auto",
+      "prova": "OBJECT_ID('hequr.T_TAKSAT_48') IS NOT NULL"
     }
   ]
 }
