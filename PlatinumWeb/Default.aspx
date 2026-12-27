@@ -104,7 +104,6 @@
                 'celje/kf': 'blerjeShitje',
                 'celje/Shto_Llogari.aspx': 'kontabiliteti',
                 'celje/LlojDifekti.aspx': 'sherbime',
-                'celje/Makro.aspx': 'konfigurime',
                 'celje/njesi-administrative': 'inventari',
                 'celje/njesi-administrative/Shto_NjesiProdhimi.aspx': 'prodhimi',
                 'celje/njesi-administrative/Shto_PikeShitjeFurnizimi.aspx?sf=shitje': 'blerjeShitje',

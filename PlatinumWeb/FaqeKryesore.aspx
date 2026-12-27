@@ -936,8 +936,6 @@
                                                         </dx:MenuItem>
                                                         <dx:MenuItem Text="Lloj difekti" Name="LlojDifekti.aspx" Visible="false">
                                                         </dx:MenuItem>
-                                                        <dx:MenuItem Text="Makro" Name="Makro.aspx" Visible="false">
-                                                        </dx:MenuItem>
                                                         <dx:MenuItem Text="Njesi administrative" Name="njesi-administrative" Visible="false">
                                                             <Items>
                                                                 <dx:MenuItem Text="Pikat e shitjeve" Name="Shto_PikeShitjeFurnizimi.aspx?sf=shitje"

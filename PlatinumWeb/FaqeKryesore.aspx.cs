@@ -775,7 +775,6 @@ namespace PlatinumWeb
 
 			Menu("celje", "Shto_Llogari.aspx").Text = rm.GetString("MenuItemLlogarite", ci);
 			Menu("celje", "LlojDifekti.aspx").Text = rm.GetString("MenuItemLlojDefekti", ci);
-			Menu("celje", "Makro.aspx").Text = rm.GetString("MenuItemMakro", ci);
 			Menu("celje", "njesi-administrative").Text = rm.GetString("MenuItemNjesiAdministrative", ci);
 			Menu("celje", "njesi-administrative", "Shto_PikeShitjeFurnizimi.aspx?sf=shitje").Text = rm.GetString("MenuItemPikatShitjeve", ci);
 			Menu("celje", "njesi-administrative", "Shto_PikeShitjeFurnizimi.aspx?sf=furnizim").Text = rm.GetString("MenuItemPikatFurnizimit", ci);
