@@ -9,11 +9,11 @@ namespace DbCore.IMBUtils.Cache
 {
     public static class CacheDataProvider
     {
+        // Kerkesat e te njejtit perdorues vijne edhe njeheresh (faqja + WebAPI) dhe List<> nuk e duron shkrimin nga disa
+        // threade: lista prishej dhe cdo faqe jepte "Index was outside the bounds of the array" deri ne daljen e perdoruesit.
+        // Prandaj lista ne cache nuk ndryshohet kurre: shtimi ruan nje kopje te re, leximi nuk ka nevoje per kyc.
+        private static readonly object kyci = new object();
 
-        static CacheDataProvider()
-        {
-            
-        }
         /// <summary>
         /// funksion generic i cili kerkon nje objekt te nje tipi te caktuar ne cache ne baze te session key,nese e gjen 
         /// mapon objektin e gjetur ne objektin thirres,ne rast te kundert mbush objektin qe e thirri nga db duke thirrur funksionin,
@@ -30,15 +30,19 @@ namespace DbCore.IMBUtils.Cache
         {
             var sessionKey =$"{typeof(T).FullName}_{customKey}";
             //kerkojme ne session nese gjejme ndonje list me element te ketij tpi
-            var ngaCache = appCache.Get<List<T>>(sessionKey) ?? new List<T>();
-            var objektiKerkuar = ngaCache.FirstOrDefault(predicate);
+            var ngaCache = appCache.Get<List<T>>(sessionKey);
+            var objektiKerkuar = ngaCache == null ? default(T) : ngaCache.FirstOrDefault(predicate);
             if (objektiKerkuar == null)
             {
                 Debug.WriteLine($"objekt  FROM DB");
                 objektiKerkuar = funksioniMbushesNgaDb.Invoke();
 
-                ngaCache.Add(saveNewCopyToCache ? Mapper.Map<T, T>(objektiKerkuar) : objektiKerkuar);
-                appCache.Set(sessionKey, ngaCache, false);
+                var perCache = saveNewCopyToCache ? Mapper.Map<T, T>(objektiKerkuar) : objektiKerkuar;
+                lock (kyci)
+                {
+                    var listaERe = new List<T>(appCache.Get<List<T>>(sessionKey) ?? new List<T>()) { perCache };
+                    appCache.Set(sessionKey, listaERe, false);
+                }
                 return objektiKerkuar;
             }
             Mapper.Map(objektiKerkuar, objektiDest);

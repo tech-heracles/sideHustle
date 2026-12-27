@@ -18,7 +18,14 @@ namespace CacheLayer
         /// kthen session ID e kesaj 
         /// </summary>
         internal static string GetCurrentSessionId => HttpContext.Current?.Session.SessionID;
-        public List<string> AllKeys => _allKeys ?? new List<string>();
+
+        // _allKeys ndryshohet nga disa kerkesa njeheresh: preket vetem brenda ketij kyci dhe jashte jepet kopje.
+        // Brenda kycit nuk thirret myCache (ngjarja OnRemoveByHandle merr te njejtin kyc nga threade te tjera).
+        private readonly object kyciAllKeys = new object();
+        public List<string> AllKeys
+        {
+            get { lock (kyciAllKeys) return new List<string>(_allKeys); }
+        }
 
         /// <summary>
         /// Set/Get object in/from cache
@@ -47,7 +54,7 @@ namespace CacheLayer
         {
             try
             {
-                AllKeys.RemoveAll(x => x == arg.Key);
+                lock (kyciAllKeys) _allKeys.RemoveAll(x => x == arg.Key);
                 #if DEBUG
                     System.Diagnostics.Debug.Write($"AllKeys = {AllKeys.Count} , {arg.Key} , {arg.Reason} , {arg.Level} , {arg.Region} \n");
                 #endif
@@ -72,7 +79,7 @@ namespace CacheLayer
         public void Clear()
         {
             myCache.ClearRegion(SessionID);
-            AllKeys.Clear();
+            lock (kyciAllKeys) _allKeys.Clear();
         }
 
         public bool Remove(string key) => Remove(key, true);
@@ -81,7 +88,7 @@ namespace CacheLayer
         {
             if (meScopeId)
                 key = ComposedKey(key);
-            AllKeys.Remove(key);
+            lock (kyciAllKeys) _allKeys.Remove(key);
             return myCache.Remove(key, SessionID);
         }
 
@@ -115,10 +122,10 @@ namespace CacheLayer
                 myCache.Expire(composedKey, SessionID, ExpirationMode.Sliding, Configs.SessionCacheExpirationTime);
             }
 
-            if (AllKeys.IndexOf(composedKey) == -1)
+            lock (kyciAllKeys)
             {
-                AllKeys.Add(composedKey);
-                return;
+                if (_allKeys.IndexOf(composedKey) == -1)
+                    _allKeys.Add(composedKey);
             }
 
         }
